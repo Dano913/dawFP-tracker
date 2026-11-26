@@ -1,0 +1,192 @@
+// Generado automáticamente por sync_obsidian_index.py
+window.TRACKER_FILES = {
+  "generatedAt": "2026-11-26T16:56:10",
+  "files": [
+    "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
+    "Despliegue/U1/U1C1DAW.md",
+    "Despliegue/U1/U1C2DAW.md",
+    "Despliegue/U1/U1C3DAW.md",
+    "Despliegue/U1/U1C4DAW.md",
+    "Despliegue/U1/U1C5DAW.md",
+    "Despliegue/U1/U1C6DAW.md",
+    "Despliegue/U1/pdfPROM.pdf",
+    "Despliegue/U2/U2C1DAW.md",
+    "Despliegue/U2/U2C2DAW.md",
+    "Despliegue/U2/pdfPROM.pdf",
+    "IPE2/U1/IPE2_Unidad1_Temario.md",
+    "IPE2/U1/U1C1IPE2.md",
+    "IPE2/U1/U1C2IPE2.md",
+    "IPE2/U1/U1C3IPE2.md",
+    "IPE2/U1/U1C4IPE2.md",
+    "IPE2/U1/U1C5IPE2.md",
+    "IPE2/U1/pdfPROM.pdf",
+    "IPE2/U2/U2C1IPE2.md",
+    "IPE2/U2/U2C2IPE2.md",
+    "IPE2/U2/pdfPROM.pdf",
+    "entornoCliente/CUESTIONARIO_COMPLETO_DWEC.md",
+    "entornoCliente/SVGS/U1_01_Navegador_Renderizado_Motor_JS_y_EventLoop.svg",
+    "entornoCliente/SVGS/U1_02_Seguridad_WebAPIs_Ecosistema_y_Saludo_Interactivo.svg",
+    "entornoCliente/SVGS/U2_01_Variables_Tipos_Falsy_y_Operadores.svg",
+    "entornoCliente/SVGS/U2_02_Arrays_Objetos_Control_Flujo_y_Funciones.svg",
+    "entornoCliente/SVGS/U2_03_DOM_Basico_Seguridad_XSS_y_Peladillos_Eladio.svg",
+    "entornoCliente/SVGS/U3_01_BOM_Window_Navigator_Location_History_y_Ventanas.svg",
+    "entornoCliente/SVGS/U3_02_Math_Date_JSON_Crypto_y_Almacenamiento.svg",
+    "entornoCliente/SVGS/U3_03_DOM_Dinamico_FormData_Validacion_y_Peladillos_Fase2.svg",
+    "entornoCliente/SVGS/U6_01_Modelo_Eventos_Propagacion_Opciones_y_Tipos.svg",
+    "entornoCliente/SVGS/U6_02_Delegacion_Rendimiento_CustomEvent_Accesibilidad_y_Kanban.svg",
+    "entornoCliente/U1/Temario_UT1_Arquitecturas_Cliente_Web.md",
+    "entornoCliente/U1/U1C1EC.md",
+    "entornoCliente/U1/U1C2EC.md",
+    "entornoCliente/U1/U1C3EC.md",
+    "entornoCliente/U1/pdfPROM.pdf",
+    "entornoCliente/U2/Temario_UT2_Fundamentos_lenguaje_JavaScript.md",
+    "entornoCliente/U2/U2C1EC.md",
+    "entornoCliente/U2/U2C2EC.md",
+    "entornoCliente/U2/U2C3EC.md",
+    "entornoCliente/U2/U2C4EC.md",
+    "entornoCliente/U2/pdfPROM.pdf",
+    "entornoCliente/U3/Temario_UT3_Objetos_predefinidos_ENTORNO_CLIENTE.md",
+    "entornoCliente/U3/U3C1EC.md",
+    "entornoCliente/U3/U3C2EC.md",
+    "entornoCliente/U3/U3C3EC.md",
+    "entornoCliente/U3/U3C4EC.md",
+    "entornoCliente/U3/U3C5EC.md",
+    "entornoCliente/U3/pdfPROM.pdf",
+    "entornoCliente/U6/Temario_UT6_Eventos_e_interactividad.md",
+    "entornoCliente/U6/U6C1EC.md",
+    "entornoCliente/U6/U6C2EC.md",
+    "entornoCliente/U6/U6C3EC.md",
+    "entornoCliente/U6/U6C4EC.md",
+    "entornoCliente/U6/U6C5EC.md",
+    "entornoCliente/U6/U6C6EC.md",
+    "entornoCliente/U6/U6C7EC.md",
+    "entornoCliente/U6/U6C8EC.md",
+    "entornoCliente/U6/pdfPROM.pdf",
+    "entornoCliente/U7/U7C1EC.md",
+    "entornoCliente/U7/U7C2EC.md",
+    "entornoServidor/CUESTIONARIO_COMPLETO_DWES.md",
+    "entornoServidor/SVGS/U1_20261006_115222_Presentacion_y_Mapa_Modulo.svg",
+    "entornoServidor/SVGS/U1_20261006_144712_Arquitectura_Cliente_Servidor_y_HTTP.svg",
+    "entornoServidor/SVGS/U1_20261007_133959_Puertos_Cache_y_Codigos_HTTP.svg",
+    "entornoServidor/SVGS/U1_20261008_155506_Eleccion_Stack_Tecnologico.svg",
+    "entornoServidor/SVGS/U1_20261009_161815_Mecanismos_Ejecucion_Servidor.svg",
+    "entornoServidor/SVGS/U1_20261010_172524_Integracion_PHP_HTML_y_Entorno_Desarrollo.svg",
+    "entornoServidor/SVGS/U1_20261012_234243_Laravel_Backend_Moderno_y_Tienda_Inicial.svg",
+    "entornoServidor/SVGS/U2_20261014_205122_Proyecto_Tienda_Dinamica_Funciones.svg",
+    "entornoServidor/SVGS/U2_20261017_152450_Sintaxis_PHP_Plantillas_y_Superglobales.svg",
+    "entornoServidor/SVGS/U2_20261018_204139_Tipos_Datos_Conversiones_y_Validacion.svg",
+    "entornoServidor/SVGS/U2_20261019_152634_Operadores_Constantes_Cadenas_y_Escapado.svg",
+    "entornoServidor/SVGS/U2_20261022_141736_Arrays_Funciones_Inclusion_y_Buffer.svg",
+    "entornoServidor/SVGS/U3_20261023_165714_GET_POST_PRG_CSRF_Matematicas_y_Arrays.svg",
+    "entornoServidor/SVGS/U4_20261024_221323_Proyecto_ElectroLatino_Sesiones_Cookies_CSRF.svg",
+    "entornoServidor/U1/Temario_UT1_Arquitecturas_Servidor_Web.md",
+    "entornoServidor/U1/U1C1ES.md",
+    "entornoServidor/U1/U1C2ES.md",
+    "entornoServidor/U1/U1C3ES.md",
+    "entornoServidor/U1/U1C4ES.md",
+    "entornoServidor/U1/U1EJ1ES.md",
+    "entornoServidor/U1/U1EJ2ES.md",
+    "entornoServidor/U1/pdfPROM.pdf",
+    "entornoServidor/U2/U2C1ES.md",
+    "entornoServidor/U2/U2C2ES.md",
+    "entornoServidor/U2/U2C3ES.md",
+    "entornoServidor/U2/U2C4ES.md",
+    "entornoServidor/U2/Unidad2_Entorno_Servidor_Temario.md",
+    "entornoServidor/U2/pdfPROM.pdf",
+    "entornoServidor/U3/Temario_UT3_Estructuras_programacion_embebidas.md",
+    "entornoServidor/U3/U3C1ES.md",
+    "entornoServidor/U3/U3C2ES.md",
+    "entornoServidor/U3/U3C3ES.md",
+    "entornoServidor/U3/U3C4ES.md",
+    "entornoServidor/U3/U3C5ES.md",
+    "entornoServidor/U3/U3C6ES.md",
+    "entornoServidor/U3/U3C7ES.md",
+    "entornoServidor/U3/U3C8ES.md",
+    "entornoServidor/U3/pdfPROM.pdf",
+    "entornoServidor/U4/Temario_UT4_Aplicaciones_web_funcionalidades_servidor.md",
+    "entornoServidor/U4/U4C1ES.md",
+    "entornoServidor/U4/U4C2ES.md",
+    "entornoServidor/U4/U4C3ES.md",
+    "entornoServidor/U4/U4C4ES.md",
+    "entornoServidor/U4/U4C5ES.md",
+    "entornoServidor/U4/U4C6ES.md",
+    "entornoServidor/U4/U4C7ES.md",
+    "entornoServidor/U4/U4C8ES.md",
+    "entornoServidor/U4/pdfPROM.pdf",
+    "entornoServidor/U5/U5C1ES.md",
+    "entornoServidor/U5/U5C2ES.md",
+    "entornoServidor/U5/U5C3ES.md",
+    "entornoServidor/U5/U5C4ES.md",
+    "entornoServidor/U5/U5C5ES.md",
+    "entornoServidor/U5/U5C6ES.md",
+    "entornoServidor/U5/pdfPROM.pdf",
+    "sostenibilidad/U1/U1C1SOS.md",
+    "sostenibilidad/U1/U1C2SOS.md",
+    "sostenibilidad/U1/U1C3SOS.md",
+    "sostenibilidad/U1/Unidad1_Sostenibilidad_Temario.md",
+    "sostenibilidad/U1/pdfPROM.pdf",
+    "sostenibilidad/U2/U2C1SOS.md",
+    "sostenibilidad/U2/U2C2SOS.md",
+    "sostenibilidad/U2/U2C3SOS.md",
+    "sostenibilidad/U2/U2C4SOS.md",
+    "sostenibilidad/U2/U2C5SOS.md",
+    "sostenibilidad/U2/pdfPROM.pdf"
+  ],
+  "unitDocs": {
+    "Despliegue/U1": {
+      "pdf": "Despliegue/U1/pdfPROM.pdf"
+    },
+    "Despliegue/U2": {
+      "pdf": "Despliegue/U2/pdfPROM.pdf"
+    },
+    "IPE2/U1": {
+      "temario": "IPE2/U1/IPE2_Unidad1_Temario.md",
+      "pdf": "IPE2/U1/pdfPROM.pdf"
+    },
+    "IPE2/U2": {
+      "pdf": "IPE2/U2/pdfPROM.pdf"
+    },
+    "entornoCliente/U1": {
+      "temario": "entornoCliente/U1/Temario_UT1_Arquitecturas_Cliente_Web.md",
+      "pdf": "entornoCliente/U1/pdfPROM.pdf"
+    },
+    "entornoCliente/U2": {
+      "temario": "entornoCliente/U2/Temario_UT2_Fundamentos_lenguaje_JavaScript.md",
+      "pdf": "entornoCliente/U2/pdfPROM.pdf"
+    },
+    "entornoCliente/U3": {
+      "temario": "entornoCliente/U3/Temario_UT3_Objetos_predefinidos_ENTORNO_CLIENTE.md",
+      "pdf": "entornoCliente/U3/pdfPROM.pdf"
+    },
+    "entornoCliente/U6": {
+      "temario": "entornoCliente/U6/Temario_UT6_Eventos_e_interactividad.md",
+      "pdf": "entornoCliente/U6/pdfPROM.pdf"
+    },
+    "entornoServidor/U1": {
+      "temario": "entornoServidor/U1/Temario_UT1_Arquitecturas_Servidor_Web.md",
+      "pdf": "entornoServidor/U1/pdfPROM.pdf"
+    },
+    "entornoServidor/U2": {
+      "temario": "entornoServidor/U2/Unidad2_Entorno_Servidor_Temario.md",
+      "pdf": "entornoServidor/U2/pdfPROM.pdf"
+    },
+    "entornoServidor/U3": {
+      "temario": "entornoServidor/U3/Temario_UT3_Estructuras_programacion_embebidas.md",
+      "pdf": "entornoServidor/U3/pdfPROM.pdf"
+    },
+    "entornoServidor/U4": {
+      "temario": "entornoServidor/U4/Temario_UT4_Aplicaciones_web_funcionalidades_servidor.md",
+      "pdf": "entornoServidor/U4/pdfPROM.pdf"
+    },
+    "entornoServidor/U5": {
+      "pdf": "entornoServidor/U5/pdfPROM.pdf"
+    },
+    "sostenibilidad/U1": {
+      "temario": "sostenibilidad/U1/Unidad1_Sostenibilidad_Temario.md",
+      "pdf": "sostenibilidad/U1/pdfPROM.pdf"
+    },
+    "sostenibilidad/U2": {
+      "pdf": "sostenibilidad/U2/pdfPROM.pdf"
+    }
+  }
+};

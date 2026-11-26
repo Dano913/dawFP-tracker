@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Tracker de Clases · 2º DAW + Máster Data Analytics</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data.js" defer></script>
+  <script src="files_index.js" defer></script>
+  <script src="quiz_daw2_bank.js" defer></script>
+  <script src="quiz_exalumno_bank.js" defer></script>
+  <script src="sync.js" defer></script>
+  <script src="quiz.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">2º DAW + Máster</span>
+        <div>
+          <h1>Tracker de Clases · 2026/2027</h1>
+          <div class="brand-sub" id="clock-subtitle">Calendario oficial Prometeo Online · Redactar → Repasar</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-violet" id="btn-copy-fp" title="Copiar al portapapeles copiaFP.js (atajo: F)">📋 Transcribir FP</button>
+        <button class="btn btn-cyan" id="btn-copy-master" title="Copiar al portapapeles copiaMASTER.js (atajo: M)">📋 Transcribir Máster</button>
+        <button class="btn btn-primary" id="btn-add-reminder" title="Añadir entrega, práctica o examen propio (atajo: N)">+ Entrega</button>
+        <button class="btn btn-ghost" id="btn-add-extra" title="Añadir clase extra o tutoría">+ Clase</button>
+        <button class="btn btn-emerald" id="btn-catchup">⚡ Al día</button>
+        <button class="btn btn-ghost" id="btn-sync" title="Sincronización en la nube (PC ↔ Android)">☁️ Sync</button>
+        <button class="btn btn-ghost" id="btn-compact" title="Alternar modo compacto (atajo: C)">⊟</button>
+        <button class="btn btn-ghost" id="btn-shortcuts" title="Ver atajos de teclado (atajo: ?)">⌨</button>
+      </div>
+    </header>
+
+    <!-- Today / Live + Next Milestones -->
+    <section class="today-banner">
+      <div class="today-card" id="today-card"></div>
+      <div class="milestone-mini" id="milestone-mini"></div>
+    </section>
+
+    <!-- Live KPIs -->
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <!-- Main View Tabs -->
+    <nav class="tabs" id="main-tabs">
+      <button class="tab-btn active" data-tab="sessions">📋 Clases y Pendientes</button>
+      <button class="tab-btn" data-tab="units">📚 Unidades y Cierre</button>
+      <button class="tab-btn" data-tab="subjects">📊 Progreso y Estadísticas</button>
+      <button class="tab-btn" data-tab="schedule">🗓️ Horario Semanal</button>
+      <button class="tab-btn" data-tab="milestones">📅 Calendario y Entregas</button>
+      <button class="tab-btn" data-tab="quizzes">🧪 Tests</button>
+    </nav>
+
+    <!-- TAB 1: Sessions & Pending Pipeline -->
+    <section id="view-sessions">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <select id="filter-term" class="filter-select" aria-label="Trimestre">
+            <option value="ALL">Todos los trimestres</option>
+            <option value="T1">1er Trimestre (09/09 – 08/12)</option>
+            <option value="T2">2º Trimestre (09/12 – 26/02)</option>
+            <option value="REP">Clases de repaso (26/04 – 06/05)</option>
+          </select>
+
+          <select id="filter-unit" class="filter-select" aria-label="Unidad">
+            <option value="ALL">Todas las unidades</option>
+            <option value="NONE">Sin unidad asignada</option>
+          </select>
+
+          <select id="filter-status" class="filter-select" aria-label="Estado">
+            <option value="PENDING">Pendientes (sin redactar o sin repasar)</option>
+            <option value="ALL">Todas las impartidas</option>
+            <option value="NO_R">Sin redactar</option>
+            <option value="R_NO_P">Redactadas sin repasar</option>
+            <option value="NO_P">Sin repasar (todas)</option>
+            <option value="DONE">Redactadas y repasadas</option>
+            <option value="SKIPPED">Descartadas / No hubo clase</option>
+          </select>
+
+          <select id="filter-group" class="filter-select" aria-label="Agrupar por">
+            <option value="WEEK">Agrupar: Por semana</option>
+            <option value="UNIT">Agrupar: Por unidad</option>
+          </select>
+
+          <select id="filter-sort" class="filter-select" aria-label="Orden">
+            <option value="DESC">Más recientes primero</option>
+            <option value="ASC">Cronológico (desde 9 sep)</option>
+          </select>
+
+          <input type="search" id="filter-search" class="filter-input" placeholder="Buscar por fecha, unidad, nota o tema (ej. U5, PDO)..." />
+        </div>
+
+        <div class="subject-chips" id="subject-chips"></div>
+
+        <div class="bulk-bar">
+          <span id="visible-count">0 clases visibles</span>
+          <div class="bulk-actions">
+            <div class="bulk-unit-wrap">
+              <select id="bulk-unit" class="filter-select filter-select-sm" aria-label="Unidad para lote"></select>
+              <button class="btn btn-sm btn-primary" id="btn-bulk-unit" title="Asignar la unidad seleccionada a todas las clases visibles">🏷 Asignar unidad</button>
+            </div>
+            <button class="btn btn-sm" data-bulk="r" title="Marcar todas las clases visibles como redactadas">✓ Redactadas</button>
+            <button class="btn btn-sm" data-bulk="p" title="Marcar todas las clases visibles como repasadas">✓ Repasadas</button>
+            <button class="btn btn-sm btn-ghost" data-bulk="clear" title="Desmarcar las 2 fases de las visibles">↺ Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessions-container"></div>
+    </section>
+
+    <!-- TAB 2: Units & Closure Checklist -->
+    <section id="view-units" style="display:none">
+      <div class="toolbar">
+        <div class="toolbar-row" style="justify-content:space-between;">
+          <div class="subject-chips" id="units-subject-chips"></div>
+          <button class="btn btn-primary btn-sm" id="btn-add-unit">+ Añadir unidad</button>
+        </div>
+        <div class="units-meta-row">
+          <div class="milestones-tabs" id="units-review-filter">
+            <button class="subj-chip active" data-ufilter="ALL">Todas</button>
+            <button class="subj-chip" data-ufilter="NONE">Sin repasar (0)</button>
+            <button class="subj-chip" data-ufilter="IN_PROGRESS">En repaso (1–2)</button>
+            <button class="subj-chip" data-ufilter="MASTERED">★ Dominadas (3/3)</button>
+          </div>
+          <span id="units-review-stats" class="units-review-stats">Dominio medio: 0%</span>
+        </div>
+      </div>
+      <div class="units-grid" id="units-grid"></div>
+    </section>
+
+    <!-- TAB 3: Subjects Progress & Weekly Stats -->
+    <section id="view-subjects" style="display:none">
+      <div class="weekly-stats-card" id="weekly-stats-card"></div>
+      <div class="subjects-grid" id="subjects-grid"></div>
+    </section>
+
+    <!-- TAB 4: Weekly Schedule -->
+    <section id="view-schedule" style="display:none">
+      <div class="schedule-wrap" id="schedule-wrap"></div>
+    </section>
+
+    <!-- TAB 5: Monthly Calendar + Academic Milestones & Custom Reminders -->
+    <section id="view-milestones" style="display:none">
+      <div class="calendar-layout">
+        <div class="cal-main">
+          <div class="cal-header">
+            <div class="cal-nav">
+              <button class="btn btn-sm" id="cal-prev" title="Mes anterior">‹</button>
+              <h2 id="cal-month-title">Noviembre 2026</h2>
+              <button class="btn btn-sm" id="cal-next" title="Mes siguiente">›</button>
+              <button class="btn btn-sm btn-ghost" id="cal-today">Hoy</button>
+            </div>
+            <div class="cal-months-strip" id="cal-months-strip"></div>
+          </div>
+          <div class="cal-legend">
+            <span><i class="leg-dot" style="background:#34d399"></i> Todas completas</span>
+            <span><i class="leg-dot" style="background:#fbbf24"></i> Con pendientes</span>
+            <span><i class="leg-dot" style="background:#4ade80"></i> Festivo / Vacaciones</span>
+            <span><i class="leg-dot" style="background:#38bdf8"></i> Entrega / Práctica</span>
+            <span><i class="leg-dot" style="background:#fb7185"></i> Examen</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <aside class="cal-detail" id="cal-detail"></aside>
+      </div>
+
+      <div class="milestones-section">
+        <div class="milestones-toolbar">
+          <div class="milestones-tabs" id="milestones-filter">
+            <button class="subj-chip active" data-mfilter="ALL">Todos</button>
+            <button class="subj-chip" data-mfilter="CUSTOM">Mis entregas y exámenes</button>
+            <button class="subj-chip" data-mfilter="UPCOMING">Próximos</button>
+            <button class="subj-chip" data-mfilter="OFFICIAL">Oficiales Prometeo</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-add-reminder-2">+ Nueva entrega / examen</button>
+        </div>
+        <div class="milestones-grid" id="milestones-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: Interactive Quiz & Exam Trainer (Atlas + quiz_app + DAW2) -->
+    <section id="view-quizzes" style="display:none">
+      <div id="quiz-root"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Add Extra Class -->
+  <div class="modal-backdrop hidden" id="modal-extra">
+    <div class="modal">
+      <h2>+ Añadir clase extra o tutoría</h2>
+      <form id="form-extra">
+        <div class="form-field">
+          <label for="extra-date">Fecha</label>
+          <input type="date" id="extra-date" class="filter-input" required />
+        </div>
+        <div class="form-field">
+          <label for="extra-time">Hora de inicio</label>
+          <input type="time" id="extra-time" class="filter-input" value="18:00" required />
+        </div>
+        <div class="form-field">
+          <label for="extra-subject">Asignatura</label>
+          <select id="extra-subject" class="filter-select" required></select>
+        </div>
+        <div class="form-field">
+          <label for="extra-unit">Unidad (opcional)</label>
+          <select id="extra-unit" class="filter-select"></select>
+        </div>
+        <div class="form-field">
+          <label for="extra-note">Nota / Tema (opcional)</label>
+          <input type="text" id="extra-note" class="filter-input" placeholder="Ej. Tutoría examen U3 / Clase recuperada" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-extra">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Añadir clase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Catch-up ("Ponerse al día") -->
+  <div class="modal-backdrop hidden" id="modal-catchup">
+    <div class="modal">
+      <h2>⚡ Ponerse al día / Etiquetar por rango</h2>
+      <p style="font-size:0.86rem;color:#94a3b8;margin-bottom:14px;">
+        Aplica fases y/o asigna una unidad de golpe a todas las clases de un rango de fechas. Ideal para registrar rápido todo lo que ya llevas hecho.
+      </p>
+      <form id="form-catchup">
+        <div class="form-field">
+          <label for="cu-subject">Asignatura</label>
+          <select id="cu-subject" class="filter-select"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="cu-from">Desde la fecha</label>
+            <input type="date" id="cu-from" class="filter-input" required />
+          </div>
+          <div class="form-field">
+            <label for="cu-until">Hasta la fecha</label>
+            <input type="date" id="cu-until" class="filter-input" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="cu-unit">Asignar unidad (opcional)</label>
+          <select id="cu-unit" class="filter-select"></select>
+        </div>
+        <div class="form-field">
+          <label>Fases a marcar como hechas</label>
+          <div style="display:flex;gap:14px;padding-top:4px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:6px;color:#f1f5f9;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="cu-r" checked /> Redactada
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;color:#f1f5f9;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="cu-p" /> Repasada
+            </label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-catchup">Cancelar</button>
+          <button type="submit" class="btn btn-emerald">Aplicar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Unit Card -->
+  <div class="modal-backdrop hidden" id="modal-unit">
+    <div class="modal">
+      <h2>📚 Añadir ficha de Unidad</h2>
+      <form id="form-unit">
+        <div class="form-field">
+          <label for="mu-subject">Asignatura</label>
+          <select id="mu-subject" class="filter-select" required></select>
+        </div>
+        <div class="form-field">
+          <label for="mu-unit">Unidad</label>
+          <select id="mu-unit" class="filter-select" required></select>
+        </div>
+        <div class="form-field">
+          <label for="mu-title">Título / Temática (opcional)</label>
+          <input type="text" id="mu-title" class="filter-input" placeholder="Ej. Sesiones, Cookies y ElectroLatino" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-unit">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar unidad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Reminder / Delivery / Exam -->
+  <div class="modal-backdrop hidden" id="modal-reminder">
+    <div class="modal">
+      <h2>📌 Nueva entrega, práctica o examen</h2>
+      <form id="form-reminder">
+        <div class="form-field">
+          <label for="rem-title">Título</label>
+          <input type="text" id="rem-title" class="filter-input" placeholder="Ej. Entrega práctica PDO / Examen U1-U3" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="rem-date">Fecha límite</label>
+            <input type="date" id="rem-date" class="filter-input" required />
+          </div>
+          <div class="form-field">
+            <label for="rem-type">Tipo</label>
+            <select id="rem-type" class="filter-select">
+              <option value="delivery">Entrega / Práctica</option>
+              <option value="exam">Examen / Test</option>
+              <option value="task">Tarea / Recordatorio</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="rem-subject">Asignatura (opcional)</label>
+          <select id="rem-subject" class="filter-select"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="modal-reminder">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar recordatorio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Link / Edit Obsidian Document -->
+  <div class="modal-backdrop hidden" id="modal-doc">
+    <div class="modal">
+      <h2>🟣 Documento en Obsidian</h2>
+      <p id="doc-modal-sub" style="font-size:0.84rem;color:#94a3b8;margin-bottom:14px;"></p>
+      <form id="form-doc">
+        <div class="form-field">
+          <label for="doc-path">Ruta relativa dentro del vault <code>DAW2</code></label>
+          <input type="text" id="doc-path" class="filter-input" list="obsidian-files-datalist" placeholder="Ej. entornoServidor/U5/U5C1ES.md" />
+          <datalist id="obsidian-files-datalist"></datalist>
+        </div>
+        <p id="doc-auto-hint" style="font-size:0.78rem;color:#94a3b8;margin-top:-6px;margin-bottom:14px;"></p>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-ghost" id="btn-doc-reset" title="Volver a la ruta automática según unidad y número de clase">↺ Automático</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" data-close="modal-doc">Cancelar</button>
+            <button type="submit" class="btn btn-violet">Guardar vínculo</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cloud Sync (GitHub Gist privado · PC ↔ Android) -->
+  <div class="modal-backdrop hidden" id="modal-sync">
+    <div class="modal" style="max-width:540px;">
+      <h2>☁️ Sincronización PC ↔ Android (GitHub Gist)</h2>
+      <p id="sync-status-info" style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;"></p>
+
+      <div class="sync-pair-box">
+        <label for="sync-pair-input" style="font-size:0.8rem;font-weight:700;color:#bae6fd;">📱 ¿Configurando en el móvil Android? Pega tu clave de enlace:</label>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input type="text" id="sync-pair-input" class="filter-input" placeholder="DAW2SYNC:..." />
+          <button type="button" class="btn btn-sm btn-cyan" id="btn-sync-apply-pair">Conectar</button>
+        </div>
+      </div>
+
+      <form id="form-sync">
+        <div class="form-field">
+          <label for="sync-token">GitHub Personal Access Token (solo permiso <code>gist</code>)</label>
+          <input type="password" id="sync-token" class="filter-input" placeholder="ghp_..." autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="sync-gist-id">ID del Gist privado (se crea automático la primera vez)</label>
+          <input type="text" id="sync-gist-id" class="filter-input" placeholder="Déjalo vacío y pulsa «Crear Gist privado»" />
+        </div>
+        <label class="quiz-chk" style="margin-bottom:14px;">
+          <input type="checkbox" id="sync-auto" checked /> Sincronizar automáticamente al abrir y al guardar cambios
+        </label>
+
+        <div class="sync-actions-grid">
+          <button type="button" class="btn btn-sm btn-emerald" id="btn-sync-create">✨ Crear Gist privado y subir</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-sync-push">⬆ Subir ahora</button>
+          <button type="button" class="btn btn-sm btn-cyan" id="btn-sync-pull">⬇ Bajar ahora</button>
+          <button type="button" class="btn btn-sm btn-violet" id="btn-sync-copy-pair">📋 Copiar clave para móvil</button>
+        </div>
+
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-sync-disconnect">Desconectar</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" data-close="modal-sync">Cerrar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import Quiz JSON (Atlas / Standard Array) -->
+  <div class="modal-backdrop hidden" id="modal-quiz-import">
+    <div class="modal" style="max-width:560px;">
+      <h2>📥 Importar preguntas JSON (formato Atlas)</h2>
+      <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;">
+        Admite archivos JSON de Atlas (<code>{ "questions": [...] }</code> con opciones <code>A/B/C/D</code>) o un array simple de preguntas.
+      </p>
+      <form id="form-quiz-import">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="qi-subject">Asignatura destino</label>
+            <select id="qi-subject" class="filter-select" required></select>
+          </div>
+          <div class="form-field">
+            <label for="qi-unit">Unidad por defecto</label>
+            <select id="qi-unit" class="filter-select">
+              <option value="GEN">General</option>
+              <option value="U1">Unidad 1</option>
+              <option value="U2">Unidad 2</option>
+              <option value="U3">Unidad 3</option>
+              <option value="U4">Unidad 4</option>
+              <option value="U5">Unidad 5</option>
+              <option value="U6">Unidad 6</option>
+              <option value="U7">Unidad 7</option>
+              <option value="U8">Unidad 8</option>
+              <option value="U9">Unidad 9</option>
+              <option value="U10">Unidad 10</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="qi-module">Nombre del banco / módulo (opcional)</label>
+          <input type="text" id="qi-module" class="filter-input" placeholder="Ej. Test oficial Atlas U1" />
+        </div>
+        <div class="form-field">
+          <label for="qi-file">Cargar archivo .json</label>
+          <input type="file" id="qi-file" accept=".json,application/json" class="filter-input" />
+        </div>
+        <div class="form-field">
+          <label for="qi-json">O pega el JSON aquí</label>
+          <textarea id="qi-json" class="filter-input" rows="6" style="font-family:'DejaVu Sans Mono',monospace;font-size:0.78rem;resize:vertical;" placeholder='[{"question":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"correctAnswer":"A","explanation":"..."}]'></textarea>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-qi-clear">🗑 Borrar importadas</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" data-close="modal-quiz-import">Cancelar</button>
+            <button type="submit" class="btn btn-violet">Importar preguntas</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Keyboard Shortcuts -->
+  <div class="modal-backdrop hidden" id="modal-shortcuts">
+    <div class="modal">
+      <h2>⌨ Atajos de teclado</h2>
+      <div class="shortcuts-list">
+        <div><kbd>/</kbd><span>Buscar clases, notas o unidades</span></div>
+        <div><kbd>1</kbd> – <kbd>6</kbd><span>Cambiar de pestaña (Clases, Unidades, Progreso, Horario, Calendario, Tests)</span></div>
+        <div><kbd>F</kbd><span>Copiar script Transcribir FP (<code>copiaFP.js</code>)</span></div>
+        <div><kbd>M</kbd><span>Copiar script Transcribir Máster (<code>copiaMASTER.js</code>)</span></div>
+        <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
+        <div><kbd>N</kbd><span>Añadir nueva entrega / examen</span></div>
+        <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>
+        <div><kbd>Esc</kbd><span>Cerrar ventana modal abierta</span></div>
+      </div>
+      <p style="font-size:0.78rem;color:#94a3b8;margin-top:10px;">Dentro de un test activo: <kbd>1</kbd>–<kbd>4</kbd> responder · <kbd>←</kbd>/<kbd>→</kbd> navegar · <kbd>0</kbd> favorita · <kbd>Enter</kbd> siguiente.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="modal-shortcuts">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</body>
+</html>

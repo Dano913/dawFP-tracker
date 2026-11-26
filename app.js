@@ -1,0 +1,2467 @@
+"use strict";
+
+(() => {
+  const DATA = window.TRACKER_DATA;
+  const FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
+  const KNOWN_FILES = new Set(FILES_INDEX.files || []);
+  const STORAGE_KEY = "daw2_tracker_clases_v1";
+
+  const DAYS_ES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  const DAYS_FULL = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const MONTHS_FULL = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+  const MILESTONE_COLORS = {
+    term:     "#f472b6",
+    holiday:  "#4ade80",
+    delivery: "#38bdf8",
+    grades:   "#a78bfa",
+    workshop: "#facc15",
+    exam:     "#fb7185",
+    webinar:  "#60a5fa",
+    task:     "#fbbf24",
+  };
+
+  const COURSE_MONTHS = [
+    { y: 2026, m: 8,  lbl: "Sep" },
+    { y: 2026, m: 9,  lbl: "Oct" },
+    { y: 2026, m: 10, lbl: "Nov" },
+    { y: 2026, m: 11, lbl: "Dic" },
+    { y: 2027, m: 0,  lbl: "Ene" },
+    { y: 2027, m: 1,  lbl: "Feb" },
+    { y: 2027, m: 2,  lbl: "Mar" },
+    { y: 2027, m: 3,  lbl: "Abr" },
+    { y: 2027, m: 4,  lbl: "May" },
+    { y: 2027, m: 5,  lbl: "Jun" },
+  ];
+
+  const CLOSURE_ITEMS = [
+    { key: "temario",  label: "📖 Temario" },
+    { key: "svg",      label: "🎨 Esquemas SVG" },
+    { key: "quiz",     label: "📝 Cuestionario" },
+    { key: "practica", label: "💻 Práctica / Entrega" },
+  ];
+
+  // State persisted in localStorage
+  // records[id] = { t, r, p, note, skipped, unit }
+  // extras = [{ id, date, start, end, subject }]
+  // units["subject__unitId"] = { title, temario, svg, quiz, practica }
+  // reminders = [{ id, date, title, subject, type, done }]
+  // prefs = { compact: bool }
+  let state = loadState();
+  const initNow = new Date();
+  let ui = {
+    tab: "sessions",
+    term: "ALL",
+    unit: "ALL",
+    status: "PENDING",
+    groupBy: "WEEK",
+    subject: "ALL",
+    unitsSubject: "ALL",
+    unitsReviewFilter: "ALL",
+    sort: "DESC",
+    search: "",
+    collapsedGroups: new Set(),
+    calYear: initNow.getFullYear(),
+    calMonth: initNow.getMonth(),
+    calSelected: `${initNow.getFullYear()}-${String(initNow.getMonth() + 1).padStart(2, "0")}-${String(initNow.getDate()).padStart(2, "0")}`,
+    milestoneFilter: "ALL",
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
+          extras: Array.isArray(parsed.extras) ? parsed.extras : [],
+          units: parsed.units && typeof parsed.units === "object" ? parsed.units : {},
+          reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+          prefs: parsed.prefs && typeof parsed.prefs === "object" ? parsed.prefs : { compact: false },
+        };
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    return { records: {}, extras: [], units: {}, reminders: [], prefs: { compact: false } };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (window.TRACKER_SYNC) window.TRACKER_SYNC.notifyLocalChange();
+  }
+
+  // Date helpers (local timezone, YYYY-MM-DD)
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function toYMD(d) {
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
+  function parseYMD(ymd) {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0);
+  }
+
+  function formatShortDate(ymd) {
+    const d = parseYMD(ymd);
+    return `${DAYS_ES[d.getDay()]} ${pad2(d.getDate())} ${MONTHS_ES[d.getMonth()]}`;
+  }
+
+  function formatFullDate(ymd) {
+    const d = parseYMD(ymd);
+    return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  function getMondayYMD(ymd) {
+    const d = parseYMD(ymd);
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return toYMD(d);
+  }
+
+  function getTermForDate(ymd) {
+    for (const term of DATA.terms) {
+      if (ymd >= term.start && ymd <= term.end) return term.id;
+    }
+    return ymd < DATA.terms[1].start ? "T1" : "T2";
+  }
+
+  function isLectivoDate(ymd) {
+    if (DATA.holidays[ymd]) return false;
+    const inLive = ymd >= DATA.courseStart && ymd <= DATA.liveClassesEnd;
+    const inReview = ymd >= DATA.reviewPeriod.start && ymd <= DATA.reviewPeriod.end;
+    return inLive || inReview;
+  }
+
+  function computeCalendarTotals() {
+    const totals = {};
+    for (const k of Object.keys(DATA.subjects)) totals[k] = 0;
+    const start = parseYMD(DATA.courseStart);
+    const end = parseYMD(DATA.liveClassesEnd);
+    const cur = new Date(start);
+    while (cur <= end) {
+      const ymd = toYMD(cur);
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5 && !DATA.holidays[ymd]) {
+        for (const sl of DATA.schedule) {
+          if (sl.day !== dow) continue;
+          const st = DATA.subjects[sl.subject]?.startDate;
+          if (st && ymd < st) continue;
+          totals[sl.subject]++;
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return totals;
+  }
+
+  const CALENDAR_TOTALS = computeCalendarTotals();
+
+  function getSubjectPlannedTotal(subjKey, activeImparted = 0) {
+    const custom = state.prefs?.plannedTotals?.[subjKey];
+    const base = Number.isInteger(custom) && custom > 0
+      ? custom
+      : (DATA.subjects[subjKey]?.plannedTotal || CALENDAR_TOTALS[subjKey] || 0);
+    return Math.max(base, activeImparted);
+  }
+
+  function timeToMinutes(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function unitOrderIndex(unitId) {
+    if (!unitId) return 999;
+    const idx = DATA.unitOptions.findIndex((u) => u.id === unitId);
+    return idx === -1 ? 998 : idx;
+  }
+
+  function unitLabel(unitId) {
+    if (!unitId) return "Sin unidad asignada";
+    const found = DATA.unitOptions.find((u) => u.id === unitId);
+    return found ? found.label : unitId;
+  }
+
+  function unitShort(unitId) {
+    if (!unitId) return "—";
+    const found = DATA.unitOptions.find((u) => u.id === unitId);
+    return found ? found.short : unitId;
+  }
+
+  function getRecord(id) {
+    const r = state.records[id];
+    if (!r) return { r: false, p: false, note: "", skipped: false, unit: "", doc: "" };
+    return {
+      r: Boolean(r.r),
+      p: Boolean(r.p),
+      note: typeof r.note === "string" ? r.note : "",
+      skipped: Boolean(r.skipped),
+      unit: typeof r.unit === "string" ? r.unit : "",
+      doc: typeof r.doc === "string" ? r.doc : "",
+    };
+  }
+
+  // Obsidian URI helpers & auto-resolution (U<N>C<K><SIGLAS>.md)
+  function obsidianOpenUrl(relPath) {
+    const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
+    return `obsidian://open?vault=${vault}&file=${encodeURIComponent(relPath)}`;
+  }
+
+  function obsidianNewUrl(relPath) {
+    const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
+    const clean = relPath.replace(/\.md$/i, "");
+    return `obsidian://new?vault=${vault}&file=${encodeURIComponent(clean)}&append=true`;
+  }
+
+  function computeAutoDocPath(s) {
+    const subj = DATA.subjects[s.subject];
+    const unit = s.rec?.unit || "";
+    if (!subj || !subj.folder || !subj.code) return "";
+    if (!/^U\d+$/i.test(unit) || !s.unitSeq) return "";
+    return `${subj.folder}/${unit}/${unit}C${s.unitSeq}${subj.code}.md`;
+  }
+
+  function resolveSessionDoc(s) {
+    const autoPath = computeAutoDocPath(s);
+    const customPath = (s.rec?.doc || "").trim();
+    const path = customPath || autoPath;
+    if (!path) return { path: "", autoPath: "", exists: false, isCustom: false, mode: "unset" };
+    const exists = KNOWN_FILES.has(path);
+    const mode = exists || !/\.md$/i.test(path) ? "open" : "new";
+    return { path, autoPath, exists, isCustom: Boolean(customPath), mode };
+  }
+
+  let docModalSession = null;
+  function openDocModal(s) {
+    docModalSession = s;
+    const subj = DATA.subjects[s.subject];
+    const resolved = resolveSessionDoc(s);
+    document.getElementById("doc-modal-sub").textContent =
+      `${formatFullDate(s.date)} · ${subj.name}${s.rec.unit ? ` (${unitShort(s.rec.unit)}${s.unitSeq ? `·C${s.unitSeq}` : ""})` : ""}`;
+    document.getElementById("doc-path").value = s.rec.doc || resolved.autoPath || "";
+    document.getElementById("doc-auto-hint").textContent = resolved.autoPath
+      ? `Ruta automática según unidad: ${resolved.autoPath}`
+      : "Asigna una unidad (U1–U10) a esta clase para que se genere su ruta U<N>C<K><SIGLAS>.md automáticamente.";
+    document.getElementById("modal-doc").classList.remove("hidden");
+    setTimeout(() => document.getElementById("doc-path").focus(), 20);
+  }
+
+  function buildObsidianButton(s, compactLabel = false) {
+    const doc = resolveSessionDoc(s);
+    if (doc.mode === "unset") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = compactLabel ? "btn btn-sm btn-ghost" : "icon-btn obsidian-unset";
+      btn.textContent = compactLabel ? "🟣 Vincular" : "🟣";
+      btn.title = "Vincular documento en Obsidian (o asigna una unidad U1–U10 para auto-vincular)";
+      btn.addEventListener("click", () => openDocModal(s));
+      return btn;
+    }
+
+    const link = document.createElement("a");
+    if (compactLabel) {
+      link.className = "btn btn-sm " + (doc.mode === "open" ? "btn-violet" : "btn-ghost");
+      link.textContent = doc.mode === "open" ? "🟣 Obsidian" : "🟣+ Crear";
+    } else {
+      link.className = "icon-btn " + (doc.mode === "open" ? "obsidian" : "obsidian-new");
+      link.textContent = doc.mode === "open" ? "🟣" : "🟣+";
+    }
+    link.href = doc.mode === "open" ? obsidianOpenUrl(doc.path) : obsidianNewUrl(doc.path);
+    link.title =
+      (doc.mode === "open" ? `Abrir en Obsidian: ${doc.path}` : `Crear/abrir en Obsidian: ${doc.path}`) +
+      "\n(Clic derecho para editar ruta)";
+    link.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openDocModal(s);
+    });
+    return link;
+  }
+
+  function updateRecord(id, patch) {
+    const next = { ...getRecord(id), ...patch };
+    state.records[id] = next;
+    saveState();
+  }
+
+  function unitKey(subject, unitId) {
+    return `${subject}__${unitId}`;
+  }
+
+  const MASTERY_LEVELS = [
+    { count: 0, pct: 0,   label: "Sin repasar",   short: "0/3",     color: "#94a3b8" },
+    { count: 1, pct: 33,  label: "1ª vuelta · Vista",      short: "1/3 · 33%",  color: "#fbbf24" },
+    { count: 2, pct: 67,  label: "2ª vuelta · Afianzada",  short: "2/3 · 67%",  color: "#38bdf8" },
+    { count: 3, pct: 100, label: "3ª vuelta · ¡Dominada!", short: "★ 100%",     color: "#34d399" },
+  ];
+
+  function getUnitMeta(subject, unitId) {
+    const u = state.units[unitKey(subject, unitId)];
+    if (!u) return { title: "", temario: false, svg: false, quiz: false, practica: false, reviewCount: 0, repasadaAt: "" };
+    const rc = Number.isInteger(u.reviewCount)
+      ? Math.max(0, Math.min(3, u.reviewCount))
+      : (u.repasada ? 1 : 0);
+    return {
+      title: typeof u.title === "string" ? u.title : "",
+      temario: Boolean(u.temario),
+      svg: Boolean(u.svg),
+      quiz: Boolean(u.quiz),
+      practica: Boolean(u.practica),
+      reviewCount: rc,
+      repasadaAt: typeof u.repasadaAt === "string" ? u.repasadaAt : "",
+    };
+  }
+
+  function updateUnitMeta(subject, unitId, patch) {
+    const k = unitKey(subject, unitId);
+    state.units[k] = { ...getUnitMeta(subject, unitId), ...patch };
+    saveState();
+  }
+
+  // Auto-discover unit folders present on disk (from files_index.js)
+  function getDiskUnitKeys() {
+    const folderToSubj = {};
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      if (subj.folder) folderToSubj[subj.folder] = key;
+    }
+    const found = new Set();
+    for (const rel of FILES_INDEX.files || []) {
+      const parts = rel.split("/");
+      if (parts.length >= 3 && folderToSubj[parts[0]] && /^U\d+$/i.test(parts[1])) {
+        found.add(unitKey(folderToSubj[parts[0]], parts[1].toUpperCase()));
+      }
+    }
+    return found;
+  }
+  const DISK_UNIT_KEYS = getDiskUnitKeys();
+
+  // Generate all scheduled + extra sessions up to NOW
+  function generateSessions(now = new Date()) {
+    const todayYMD = toYMD(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const startDate = parseYMD(DATA.courseStart);
+    const maxDate = parseYMD(todayYMD < DATA.reviewPeriod.end ? todayYMD : DATA.reviewPeriod.end);
+
+    const sessions = [];
+    const cur = new Date(startDate);
+    while (cur <= maxDate) {
+      const ymd = toYMD(cur);
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5 && isLectivoDate(ymd)) {
+        for (const slot of DATA.schedule) {
+          if (slot.day !== dow) continue;
+          const subjStart = DATA.subjects[slot.subject]?.startDate;
+          if (subjStart && ymd < subjStart) continue;
+          if (ymd === todayYMD && nowMin < timeToMinutes(slot.start)) continue;
+          const id = `${ymd}_${slot.start}_${slot.subject}`;
+          sessions.push({
+            id,
+            date: ymd,
+            start: slot.start,
+            end: slot.end,
+            subject: slot.subject,
+            meet: slot.meet || "",
+            term: getTermForDate(ymd),
+            isExtra: false,
+          });
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    for (const ex of state.extras) {
+      sessions.push({
+        id: ex.id,
+        date: ex.date,
+        start: ex.start,
+        end: ex.end || "",
+        subject: ex.subject,
+        meet: "",
+        term: getTermForDate(ex.date),
+        isExtra: true,
+      });
+    }
+
+    // Chronological pass: assign per-subject #N AND per-(subject, unit) U5·C1 numbering
+    sessions.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const perSubject = {};
+    const perUnit = {};
+    for (const s of sessions) {
+      const rec = getRecord(s.id);
+      s.rec = rec;
+      if (!rec.skipped) {
+        perSubject[s.subject] = (perSubject[s.subject] || 0) + 1;
+        s.seqNum = perSubject[s.subject];
+        if (rec.unit) {
+          const uk = unitKey(s.subject, rec.unit);
+          perUnit[uk] = (perUnit[uk] || 0) + 1;
+          s.unitSeq = perUnit[uk];
+        } else {
+          s.unitSeq = null;
+        }
+      } else {
+        s.seqNum = null;
+        s.unitSeq = null;
+      }
+    }
+
+    return sessions;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  // Filter logic
+  function getFilteredSessions(allSessions) {
+    const q = ui.search.trim().toLowerCase();
+    const list = allSessions.filter((s) => {
+      if (ui.term !== "ALL" && s.term !== ui.term) return false;
+      if (ui.subject !== "ALL" && s.subject !== ui.subject) return false;
+
+      const { r, p, skipped, note, unit } = s.rec;
+      if (ui.unit === "NONE" && unit !== "") return false;
+      if (ui.unit !== "ALL" && ui.unit !== "NONE" && unit !== ui.unit) return false;
+
+      const isDone = r && p;
+      if (ui.status === "SKIPPED") {
+        if (!skipped) return false;
+      } else {
+        if (skipped) return false;
+        if (ui.status === "PENDING" && isDone) return false;
+        if (ui.status === "NO_R" && r) return false;
+        if (ui.status === "R_NO_P" && (!r || p)) return false;
+        if (ui.status === "NO_P" && p) return false;
+        if (ui.status === "DONE" && !isDone) return false;
+      }
+
+      if (q) {
+        const subj = DATA.subjects[s.subject];
+        const uTag = unit && s.unitSeq ? `${unit}c${s.unitSeq}` : "";
+        const uMeta = unit ? getUnitMeta(s.subject, unit).title : "";
+        const hay = `${s.date} ${formatShortDate(s.date)} ${subj.name} ${subj.short} ${unit} ${uTag} ${uMeta} ${note} #${s.seqNum || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (ui.sort === "DESC") {
+      list.sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
+    } else {
+      list.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    }
+    return list;
+  }
+
+  // Render Today & Milestones Banner
+  function renderTopBanner(now) {
+    const todayYMD = toYMD(now);
+    const dow = now.getDay();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const clockSub = document.getElementById("clock-subtitle");
+    clockSub.textContent = `${DAYS_FULL[dow]}, ${formatFullDate(todayYMD)} · ${pad2(now.getHours())}:${pad2(now.getMinutes())} · Calendario Prometeo 2026/27`;
+
+    const todayCard = document.getElementById("today-card");
+    todayCard.replaceChildren();
+    todayCard.classList.remove("is-live");
+
+    const holidayName = DATA.holidays[todayYMD];
+    const todaySlots = !holidayName && isLectivoDate(todayYMD)
+      ? DATA.schedule.filter((s) => {
+          if (s.day !== dow) return false;
+          const st = DATA.subjects[s.subject]?.startDate;
+          return !st || todayYMD >= st;
+        })
+      : [];
+
+    let hasLiveNow = false;
+    for (const sl of todaySlots) {
+      if (nowMin >= timeToMinutes(sl.start) && nowMin < timeToMinutes(sl.end)) hasLiveNow = true;
+    }
+    if (hasLiveNow) todayCard.classList.add("is-live");
+
+    const lbl = document.createElement("div");
+    lbl.className = "mini-label";
+    if (hasLiveNow) {
+      const dot = document.createElement("span");
+      dot.className = "live-dot";
+      lbl.appendChild(dot);
+      lbl.appendChild(document.createTextNode("Clase en directo ahora mismo · Clases de hoy"));
+    } else {
+      lbl.textContent = `Hoy (${DAYS_FULL[dow]} ${formatFullDate(todayYMD)})`;
+    }
+    todayCard.appendChild(lbl);
+
+    const list = document.createElement("div");
+    list.className = "today-list";
+
+    if (holidayName) {
+      const p = document.createElement("span");
+      p.style.color = "#4ade80";
+      p.style.fontWeight = "700";
+      p.textContent = `🎉 Hoy es festivo / vacaciones: ${holidayName}`;
+      list.appendChild(p);
+    } else if (todaySlots.length === 0) {
+      const p = document.createElement("span");
+      p.style.color = "#94a3b8";
+      p.textContent = "No hay clases programadas hoy. Buen momento para transcribir, redactar o repasar.";
+      list.appendChild(p);
+    } else {
+      for (const sl of todaySlots) {
+        const subj = DATA.subjects[sl.subject];
+        const isLive = nowMin >= timeToMinutes(sl.start) && nowMin < timeToMinutes(sl.end);
+        const isFinished = nowMin >= timeToMinutes(sl.end);
+
+        const pill = document.createElement("div");
+        pill.className = "today-pill";
+        pill.style.background = subj.bg;
+        pill.style.borderColor = isLive ? "#34d399" : subj.bar;
+        pill.style.color = subj.fg;
+        if (isFinished) pill.style.opacity = "0.68";
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "time";
+        timeSpan.textContent = `${sl.start}–${sl.end}`;
+        pill.appendChild(timeSpan);
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = isLive ? `● ${subj.name}` : subj.name;
+        pill.appendChild(nameSpan);
+
+        if (sl.meet) {
+          const link = document.createElement("a");
+          link.className = "meet-chip";
+          link.href = sl.meet;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Meet ↗";
+          pill.appendChild(link);
+        }
+        list.appendChild(pill);
+      }
+    }
+    todayCard.appendChild(list);
+
+    const msCard = document.getElementById("milestone-mini");
+    msCard.replaceChildren();
+    const mlbl = document.createElement("div");
+    mlbl.className = "mini-label";
+    mlbl.textContent = "Próximos hitos y entregas";
+    msCard.appendChild(mlbl);
+
+    const combined = [
+      ...DATA.milestones.map((m) => ({ ...m, isCustom: false })),
+      ...state.reminders.filter((r) => !r.done).map((r) => ({
+        date: r.date,
+        label: r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].short}: ${r.title}` : r.title,
+        type: r.type,
+        isCustom: true,
+      })),
+    ]
+      .filter((m) => (m.endDate || m.date) >= todayYMD)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 2);
+
+    if (combined.length === 0) {
+      const sp = document.createElement("span");
+      sp.style.color = "#94a3b8";
+      sp.textContent = "Sin entregas ni hitos próximos.";
+      msCard.appendChild(sp);
+    } else {
+      const todayD = parseYMD(todayYMD);
+      for (const m of combined) {
+        const diffDays = Math.round((parseYMD(m.date) - todayD) / 86400000);
+        const row = document.createElement("div");
+        row.className = "milestone-mini-row";
+
+        const left = document.createElement("span");
+        left.textContent = `${m.isCustom ? "📌 " : ""}${formatShortDate(m.date)} · ${m.label}`;
+        row.appendChild(left);
+
+        const badge = document.createElement("span");
+        badge.className = "days-badge";
+        badge.textContent = diffDays <= 0 ? (diffDays === 0 ? "Hoy" : "En curso") : `en ${diffDays}d`;
+        if (diffDays <= 3) badge.style.color = "#fb7185";
+        row.appendChild(badge);
+
+        msCard.appendChild(row);
+      }
+    }
+  }
+
+  // Render KPI cards (3 metrics: Impartidas / Curso, Redactadas / Impartidas, Repasadas / Redactadas)
+  function renderKPIs(allSessions) {
+    const active = allSessions.filter((s) => !s.rec.skipped);
+    const imparted = active.length;
+
+    let totalPlanned = 0;
+    for (const key of Object.keys(DATA.subjects)) {
+      const nSubj = active.filter((s) => s.subject === key).length;
+      totalPlanned += getSubjectPlannedTotal(key, nSubj);
+    }
+    const remaining = Math.max(0, totalPlanned - imparted);
+    const impPct = totalPlanned ? Math.round((imparted / totalPlanned) * 100) : 0;
+
+    const redacted = active.filter((s) => s.rec.r).length;
+    const noR = imparted - redacted;
+    const redPct = imparted ? Math.round((redacted / imparted) * 100) : 0;
+
+    const reviewedOfRed = active.filter((s) => s.rec.r && s.rec.p).length;
+    const pendingRev = redacted - reviewedOfRed;
+    const revPct = redacted ? Math.round((reviewedOfRed / redacted) * 100) : 0;
+
+    const kpis = [
+      {
+        id: "ALL",
+        title: "Impartidas del curso",
+        pct: `${impPct}%`,
+        frac: `${imparted}/${totalPlanned}`,
+        sub: remaining === 0 ? "Curso lectivo completado" : `Quedan ${remaining} clases previstas`,
+        color: "#38bdf8",
+        bar: impPct,
+      },
+      {
+        id: "NO_R",
+        title: "Redactadas (s/ impartidas)",
+        pct: `${redPct}%`,
+        frac: `${redacted}/${imparted}`,
+        sub: noR === 0 ? "¡Todas redactadas!" : `${noR} ${noR === 1 ? "clase" : "clases"} por redactar`,
+        color: "#a78bfa",
+        bar: redPct,
+      },
+      {
+        id: "R_NO_P",
+        title: "Repasadas (s/ redactadas)",
+        pct: `${revPct}%`,
+        frac: `${reviewedOfRed}/${redacted}`,
+        sub: redacted === 0
+          ? "Aún sin clases redactadas"
+          : (pendingRev === 0 ? "¡Todas las redactadas repasadas!" : `${pendingRev} redactadas por repasar`),
+        color: "#34d399",
+        bar: revPct,
+      },
+    ];
+
+    const grid = document.getElementById("kpi-grid");
+    grid.replaceChildren();
+    for (const k of kpis) {
+      const card = document.createElement("div");
+      card.className = "kpi-card" + (ui.tab === "sessions" && ui.status === k.id ? " active" : "");
+      card.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.status = k.id;
+        document.getElementById("filter-status").value = k.id;
+        syncTabs();
+        renderAll();
+      });
+
+      const t = document.createElement("div");
+      t.className = "kpi-title";
+      t.textContent = k.title;
+      card.appendChild(t);
+
+      const v = document.createElement("div");
+      v.className = "kpi-value";
+      v.style.color = k.color;
+      const pctSpan = document.createElement("span");
+      pctSpan.textContent = k.pct;
+      const fracSpan = document.createElement("span");
+      fracSpan.className = "kpi-frac";
+      fracSpan.textContent = k.frac;
+      v.appendChild(pctSpan);
+      v.appendChild(fracSpan);
+      card.appendChild(v);
+
+      const s = document.createElement("div");
+      s.className = "kpi-sub";
+      s.textContent = k.sub;
+      card.appendChild(s);
+
+      if (k.bar !== null) {
+        const prog = document.createElement("div");
+        prog.className = "kpi-progress";
+        const fill = document.createElement("span");
+        fill.style.width = `${Math.round(k.bar)}%`;
+        fill.style.background = k.color;
+        prog.appendChild(fill);
+        card.appendChild(prog);
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  function renderChipStrip(containerId, activeKey, onPick) {
+    const wrap = document.getElementById(containerId);
+    wrap.replaceChildren();
+
+    const mkChip = (key, label, dotColor) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "subj-chip" + (activeKey === key ? " active" : "");
+      if (dotColor) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = dotColor;
+        btn.appendChild(dot);
+      }
+      btn.appendChild(document.createTextNode(label));
+      btn.addEventListener("click", () => onPick(key));
+      return btn;
+    };
+
+    wrap.appendChild(mkChip("ALL", "Todas las asignaturas", null));
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      wrap.appendChild(mkChip(key, subj.short, subj.bar));
+    }
+  }
+
+  function buildSessionRow(s) {
+    const subj = DATA.subjects[s.subject];
+    const { r, p, note, skipped, unit } = s.rec;
+    const isDone = r && p;
+
+    const row = document.createElement("div");
+    row.className = "session-row" + (isDone ? " is-done" : "") + (skipped ? " is-skipped" : "");
+    row.style.borderLeftColor = subj.bar;
+
+    // Col 1: Date & Time
+    const dt = document.createElement("div");
+    dt.className = "session-date";
+    const st = document.createElement("strong");
+    st.textContent = formatShortDate(s.date);
+    const tm = document.createElement("span");
+    tm.textContent = s.end ? `${s.start}–${s.end}` : s.start;
+    dt.appendChild(st);
+    dt.appendChild(tm);
+    row.appendChild(dt);
+
+    // Col 2: Subject tag + smart U5·C1 or #N pill
+    const subBox = document.createElement("div");
+    subBox.className = "session-subject";
+    const tag = document.createElement("span");
+    tag.className = "subj-tag";
+    tag.style.background = subj.bg;
+    tag.style.color = subj.fg;
+    tag.style.border = `1px solid ${subj.bar}55`;
+    tag.textContent = subj.name;
+    tag.title = subj.full;
+    subBox.appendChild(tag);
+
+    if (s.seqNum) {
+      const num = document.createElement("span");
+      num.className = "sess-num";
+      if (unit && s.unitSeq) {
+        num.textContent = `${unitShort(unit)}·C${s.unitSeq}`;
+        num.style.color = "#fcd34d";
+        num.style.borderColor = "rgba(251, 191, 36, 0.4)";
+        num.title = `Clase ${s.unitSeq} de ${unitLabel(unit)} (sesión global #${s.seqNum} de ${subj.name})`;
+      } else {
+        num.textContent = `#${s.seqNum}`;
+        num.title = `Sesión nº ${s.seqNum} de ${subj.name}`;
+      }
+      subBox.appendChild(num);
+    }
+    if (s.isExtra) {
+      const exTag = document.createElement("span");
+      exTag.className = "sess-num";
+      exTag.style.color = "#fbbf24";
+      exTag.textContent = "Extra";
+      subBox.appendChild(exTag);
+    }
+    row.appendChild(subBox);
+
+    // Col 3: Compact Unit Selector
+    const uSel = document.createElement("select");
+    uSel.className = "unit-select" + (unit ? " has-unit" : "");
+    uSel.disabled = skipped;
+    uSel.title = "Asignar unidad";
+    const optEmpty = document.createElement("option");
+    optEmpty.value = "";
+    optEmpty.textContent = "— Unid.";
+    uSel.appendChild(optEmpty);
+    for (const uo of DATA.unitOptions) {
+      const o = document.createElement("option");
+      o.value = uo.id;
+      o.textContent = uo.short;
+      uSel.appendChild(o);
+    }
+    uSel.value = unit;
+    uSel.addEventListener("change", () => {
+      updateRecord(s.id, { unit: uSel.value });
+      renderAll();
+    });
+    row.appendChild(uSel);
+
+    // Col 4: Inline note
+    const noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "note-input";
+    noteInput.value = note;
+    noteInput.placeholder = "Tema o nota rápida (ej. PDO, Event Loop)...";
+    noteInput.addEventListener("change", () => {
+      updateRecord(s.id, { note: noteInput.value.trim() });
+    });
+    row.appendChild(noteInput);
+
+    // Col 5: 3 Phase Buttons
+    const phases = document.createElement("div");
+    phases.className = "phases";
+
+    const mkPhase = (field, label, doneCls, active) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "phase-btn" + (active ? ` ${doneCls}` : "");
+      b.textContent = (active ? "✓ " : "○ ") + label;
+      b.disabled = skipped;
+      b.addEventListener("click", () => {
+        updateRecord(s.id, { [field]: !active });
+        renderAll();
+      });
+      return b;
+    };
+
+    phases.appendChild(mkPhase("r", "Redactar", "done-r", r));
+    phases.appendChild(mkPhase("p", "Repasar", "done-p", p));
+    row.appendChild(phases);
+
+    // Col 6: Tools
+    const tools = document.createElement("div");
+    tools.className = "row-tools";
+
+    if (!skipped) {
+      tools.appendChild(buildObsidianButton(s, false));
+    }
+
+    if (s.meet) {
+      const mLink = document.createElement("a");
+      mLink.className = "icon-btn";
+      mLink.href = s.meet;
+      mLink.target = "_blank";
+      mLink.rel = "noopener noreferrer";
+      mLink.title = "Abrir Google Meet";
+      mLink.textContent = "🎥";
+      tools.appendChild(mLink);
+    }
+
+    if (s.isExtra) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "icon-btn danger";
+      delBtn.title = "Eliminar clase extra";
+      delBtn.textContent = "🗑";
+      delBtn.addEventListener("click", () => {
+        state.extras = state.extras.filter((x) => x.id !== s.id);
+        delete state.records[s.id];
+        saveState();
+        showToast("Clase extra eliminada");
+        renderAll();
+      });
+      tools.appendChild(delBtn);
+    } else {
+      const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
+      skipBtn.className = "icon-btn" + (skipped ? "" : " danger");
+      skipBtn.title = skipped ? "Restaurar clase" : "Marcar: no hubo clase / festivo";
+      skipBtn.textContent = skipped ? "↺" : "×";
+      skipBtn.addEventListener("click", () => {
+        updateRecord(s.id, { skipped: !skipped });
+        showToast(skipped ? "Clase restaurada" : "Marcada como sin clase");
+        renderAll();
+      });
+      tools.appendChild(skipBtn);
+    }
+
+    row.appendChild(tools);
+    return row;
+  }
+
+  // Render sessions grouped by Week OR by Unit
+  function renderSessions(allSessions) {
+    const filtered = getFilteredSessions(allSessions);
+    document.getElementById("visible-count").textContent =
+      `${filtered.length} ${filtered.length === 1 ? "clase visible" : "clases visibles"}`;
+
+    const container = document.getElementById("sessions-container");
+    container.replaceChildren();
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No hay clases que coincidan con los filtros actuales.";
+      container.appendChild(empty);
+      return;
+    }
+
+    const groups = [];
+    if (ui.groupBy === "UNIT") {
+      const map = new Map();
+      for (const s of filtered) {
+        const key = s.rec.unit || "";
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(s);
+      }
+      const sortedKeys = Array.from(map.keys()).sort((a, b) => unitOrderIndex(a) - unitOrderIndex(b));
+      for (const uId of sortedKeys) {
+        const items = map.get(uId);
+        const titleTxt = ui.subject !== "ALL" && uId && getUnitMeta(ui.subject, uId).title
+          ? `${unitLabel(uId)} · ${getUnitMeta(ui.subject, uId).title}`
+          : unitLabel(uId);
+        groups.push({
+          key: `unit_${uId || "NONE"}`,
+          title: titleTxt,
+          badge: uId ? unitShort(uId) : "Sin asignar",
+          unitId: uId,
+          items,
+        });
+      }
+    } else {
+      const map = new Map();
+      for (const s of filtered) {
+        const mon = getMondayYMD(s.date);
+        if (!map.has(mon)) map.set(mon, []);
+        map.get(mon).push(s);
+      }
+      for (const [monYMD, items] of map.entries()) {
+        const friD = parseYMD(monYMD);
+        friD.setDate(friD.getDate() + 4);
+        groups.push({
+          key: `week_${monYMD}`,
+          title: `Semana ${formatFullDate(monYMD)} – ${formatFullDate(toYMD(friD))}`,
+          badge: items[0].term,
+          unitId: null,
+          items,
+        });
+      }
+    }
+
+    for (const g of groups) {
+      const grp = document.createElement("div");
+      grp.className = "week-group";
+
+      const head = document.createElement("div");
+      head.className = "week-header";
+      const isCollapsed = ui.collapsedGroups.has(g.key);
+
+      const leftWrap = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "week-title";
+      const arrow = document.createElement("span");
+      arrow.textContent = isCollapsed ? "▸" : "▾";
+      title.appendChild(arrow);
+      title.appendChild(document.createTextNode(g.title));
+
+      const pill = document.createElement("span");
+      pill.className = "term-pill";
+      pill.textContent = g.badge;
+      title.appendChild(pill);
+      leftWrap.appendChild(title);
+
+      // If grouped by UNIT and a single subject is filtered, render quick closure checks inline!
+      if (ui.groupBy === "UNIT" && g.unitId && ui.subject !== "ALL") {
+        const uMeta = getUnitMeta(ui.subject, g.unitId);
+        const bar = document.createElement("div");
+        bar.className = "unit-group-checklist";
+        const mInfo = MASTERY_LEVELS[uMeta.reviewCount];
+        const repBtn = document.createElement("button");
+        repBtn.type = "button";
+        repBtn.className = "mini-check" + (uMeta.reviewCount === 3 ? " checked" : "");
+        repBtn.style.borderColor = uMeta.reviewCount > 0 ? mInfo.color : "";
+        repBtn.style.color = uMeta.reviewCount > 0 ? mInfo.color : "";
+        repBtn.title = "Pulsa para subir de vuelta (0 → 1 → 2 → 3)";
+        repBtn.textContent = uMeta.reviewCount === 0
+          ? "○ Repaso 0/3"
+          : `${uMeta.reviewCount === 3 ? "★" : "●"} Repaso ${mInfo.short}`;
+        repBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const next = (uMeta.reviewCount + 1) % 4;
+          updateUnitMeta(ui.subject, g.unitId, {
+            reviewCount: next,
+            repasadaAt: next > 0 ? toYMD(new Date()) : "",
+          });
+          renderAll();
+        });
+        bar.appendChild(repBtn);
+        for (const ci of CLOSURE_ITEMS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-check" + (uMeta[ci.key] ? " checked" : "");
+          btn.textContent = (uMeta[ci.key] ? "✓ " : "○ ") + ci.label;
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            updateUnitMeta(ui.subject, g.unitId, { [ci.key]: !uMeta[ci.key] });
+            renderAll();
+          });
+          bar.appendChild(btn);
+        }
+        leftWrap.appendChild(bar);
+      }
+
+      head.appendChild(leftWrap);
+
+      const doneInGrp = g.items.filter((x) => x.rec.r && x.rec.p).length;
+      const stats = document.createElement("span");
+      stats.className = "week-stats";
+      stats.textContent = `${doneInGrp}/${g.items.length} completas`;
+      head.appendChild(stats);
+
+      head.addEventListener("click", () => {
+        if (ui.collapsedGroups.has(g.key)) ui.collapsedGroups.delete(g.key);
+        else ui.collapsedGroups.add(g.key);
+        renderSessions(allSessions);
+      });
+      grp.appendChild(head);
+
+      if (!isCollapsed) {
+        const listEl = document.createElement("div");
+        listEl.className = "session-list";
+        for (const s of g.items) {
+          listEl.appendChild(buildSessionRow(s));
+        }
+        grp.appendChild(listEl);
+      }
+      container.appendChild(grp);
+    }
+  }
+
+  // Render TAB 2: Units & Closure Checklist
+  function renderUnits(allSessions) {
+    renderChipStrip("units-subject-chips", ui.unitsSubject, (key) => {
+      ui.unitsSubject = key;
+      renderAll();
+    });
+
+    document.querySelectorAll("#units-review-filter [data-ufilter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.ufilter === ui.unitsReviewFilter);
+    });
+
+    const grid = document.getElementById("units-grid");
+    grid.replaceChildren();
+
+    const active = allSessions.filter((s) => !s.rec.skipped);
+
+    // Collect every (subject, unitId) pair from tagged sessions, manually created cards, AND real folders on disk
+    const pairMap = new Map();
+    for (const s of active) {
+      if (!s.rec.unit) continue;
+      const k = unitKey(s.subject, s.rec.unit);
+      if (!pairMap.has(k)) pairMap.set(k, { subject: s.subject, unitId: s.rec.unit, sessions: [] });
+      pairMap.get(k).sessions.push(s);
+    }
+    for (const k of [...Object.keys(state.units), ...DISK_UNIT_KEYS]) {
+      const [subject, unitId] = k.split("__");
+      if (!DATA.subjects[subject] || !unitId) continue;
+      if (!pairMap.has(k)) pairMap.set(k, { subject, unitId, sessions: [] });
+    }
+
+    let entries = Array.from(pairMap.values());
+    if (ui.unitsSubject !== "ALL") {
+      entries = entries.filter((e) => e.subject === ui.unitsSubject);
+    }
+
+    // Update mastery stats before applying review filter
+    const totalUnits = entries.length;
+    const counts = entries.map((e) => getUnitMeta(e.subject, e.unitId).reviewCount);
+    const masteredUnits = counts.filter((c) => c === 3).length;
+    const inProgUnits = counts.filter((c) => c === 1 || c === 2).length;
+    const avgMastery = totalUnits
+      ? Math.round(counts.reduce((acc, c) => acc + MASTERY_LEVELS[c].pct, 0) / totalUnits)
+      : 0;
+    document.getElementById("units-review-stats").textContent =
+      `Dominio medio: ${avgMastery}% · ★ ${masteredUnits}/${totalUnits} dominadas · ${inProgUnits} en repaso`;
+
+    if (ui.unitsReviewFilter === "NONE") {
+      entries = entries.filter((e) => getUnitMeta(e.subject, e.unitId).reviewCount === 0);
+    } else if (ui.unitsReviewFilter === "IN_PROGRESS") {
+      entries = entries.filter((e) => {
+        const c = getUnitMeta(e.subject, e.unitId).reviewCount;
+        return c === 1 || c === 2;
+      });
+    } else if (ui.unitsReviewFilter === "MASTERED") {
+      entries = entries.filter((e) => getUnitMeta(e.subject, e.unitId).reviewCount === 3);
+    }
+
+    // Sort by subject order, then unit order (U1..U10, PROY, REP)
+    const subjOrder = Object.keys(DATA.subjects);
+    entries.sort((a, b) => {
+      const ds = subjOrder.indexOf(a.subject) - subjOrder.indexOf(b.subject);
+      if (ds !== 0) return ds;
+      return unitOrderIndex(a.unitId) - unitOrderIndex(b.unitId);
+    });
+
+    if (entries.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = ui.unitsReviewFilter !== "ALL"
+        ? "No hay unidades en este nivel de repaso."
+        : "Todavía no hay unidades aquí. Etiqueta clases en «Clases y Pendientes» o pulsa «+ Añadir unidad».";
+      grid.appendChild(empty);
+      return;
+    }
+
+    for (const item of entries) {
+      const subj = DATA.subjects[item.subject];
+      const meta = getUnitMeta(item.subject, item.unitId);
+      const rc = meta.reviewCount;
+      const mInfo = MASTERY_LEVELS[rc];
+      const isDiskUnit = DISK_UNIT_KEYS.has(unitKey(item.subject, item.unitId));
+      const n = item.sessions.length;
+      const rDone = item.sessions.filter((s) => s.rec.r).length;
+      const pDone = item.sessions.filter((s) => s.rec.p).length;
+
+      const card = document.createElement("div");
+      card.className = "unit-card" + (rc === 3 ? " is-closed is-mastered" : "");
+      card.style.borderLeftColor = subj.bar;
+
+      // Top row: badges + mastery badge
+      const top = document.createElement("div");
+      top.className = "unit-card-top";
+      const badges = document.createElement("div");
+      badges.className = "unit-card-badges";
+
+      const uBadge = document.createElement("span");
+      uBadge.className = "unit-badge";
+      uBadge.textContent = unitLabel(item.unitId);
+      badges.appendChild(uBadge);
+
+      const sBadge = document.createElement("span");
+      sBadge.className = "subj-tag";
+      sBadge.style.background = subj.bg;
+      sBadge.style.color = subj.fg;
+      sBadge.style.border = `1px solid ${subj.bar}55`;
+      sBadge.textContent = subj.name;
+      badges.appendChild(sBadge);
+      top.appendChild(badges);
+
+      const stBadge = document.createElement("span");
+      stBadge.className = "unit-status-badge" + (rc === 3 ? " closed" : "");
+      if (rc > 0 && rc < 3) {
+        stBadge.style.color = mInfo.color;
+        stBadge.style.borderColor = `${mInfo.color}66`;
+      }
+      stBadge.textContent = rc === 0 ? "0/3 vueltas" : mInfo.short;
+      top.appendChild(stBadge);
+      card.appendChild(top);
+
+      // Editable unit title
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.className = "unit-title-input";
+      titleInput.value = meta.title;
+      titleInput.placeholder = "Nombre de la unidad (ej. Sesiones, Cookies y ElectroLatino)...";
+      titleInput.addEventListener("change", () => {
+        updateUnitMeta(item.subject, item.unitId, { title: titleInput.value.trim() });
+      });
+      card.appendChild(titleInput);
+
+      // 3-Pass Mastery Selector (1ª → 33%, 2ª → 67%, 3ª → 100%)
+      const mBox = document.createElement("div");
+      mBox.className = "unit-mastery-box";
+
+      const mHead = document.createElement("div");
+      mHead.className = "unit-mastery-head";
+      const mLbl = document.createElement("span");
+      mLbl.style.color = mInfo.color;
+      mLbl.textContent = `${mInfo.label} (${mInfo.pct}%)`;
+      const mDate = document.createElement("span");
+      mDate.className = "unit-review-date";
+      mDate.textContent = rc > 0 && meta.repasadaAt ? `Últ. ${formatShortDate(meta.repasadaAt)}` : "3 pasadas = 100%";
+      mHead.appendChild(mLbl);
+      mHead.appendChild(mDate);
+      mBox.appendChild(mHead);
+
+      const passes = document.createElement("div");
+      passes.className = "unit-passes";
+      for (const lvl of [1, 2, 3]) {
+        const pb = document.createElement("button");
+        pb.type = "button";
+        const activeLvl = rc >= lvl;
+        pb.className = "pass-btn" + (activeLvl ? ` lvl-${rc}` : "");
+        pb.textContent = activeLvl ? `✓ ${lvl}ª vuelta` : `${lvl}ª vuelta`;
+        pb.title = rc === lvl
+          ? `Pulsa de nuevo para bajar a ${lvl - 1} vueltas`
+          : `Marcar ${lvl} ${lvl === 1 ? "vuelta" : "vueltas"} (${MASTERY_LEVELS[lvl].pct}% seguridad)`;
+        pb.addEventListener("click", () => {
+          const next = rc === lvl ? lvl - 1 : lvl;
+          updateUnitMeta(item.subject, item.unitId, {
+            reviewCount: next,
+            repasadaAt: next > 0 ? toYMD(new Date()) : "",
+          });
+          showToast(next === 0
+            ? `${subj.short} · ${unitLabel(item.unitId)}: sin repasar (0%)`
+            : `${subj.short} · ${unitLabel(item.unitId)}: ${MASTERY_LEVELS[next].label} (${MASTERY_LEVELS[next].pct}%)`);
+          renderAll();
+        });
+        passes.appendChild(pb);
+      }
+      mBox.appendChild(passes);
+
+      // Mastery progress bar
+      const mTrack = document.createElement("div");
+      mTrack.className = "bar-track";
+      const mFill = document.createElement("div");
+      mFill.className = "bar-fill";
+      mFill.style.width = `${mInfo.pct}%`;
+      mFill.style.background = mInfo.color;
+      mTrack.appendChild(mFill);
+      mBox.appendChild(mTrack);
+
+      card.appendChild(mBox);
+
+      // Class progress summary
+      const metaLine = document.createElement("div");
+      metaLine.className = "unit-meta-line";
+      metaLine.style.marginTop = "10px";
+      const leftStat = document.createElement("span");
+      leftStat.textContent = `${n} ${n === 1 ? "clase vinculada" : "clases vinculadas"}`;
+      const rightStat = document.createElement("span");
+      rightStat.textContent = `Red:${rDone}/${n} · Rep:${pDone}/${n}`;
+      metaLine.appendChild(leftStat);
+      metaLine.appendChild(rightStat);
+      card.appendChild(metaLine);
+
+      const pct = n ? Math.round(((rDone + pDone) / (n * 2)) * 100) : mInfo.pct;
+
+      // Direct Obsidian links for Unit Temario, Official Prometeo PDF & Direct Unit Quiz
+      const uFolderKey = subj.folder ? `${subj.folder}/${item.unitId}` : "";
+      const uDocs = (FILES_INDEX.unitDocs && FILES_INDEX.unitDocs[uFolderKey]) || {};
+      const qCounts = window.TRACKER_QUIZ ? window.TRACKER_QUIZ.countForUnit(item.subject, item.unitId) : { total: 0 };
+      if (uDocs.temario || uDocs.pdf || qCounts.total > 0) {
+        const docsRow = document.createElement("div");
+        docsRow.className = "unit-docs-row";
+        if (uDocs.temario) {
+          const tLink = document.createElement("a");
+          tLink.className = "unit-doc-link";
+          tLink.href = obsidianOpenUrl(uDocs.temario);
+          tLink.title = `Abrir temario en Obsidian: ${uDocs.temario}`;
+          tLink.textContent = "📖 Abrir Temario";
+          docsRow.appendChild(tLink);
+        }
+        if (uDocs.pdf) {
+          const pLink = document.createElement("a");
+          pLink.className = "unit-doc-link is-pdf";
+          pLink.href = obsidianOpenUrl(uDocs.pdf);
+          pLink.title = `Abrir PDF en Obsidian: ${uDocs.pdf}`;
+          pLink.textContent = "📄 PDF Prometeo";
+          docsRow.appendChild(pLink);
+        }
+        if (qCounts.total > 0) {
+          const qBtn = document.createElement("button");
+          qBtn.type = "button";
+          qBtn.className = "unit-doc-link is-quiz";
+          const prefN = qCounts.daw2 > 0 ? qCounts.daw2 : qCounts.total;
+          qBtn.title = `Lanzar test de ${subj.short} ${item.unitId} (${qCounts.daw2} tuyas · ${qCounts.exalumno} exalumno)`;
+          qBtn.textContent = `🧪 Test (${prefN})`;
+          qBtn.addEventListener("click", () => window.TRACKER_QUIZ.launchUnitTest(item.subject, item.unitId));
+          docsRow.appendChild(qBtn);
+        }
+        card.appendChild(docsRow);
+      }
+
+      // 4 Closure Checklist buttons
+      const clGrid = document.createElement("div");
+      clGrid.className = "closure-grid";
+      for (const ci of CLOSURE_ITEMS) {
+        const cb = document.createElement("button");
+        cb.type = "button";
+        cb.className = "closure-btn" + (meta[ci.key] ? " checked" : "");
+        const sp1 = document.createElement("span");
+        sp1.textContent = ci.label;
+        const sp2 = document.createElement("span");
+        sp2.textContent = meta[ci.key] ? "✓" : "○";
+        cb.appendChild(sp1);
+        cb.appendChild(sp2);
+        cb.addEventListener("click", () => {
+          updateUnitMeta(item.subject, item.unitId, { [ci.key]: !meta[ci.key] });
+          renderAll();
+        });
+        clGrid.appendChild(cb);
+      }
+      card.appendChild(clGrid);
+
+      // Footer actions
+      const foot = document.createElement("div");
+      foot.className = "unit-card-footer";
+
+      if (n === 0 && !isDiskUnit) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-sm btn-ghost";
+        delBtn.textContent = "🗑 Quitar ficha";
+        delBtn.addEventListener("click", () => {
+          delete state.units[unitKey(item.subject, item.unitId)];
+          saveState();
+          showToast("Ficha de unidad eliminada");
+          renderAll();
+        });
+        foot.appendChild(delBtn);
+      } else {
+        const info = document.createElement("span");
+        info.style.fontSize = "0.78rem";
+        info.style.color = "#94a3b8";
+        info.textContent = n > 0 ? `${pct}% progreso de clases` : "Detectada en DAW2";
+        foot.appendChild(info);
+      }
+
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "btn btn-sm btn-primary";
+      jumpBtn.textContent = "Ver clases →";
+      jumpBtn.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.subject = item.subject;
+        ui.unit = item.unitId;
+        ui.status = "ALL";
+        ui.groupBy = "UNIT";
+        document.getElementById("filter-unit").value = item.unitId;
+        document.getElementById("filter-status").value = "ALL";
+        document.getElementById("filter-group").value = "UNIT";
+        syncTabs();
+        renderAll();
+      });
+      foot.appendChild(jumpBtn);
+      card.appendChild(foot);
+
+      grid.appendChild(card);
+    }
+  }
+
+  // Render Weekly Activity Stats (inside Tab 3)
+  function renderWeeklyStats(allSessions) {
+    const card = document.getElementById("weekly-stats-card");
+    card.replaceChildren();
+
+    const active = allSessions.filter((s) => !s.rec.skipped);
+    const byWeek = new Map();
+    for (const s of active) {
+      const mon = getMondayYMD(s.date);
+      if (!byWeek.has(mon)) byWeek.set(mon, { total: 0, r: 0, done: 0 });
+      const w = byWeek.get(mon);
+      w.total++;
+      if (s.rec.r) w.r++;
+      if (s.rec.r && s.rec.p) w.done++;
+    }
+
+    const weeks = Array.from(byWeek.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-12);
+    const totalW = weeks.length;
+    const completedWeeks = weeks.filter(([, w]) => w.total > 0 && w.done === w.total).length;
+    const avgPct = totalW
+      ? Math.round(weeks.reduce((acc, [, w]) => acc + (w.done / Math.max(1, w.total)) * 100, 0) / totalW)
+      : 0;
+
+    const head = document.createElement("div");
+    head.className = "weekly-stats-head";
+    const h3 = document.createElement("h3");
+    h3.textContent = "📈 Ritmo Semanal (últimas 12 semanas)";
+    const meta = document.createElement("span");
+    meta.className = "weekly-stats-meta";
+    meta.textContent = `Media completado: ${avgPct}% · Semanas al 100%: ${completedWeeks}/${totalW} · Verde=2/2 · Morado=Redactadas`;
+    head.appendChild(h3);
+    head.appendChild(meta);
+    card.appendChild(head);
+
+    const bars = document.createElement("div");
+    bars.className = "week-bars";
+    for (const [monYMD, w] of weeks) {
+      const col = document.createElement("div");
+      col.className = "wbar-col";
+      col.title = `Semana ${formatFullDate(monYMD)}: ${w.done}/${w.total} completas · ${w.r}/${w.total} redactadas`;
+
+      const val = document.createElement("span");
+      val.className = "wbar-val";
+      val.textContent = `${w.done}/${w.total}`;
+      col.appendChild(val);
+
+      const track = document.createElement("div");
+      track.className = "wbar-track";
+      const donePct = w.total ? (w.done / w.total) * 100 : 0;
+      const rOnlyPct = w.total ? Math.max(0, ((w.r - w.done) / w.total) * 100) : 0;
+
+      if (rOnlyPct > 0) {
+        const fR = document.createElement("div");
+        fR.className = "wbar-fill-r";
+        fR.style.height = `${rOnlyPct}%`;
+        track.appendChild(fR);
+      }
+      if (donePct > 0) {
+        const fD = document.createElement("div");
+        fD.className = "wbar-fill-done";
+        fD.style.height = `${donePct}%`;
+        track.appendChild(fD);
+      }
+      col.appendChild(track);
+
+      const d = parseYMD(monYMD);
+      const lbl = document.createElement("span");
+      lbl.className = "wbar-lbl";
+      lbl.textContent = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+      col.appendChild(lbl);
+
+      bars.appendChild(col);
+    }
+    card.appendChild(bars);
+  }
+
+  // Render TAB 3: Subjects Progress
+  function renderSubjects(allSessions) {
+    renderWeeklyStats(allSessions);
+    const grid = document.getElementById("subjects-grid");
+    grid.replaceChildren();
+
+    const active = allSessions.filter((s) => !s.rec.skipped);
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      const list = active.filter((s) => s.subject === key);
+      const n = list.length;
+      const planned = getSubjectPlannedTotal(key, n);
+      const rem = Math.max(0, planned - n);
+      const rDone = list.filter((s) => s.rec.r).length;
+      const pOfR = list.filter((s) => s.rec.r && s.rec.p).length;
+      const unitSet = new Set(list.map((s) => s.rec.unit).filter(Boolean));
+
+      const card = document.createElement("div");
+      card.className = "subject-card";
+      card.style.borderTopColor = subj.bar;
+      card.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.subject = key;
+        ui.unit = "ALL";
+        ui.status = "PENDING";
+        document.getElementById("filter-unit").value = "ALL";
+        document.getElementById("filter-status").value = "PENDING";
+        syncTabs();
+        renderAll();
+      });
+
+      const head = document.createElement("div");
+      head.className = "subject-card-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = subj.name;
+      h3.style.color = subj.fg;
+
+      const headRight = document.createElement("div");
+      headRight.className = "subj-head-right";
+      const pill = document.createElement("span");
+      pill.className = "count-pill";
+      pill.textContent = unitSet.size > 0 ? `${n}/${planned} cl · ${unitSet.size} u.` : `${n}/${planned} clases`;
+      headRight.appendChild(pill);
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "edit-total-btn";
+      editBtn.title = "Ajustar total oficial de clases en la plataforma";
+      editBtn.textContent = "✎";
+      editBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const defTotal = CALENDAR_TOTALS[key] || planned;
+        const ans = prompt(
+          `${subj.name}\nTotal oficial de clases del curso en plataforma (impartidas hoy: ${n}, calendario: ${defTotal}).\nDeja vacío para usar el calendario automático:`,
+          String(planned)
+        );
+        if (ans === null) return;
+        const trimmed = ans.trim();
+        const nextMap = { ...(state.prefs?.plannedTotals || {}) };
+        if (trimmed === "") {
+          delete nextMap[key];
+          showToast(`${subj.short}: restaurado al calendario (${defTotal} clases)`);
+        } else {
+          const parsed = parseInt(trimmed, 10);
+          if (!Number.isFinite(parsed) || parsed < 1) {
+            showToast("Introduce un número válido mayor que 0");
+            return;
+          }
+          nextMap[key] = parsed;
+          showToast(`${subj.short}: total fijado en ${parsed} clases`);
+        }
+        state.prefs = { ...(state.prefs || {}), plannedTotals: nextMap };
+        saveState();
+        renderAll();
+      });
+      headRight.appendChild(editBtn);
+
+      head.appendChild(h3);
+      head.appendChild(headRight);
+      card.appendChild(head);
+
+      const mkBar = (label, num, den, color, extraTxt = "") => {
+        const pct = den ? Math.round((num / den) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        const bl = document.createElement("div");
+        bl.className = "bar-label";
+        const s1 = document.createElement("span");
+        s1.textContent = label;
+        const s2 = document.createElement("span");
+        s2.textContent = `${num}/${den} (${pct}%)${extraTxt}`;
+        bl.appendChild(s1);
+        bl.appendChild(s2);
+        const tr = document.createElement("div");
+        tr.className = "bar-track";
+        const fl = document.createElement("div");
+        fl.className = "bar-fill";
+        fl.style.width = `${pct}%`;
+        fl.style.background = color;
+        tr.appendChild(fl);
+        row.appendChild(bl);
+        row.appendChild(tr);
+        return row;
+      };
+
+      card.appendChild(mkBar("Impartidas (curso)", n, planned, "#38bdf8", rem > 0 ? ` · quedan ${rem}` : ""));
+      card.appendChild(mkBar("Redactadas (s/ imp.)", rDone, n, "#a78bfa"));
+      card.appendChild(mkBar("Repasadas (s/ red.)", pOfR, rDone, "#34d399"));
+
+      grid.appendChild(card);
+    }
+  }
+
+  // Render TAB 4: Live Weekly Schedule
+  function renderSchedule(now) {
+    const wrap = document.getElementById("schedule-wrap");
+    wrap.replaceChildren();
+
+    const hours = ["15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+    const dow = now.getDay();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const grid = document.createElement("div");
+    grid.className = "sched-grid";
+
+    const corner = document.createElement("div");
+    corner.className = "sched-head";
+    corner.textContent = "Horario";
+    grid.appendChild(corner);
+
+    for (let d = 1; d <= 5; d++) {
+      const h = document.createElement("div");
+      h.className = "sched-head" + (dow === d ? " is-today" : "");
+      h.textContent = DAYS_FULL[d] + (dow === d ? " (Hoy)" : "");
+      grid.appendChild(h);
+    }
+
+    for (const hr of hours) {
+      const endHr = `${pad2(Number(hr.slice(0, 2)) + 1)}:00`;
+      const tc = document.createElement("div");
+      tc.className = "sched-time";
+      tc.textContent = `${hr} - ${endHr}`;
+      grid.appendChild(tc);
+
+      for (let d = 1; d <= 5; d++) {
+        const cell = document.createElement("div");
+        cell.className = "sched-cell";
+        const slot = DATA.schedule.find((s) => s.day === d && s.start === hr);
+        if (slot) {
+          const subj = DATA.subjects[slot.subject];
+          const isNow = dow === d && nowMin >= timeToMinutes(slot.start) && nowMin < timeToMinutes(slot.end);
+          const box = document.createElement(slot.meet ? "a" : "div");
+          box.className = "sched-slot" + (isNow ? " is-now" : "");
+          box.style.background = subj.bg;
+          box.style.borderLeftColor = subj.bar;
+          box.style.color = subj.fg;
+          if (slot.meet) {
+            box.href = slot.meet;
+            box.target = "_blank";
+            box.rel = "noopener noreferrer";
+          }
+          const nm = document.createElement("div");
+          nm.className = "sched-slot-name";
+          nm.textContent = subj.full;
+          box.appendChild(nm);
+
+          if (slot.meet) {
+            const lk = document.createElement("span");
+            lk.className = "sched-slot-link";
+            lk.textContent = isNow ? "● Abrir Meet ahora" : "Google Meet ↗";
+            box.appendChild(lk);
+          }
+          cell.appendChild(box);
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    wrap.appendChild(grid);
+  }
+
+  // Helper: get events (official milestones + custom reminders) falling on a given YMD date
+  function getEventsForDate(ymd) {
+    const out = [];
+    for (const m of DATA.milestones) {
+      const end = m.endDate || m.date;
+      if (ymd >= m.date && ymd <= end) {
+        out.push({ label: m.label, type: m.type, isCustom: false });
+      }
+    }
+    for (const r of state.reminders) {
+      if (r.date === ymd) {
+        const prefix = r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].short}: ` : "";
+        out.push({ id: r.id, label: prefix + r.title, type: r.type, isCustom: true, done: Boolean(r.done) });
+      }
+    }
+    return out;
+  }
+
+  function openReminderModal(prefillDate) {
+    document.getElementById("rem-title").value = "";
+    document.getElementById("rem-date").value = prefillDate || toYMD(new Date());
+    document.getElementById("rem-type").value = "delivery";
+    document.getElementById("rem-subject").value = ui.subject !== "ALL" ? ui.subject : "";
+    document.getElementById("modal-reminder").classList.remove("hidden");
+    setTimeout(() => document.getElementById("rem-title").focus(), 20);
+  }
+
+  // Render Monthly Calendar + Day Detail Panel (inside Tab 5)
+  function renderCalendar(allSessions, now) {
+    const todayYMD = toYMD(now);
+    const y = ui.calYear;
+    const m = ui.calMonth;
+
+    document.getElementById("cal-month-title").textContent = `${MONTHS_FULL[m]} ${y}`;
+
+    // Quick course months strip
+    const strip = document.getElementById("cal-months-strip");
+    strip.replaceChildren();
+    for (const cm of COURSE_MONTHS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cal-mchip" + (cm.y === y && cm.m === m ? " active" : "");
+      b.textContent = cm.lbl;
+      b.addEventListener("click", () => {
+        ui.calYear = cm.y;
+        ui.calMonth = cm.m;
+        renderAll();
+      });
+      strip.appendChild(b);
+    }
+
+    // Index generated sessions by date
+    const sessByDate = new Map();
+    for (const s of allSessions) {
+      if (!sessByDate.has(s.date)) sessByDate.set(s.date, []);
+      sessByDate.get(s.date).push(s);
+    }
+
+    const grid = document.getElementById("cal-grid");
+    grid.replaceChildren();
+    for (const dname of ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]) {
+      const dh = document.createElement("div");
+      dh.className = "cal-dow";
+      dh.textContent = dname;
+      grid.appendChild(dh);
+    }
+
+    const firstDay = new Date(y, m, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7; // 0=Mon..6=Sun
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+    for (let i = 0; i < totalCells; i++) {
+      const dayNum = i - startOffset + 1;
+      const cellDate = new Date(y, m, dayNum);
+      const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+      const ymd = toYMD(cellDate);
+      const dow = cellDate.getDay();
+
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cal-day" +
+        (!inMonth ? " is-out" : "") +
+        (ymd === todayYMD ? " is-today" : "") +
+        (ymd === ui.calSelected ? " is-selected" : "") +
+        (DATA.holidays[ymd] ? " is-holiday" : "");
+
+      if (inMonth) {
+        cell.addEventListener("click", () => {
+          ui.calSelected = ymd;
+          renderAll();
+        });
+      } else {
+        cell.disabled = true;
+      }
+
+      const top = document.createElement("div");
+      top.className = "cal-day-top";
+      const numEl = document.createElement("span");
+      numEl.className = "cal-day-num";
+      numEl.textContent = String(cellDate.getDate());
+      top.appendChild(numEl);
+
+      // Determine classes on this day (past/imparted vs planned future)
+      const daySessions = (sessByDate.get(ymd) || []).filter((s) => !s.rec.skipped);
+      const plannedFuture = inMonth && ymd > todayYMD && dow >= 1 && dow <= 5 && isLectivoDate(ymd)
+        ? DATA.schedule.filter((sl) => {
+            if (sl.day !== dow) return false;
+            const st = DATA.subjects[sl.subject]?.startDate;
+            return !st || ymd >= st;
+          })
+        : [];
+
+      if (daySessions.length > 0) {
+        const allDone = daySessions.every((s) => s.rec.r && s.rec.p);
+        const mk = document.createElement("span");
+        mk.className = "cal-status-mark";
+        mk.style.color = allDone ? "#34d399" : "#fbbf24";
+        mk.textContent = allDone ? "✓" : "•";
+        top.appendChild(mk);
+      }
+      cell.appendChild(top);
+
+      // Subject color dots
+      const dotsSrc = daySessions.length > 0 ? daySessions : plannedFuture;
+      if (dotsSrc.length > 0) {
+        const dots = document.createElement("div");
+        dots.className = "cal-dots";
+        for (const item of dotsSrc) {
+          const d = document.createElement("span");
+          d.className = "cal-dot";
+          d.style.background = DATA.subjects[item.subject].bar;
+          if (daySessions.length === 0) d.style.opacity = "0.45";
+          dots.appendChild(d);
+        }
+        cell.appendChild(dots);
+      }
+
+      // First non-holiday event or holiday tag
+      const evs = inMonth ? getEventsForDate(ymd) : [];
+      const nonHol = evs.find((e) => e.type !== "holiday");
+      if (nonHol) {
+        const tag = document.createElement("div");
+        tag.className = "cal-tag";
+        const col = MILESTONE_COLORS[nonHol.type] || "#38bdf8";
+        tag.style.background = `${col}22`;
+        tag.style.color = col;
+        tag.textContent = nonHol.label;
+        cell.appendChild(tag);
+      } else if (DATA.holidays[ymd]) {
+        const tag = document.createElement("div");
+        tag.className = "cal-tag";
+        tag.style.background = "rgba(74, 222, 128, 0.16)";
+        tag.style.color = "#4ade80";
+        tag.textContent = DATA.holidays[ymd];
+        cell.appendChild(tag);
+      }
+
+      grid.appendChild(cell);
+    }
+
+    // Right Detail Panel for ui.calSelected
+    const detail = document.getElementById("cal-detail");
+    detail.replaceChildren();
+    const selDate = ui.calSelected;
+    const selD = parseYMD(selDate);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = `${DAYS_FULL[selD.getDay()]} · ${formatFullDate(selDate)}`;
+    detail.appendChild(h3);
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "btn btn-sm btn-primary";
+    addBtn.style.marginBottom = "12px";
+    addBtn.textContent = "+ Añadir entrega / examen este día";
+    addBtn.addEventListener("click", () => openReminderModal(selDate));
+    detail.appendChild(addBtn);
+
+    const dlist = document.createElement("div");
+    dlist.className = "cal-detail-list";
+
+    if (DATA.holidays[selDate]) {
+      const hc = document.createElement("div");
+      hc.className = "cal-detail-card";
+      hc.style.borderLeftColor = "#4ade80";
+      hc.textContent = `🎉 Festivo / Vacaciones: ${DATA.holidays[selDate]}`;
+      dlist.appendChild(hc);
+    }
+
+    const dayEvs = getEventsForDate(selDate).filter((e) => e.type !== "holiday");
+    for (const ev of dayEvs) {
+      const ec = document.createElement("div");
+      ec.className = "cal-detail-card";
+      ec.style.borderLeftColor = MILESTONE_COLORS[ev.type] || "#38bdf8";
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.alignItems = "center";
+      row.style.gap = "8px";
+      const txt = document.createElement("span");
+      txt.style.fontWeight = "700";
+      txt.style.fontSize = "0.86rem";
+      if (ev.done) txt.style.textDecoration = "line-through";
+      txt.textContent = (ev.isCustom ? "📌 " : "🎯 ") + ev.label;
+      row.appendChild(txt);
+
+      if (ev.isCustom) {
+        const tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "btn btn-sm " + (ev.done ? "btn-emerald" : "btn-ghost");
+        tb.textContent = ev.done ? "✓" : "○";
+        tb.addEventListener("click", () => {
+          const target = state.reminders.find((r) => r.id === ev.id);
+          if (target) { target.done = !target.done; saveState(); renderAll(); }
+        });
+        row.appendChild(tb);
+      }
+      ec.appendChild(row);
+      dlist.appendChild(ec);
+    }
+
+    const selSessions = (sessByDate.get(selDate) || []).filter((s) => !s.rec.skipped);
+    if (selSessions.length > 0) {
+      for (const s of selSessions) {
+        const subj = DATA.subjects[s.subject];
+        const sc = document.createElement("div");
+        sc.className = "cal-detail-card";
+        sc.style.borderLeftColor = subj.bar;
+
+        const topR = document.createElement("div");
+        topR.style.display = "flex";
+        topR.style.justifyContent = "space-between";
+        topR.style.alignItems = "center";
+        const nm = document.createElement("strong");
+        nm.style.fontSize = "0.88rem";
+        nm.style.color = subj.fg;
+        nm.textContent = `${s.start} · ${subj.name}${s.rec.unit ? ` (${unitShort(s.rec.unit)})` : ""}`;
+        topR.appendChild(nm);
+        const btnWrap = document.createElement("div");
+        btnWrap.style.display = "flex";
+        btnWrap.style.gap = "5px";
+        btnWrap.appendChild(buildObsidianButton(s, true));
+        if (s.meet) {
+          const ml = document.createElement("a");
+          ml.href = s.meet; ml.target = "_blank"; ml.rel = "noopener noreferrer";
+          ml.className = "btn btn-sm btn-ghost";
+          ml.textContent = "Meet ↗";
+          btnWrap.appendChild(ml);
+        }
+        topR.appendChild(btnWrap);
+        sc.appendChild(topR);
+
+        const ph = document.createElement("div");
+        ph.className = "phases";
+        const mkMiniP = (field, lbl, cls, act) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "phase-btn" + (act ? ` ${cls}` : "");
+          b.style.padding = "4px 8px";
+          b.style.fontSize = "0.74rem";
+          b.textContent = (act ? "✓ " : "○ ") + lbl;
+          b.addEventListener("click", () => {
+            updateRecord(s.id, { [field]: !act });
+            renderAll();
+          });
+          return b;
+        };
+        ph.appendChild(mkMiniP("r", "Redactar", "done-r", s.rec.r));
+        ph.appendChild(mkMiniP("p", "Repasar", "done-p", s.rec.p));
+        sc.appendChild(ph);
+        dlist.appendChild(sc);
+      }
+    } else if (selDate > todayYMD && selD.getDay() >= 1 && selD.getDay() <= 5 && isLectivoDate(selDate)) {
+      const futureSlots = DATA.schedule.filter((sl) => {
+        if (sl.day !== selD.getDay()) return false;
+        const st = DATA.subjects[sl.subject]?.startDate;
+        return !st || selDate >= st;
+      });
+      for (const sl of futureSlots) {
+        const subj = DATA.subjects[sl.subject];
+        const sc = document.createElement("div");
+        sc.className = "cal-detail-card";
+        sc.style.borderLeftColor = subj.bar;
+        sc.style.opacity = "0.8";
+        sc.textContent = `${sl.start}–${sl.end} · ${subj.name} (prevista)`;
+        dlist.appendChild(sc);
+      }
+    }
+
+    if (dlist.children.length === 0) {
+      const empty = document.createElement("p");
+      empty.style.color = "#94a3b8";
+      empty.style.fontSize = "0.86rem";
+      empty.textContent = "Sin clases ni entregas este día.";
+      dlist.appendChild(empty);
+    }
+
+    detail.appendChild(dlist);
+  }
+
+  // Render TAB 5: Monthly Calendar + Milestones & Custom Reminders
+  function renderMilestones(allSessions, now) {
+    renderCalendar(allSessions, now);
+
+    document.querySelectorAll("#milestones-filter [data-mfilter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mfilter === ui.milestoneFilter);
+    });
+
+    const grid = document.getElementById("milestones-grid");
+    grid.replaceChildren();
+    const todayYMD = toYMD(now);
+    const todayD = parseYMD(todayYMD);
+
+    const allItems = [
+      ...DATA.milestones.map((m) => ({ ...m, isCustom: false, done: false })),
+      ...state.reminders.map((r) => ({
+        id: r.id,
+        date: r.date,
+        label: r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].name} · ${r.title}` : r.title,
+        type: r.type,
+        isCustom: true,
+        done: Boolean(r.done),
+      })),
+    ].sort((a, b) => a.date.localeCompare(b.date));
+
+    const filtered = allItems.filter((m) => {
+      const end = m.endDate || m.date;
+      if (ui.milestoneFilter === "CUSTOM") return m.isCustom;
+      if (ui.milestoneFilter === "OFFICIAL") return !m.isCustom;
+      if (ui.milestoneFilter === "UPCOMING") return end >= todayYMD && !m.done;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      const emp = document.createElement("div");
+      emp.className = "empty-state";
+      emp.style.gridColumn = "1 / -1";
+      emp.textContent = "No hay entregas o hitos en este filtro. Pulsa «+ Nueva entrega / examen» para añadir uno.";
+      grid.appendChild(emp);
+      return;
+    }
+
+    for (const m of filtered) {
+      const end = m.endDate || m.date;
+      const isPast = end < todayYMD;
+      const diff = Math.round((parseYMD(m.date) - todayD) / 86400000);
+
+      const item = document.createElement("div");
+      item.className = "milestone-item" + (isPast ? " is-past" : "") + (m.done ? " is-done-rem" : "");
+      item.style.borderLeftColor = MILESTONE_COLORS[m.type] || "#64748b";
+
+      const left = document.createElement("div");
+      const dt = document.createElement("div");
+      dt.className = "milestone-date";
+      dt.textContent = (m.isCustom ? "📌 Propio · " : "") + (m.endDate ? `${formatFullDate(m.date)} – ${formatFullDate(m.endDate)}` : formatFullDate(m.date));
+      const lb = document.createElement("div");
+      lb.className = "milestone-label";
+      lb.textContent = m.label;
+      left.appendChild(dt);
+      left.appendChild(lb);
+      item.appendChild(left);
+
+      const right = document.createElement("div");
+      right.className = "milestone-actions";
+
+      const badge = document.createElement("span");
+      badge.className = "days-badge";
+      if (m.done) {
+        badge.textContent = "Hecho";
+        badge.style.color = "#34d399";
+      } else if (isPast) {
+        badge.textContent = "Pasado";
+        badge.style.color = "#64748b";
+      } else if (diff <= 0) {
+        badge.textContent = diff === 0 ? "Hoy" : "En curso";
+        badge.style.color = "#34d399";
+      } else {
+        badge.textContent = `en ${diff}d`;
+        if (diff <= 3) badge.style.color = "#fb7185";
+      }
+      right.appendChild(badge);
+
+      if (m.isCustom) {
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "icon-btn";
+        doneBtn.title = m.done ? "Marcar pendiente" : "Marcar hecha";
+        doneBtn.textContent = m.done ? "↺" : "✓";
+        doneBtn.addEventListener("click", () => {
+          const target = state.reminders.find((r) => r.id === m.id);
+          if (target) { target.done = !target.done; saveState(); renderAll(); }
+        });
+        right.appendChild(doneBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn danger";
+        delBtn.title = "Eliminar recordatorio";
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", () => {
+          state.reminders = state.reminders.filter((r) => r.id !== m.id);
+          saveState();
+          showToast("Recordatorio eliminado");
+          renderAll();
+        });
+        right.appendChild(delBtn);
+      }
+
+      item.appendChild(right);
+      grid.appendChild(item);
+    }
+  }
+
+  function applyCompactMode() {
+    const on = Boolean(state.prefs?.compact);
+    document.body.classList.toggle("compact", on);
+    const btn = document.getElementById("btn-compact");
+    if (btn) btn.classList.toggle("is-active-toggle", on);
+  }
+
+  function syncTabs() {
+    document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === ui.tab);
+    });
+    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes"]) {
+      document.getElementById(`view-${name}`).style.display = ui.tab === name ? "" : "none";
+    }
+  }
+
+  function renderAll(fromClock = false) {
+    const now = new Date();
+    const allSessions = generateSessions(now);
+    applyCompactMode();
+    renderTopBanner(now);
+    renderKPIs(allSessions);
+    renderChipStrip("subject-chips", ui.subject, (key) => {
+      ui.subject = key;
+      renderAll();
+    });
+    if (ui.tab === "sessions") renderSessions(allSessions);
+    if (ui.tab === "units") renderUnits(allSessions);
+    if (ui.tab === "subjects") renderSubjects(allSessions);
+    if (ui.tab === "schedule") renderSchedule(now);
+    if (ui.tab === "milestones") renderMilestones(allSessions, now);
+    if (ui.tab === "quizzes" && !fromClock && window.TRACKER_QUIZ) {
+      window.TRACKER_QUIZ.render();
+    }
+  }
+
+  function populateSelects() {
+    // Subjects
+    const exSel = document.getElementById("extra-subject");
+    const cuSel = document.getElementById("cu-subject");
+    const muSubj = document.getElementById("mu-subject");
+    const remSubj = document.getElementById("rem-subject");
+    exSel.replaceChildren();
+    cuSel.replaceChildren();
+    muSubj.replaceChildren();
+    remSubj.replaceChildren();
+
+    const optAll = document.createElement("option");
+    optAll.value = "ALL";
+    optAll.textContent = "Todas las asignaturas";
+    cuSel.appendChild(optAll);
+
+    const optNone = document.createElement("option");
+    optNone.value = "";
+    optNone.textContent = "General / Sin asignatura";
+    remSubj.appendChild(optNone);
+
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      for (const sel of [exSel, cuSel, muSubj, remSubj]) {
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = subj.name;
+        sel.appendChild(o);
+      }
+    }
+
+    // Units across all selects
+    const filterUnit = document.getElementById("filter-unit");
+    const bulkUnit = document.getElementById("bulk-unit");
+    const extraUnit = document.getElementById("extra-unit");
+    const cuUnit = document.getElementById("cu-unit");
+    const muUnit = document.getElementById("mu-unit");
+
+    // Keep first 2 options of filterUnit (ALL, NONE)
+    while (filterUnit.options.length > 2) filterUnit.remove(2);
+    bulkUnit.replaceChildren();
+    extraUnit.replaceChildren();
+    cuUnit.replaceChildren();
+    muUnit.replaceChildren();
+
+    const addOpt = (sel, val, txt) => {
+      const o = document.createElement("option");
+      o.value = val;
+      o.textContent = txt;
+      sel.appendChild(o);
+    };
+
+    addOpt(bulkUnit, "", "Quitar unidad");
+    addOpt(extraUnit, "", "Sin unidad");
+    addOpt(cuUnit, "__KEEP__", "No cambiar unidad");
+    addOpt(cuUnit, "", "Quitar unidad");
+
+    for (const uo of DATA.unitOptions) {
+      addOpt(filterUnit, uo.id, uo.label);
+      addOpt(bulkUnit, uo.id, uo.short);
+      addOpt(extraUnit, uo.id, uo.label);
+      addOpt(cuUnit, uo.id, uo.label);
+      addOpt(muUnit, uo.id, uo.label);
+    }
+    bulkUnit.value = "U1";
+
+    // Autocomplete list for Obsidian document picker
+    const dl = document.getElementById("obsidian-files-datalist");
+    if (dl) {
+      dl.replaceChildren();
+      for (const f of FILES_INDEX.files || []) {
+        const o = document.createElement("option");
+        o.value = f;
+        dl.appendChild(o);
+      }
+    }
+  }
+
+  function initEvents() {
+    document.getElementById("main-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      ui.tab = btn.dataset.tab;
+      syncTabs();
+      renderAll();
+    });
+
+    document.getElementById("filter-term").addEventListener("change", (e) => {
+      ui.term = e.target.value;
+      renderAll();
+    });
+    document.getElementById("filter-unit").addEventListener("change", (e) => {
+      ui.unit = e.target.value;
+      renderAll();
+    });
+    document.getElementById("filter-status").addEventListener("change", (e) => {
+      ui.status = e.target.value;
+      renderAll();
+    });
+    document.getElementById("filter-group").addEventListener("change", (e) => {
+      ui.groupBy = e.target.value;
+      renderAll();
+    });
+    document.getElementById("filter-sort").addEventListener("change", (e) => {
+      ui.sort = e.target.value;
+      renderAll();
+    });
+    document.getElementById("filter-search").addEventListener("input", (e) => {
+      ui.search = e.target.value;
+      renderAll();
+    });
+
+    // Bulk assign unit to visible sessions
+    document.getElementById("btn-bulk-unit").addEventListener("click", () => {
+      const targetUnit = document.getElementById("bulk-unit").value;
+      const visible = getFilteredSessions(generateSessions(new Date())).filter((s) => !s.rec.skipped);
+      if (visible.length === 0) return;
+      const msg = targetUnit
+        ? `¿Asignar "${unitLabel(targetUnit)}" a las ${visible.length} clases visibles?`
+        : `¿Quitar la unidad asignada a las ${visible.length} clases visibles?`;
+      if (!confirm(msg)) return;
+      for (const s of visible) updateRecord(s.id, { unit: targetUnit });
+      showToast(`${visible.length} clases etiquetadas (${targetUnit ? unitShort(targetUnit) : "sin unidad"})`);
+      renderAll();
+    });
+
+    // Bulk phase actions
+    document.querySelector(".bulk-actions").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-bulk]");
+      if (!btn) return;
+      const action = btn.dataset.bulk;
+      const visible = getFilteredSessions(generateSessions(new Date())).filter((s) => !s.rec.skipped);
+      if (visible.length === 0) return;
+
+      const labelMap = { r: "redactadas", p: "repasadas", clear: "desmarcadas" };
+      if (!confirm(`¿Aplicar "${labelMap[action]}" a las ${visible.length} clases visibles ahora mismo?`)) return;
+
+      for (const s of visible) {
+        if (action === "clear") updateRecord(s.id, { r: false, p: false });
+        else updateRecord(s.id, { [action]: true });
+      }
+      showToast(`${visible.length} clases actualizadas`);
+      renderAll();
+    });
+
+    // Modal helpers
+    const closeAllModals = () => {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+    };
+    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeAllModals));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => { if (e.target === bd) closeAllModals(); });
+    });
+
+    // Add Extra Class
+    document.getElementById("btn-add-extra").addEventListener("click", () => {
+      document.getElementById("extra-date").value = toYMD(new Date());
+      document.getElementById("extra-note").value = "";
+      document.getElementById("extra-unit").value = ui.unit !== "ALL" && ui.unit !== "NONE" ? ui.unit : "";
+      if (ui.subject !== "ALL") document.getElementById("extra-subject").value = ui.subject;
+      document.getElementById("modal-extra").classList.remove("hidden");
+    });
+
+    document.getElementById("form-extra").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = document.getElementById("extra-date").value;
+      const start = document.getElementById("extra-time").value;
+      const subject = document.getElementById("extra-subject").value;
+      const unit = document.getElementById("extra-unit").value;
+      const note = document.getElementById("extra-note").value.trim();
+      const id = `extra_${date}_${start}_${subject}_${Date.now()}`;
+      state.extras.push({ id, date, start, end: "", subject });
+      if (note || unit) state.records[id] = { r: false, p: false, note, skipped: false, unit, doc: "" };
+      saveState();
+      closeAllModals();
+      showToast("Clase extra añadida");
+      renderAll();
+    });
+
+    // Quick Catch-up / Date-range Tagging Modal
+    document.getElementById("btn-catchup").addEventListener("click", () => {
+      document.getElementById("cu-from").value = DATA.courseStart;
+      document.getElementById("cu-until").value = toYMD(new Date());
+      document.getElementById("cu-unit").value = "__KEEP__";
+      if (ui.subject !== "ALL") document.getElementById("cu-subject").value = ui.subject;
+      document.getElementById("modal-catchup").classList.remove("hidden");
+    });
+
+    document.getElementById("form-catchup").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subj = document.getElementById("cu-subject").value;
+      const from = document.getElementById("cu-from").value;
+      const until = document.getElementById("cu-until").value;
+      const cuUnit = document.getElementById("cu-unit").value;
+      const setR = document.getElementById("cu-r").checked;
+      const setP = document.getElementById("cu-p").checked;
+      if (!setR && !setP && cuUnit === "__KEEP__") {
+        showToast("Selecciona al menos una fase o una unidad");
+        return;
+      }
+      const all = generateSessions(new Date()).filter(
+        (s) => !s.rec.skipped && s.date >= from && s.date <= until && (subj === "ALL" || s.subject === subj)
+      );
+      for (const s of all) {
+        const patch = {};
+        if (setR) patch.r = true;
+        if (setP) patch.p = true;
+        if (cuUnit !== "__KEEP__") patch.unit = cuUnit;
+        updateRecord(s.id, patch);
+      }
+      closeAllModals();
+      showToast(`Actualizadas ${all.length} clases (${formatFullDate(from)} – ${formatFullDate(until)})`);
+      renderAll();
+    });
+
+    // Add Unit Card Modal
+    document.getElementById("btn-add-unit").addEventListener("click", () => {
+      if (ui.unitsSubject !== "ALL") document.getElementById("mu-subject").value = ui.unitsSubject;
+      document.getElementById("mu-title").value = "";
+      document.getElementById("modal-unit").classList.remove("hidden");
+    });
+
+    document.getElementById("form-unit").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subj = document.getElementById("mu-subject").value;
+      const unitId = document.getElementById("mu-unit").value;
+      const title = document.getElementById("mu-title").value.trim();
+      updateUnitMeta(subj, unitId, title ? { title } : {});
+      closeAllModals();
+      showToast(`${DATA.subjects[subj].short} · ${unitLabel(unitId)} guardada`);
+      renderAll();
+    });
+
+    // Copy transcript helper scripts to clipboard (with file:// fallback)
+    async function copyScript(text, label) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error("fallback");
+        }
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(`✓ Script ${label} copiado — pégalo en Consola (F12)`);
+    }
+
+    document.getElementById("btn-copy-fp").addEventListener("click", () => {
+      copyScript(DATA.copyScripts.fp, "FP (copiaFP.js)");
+    });
+
+    document.getElementById("btn-copy-master").addEventListener("click", () => {
+      copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
+    });
+
+    // Calendar navigation & milestone filter
+    document.getElementById("cal-prev").addEventListener("click", () => {
+      ui.calMonth--;
+      if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+      renderAll();
+    });
+    document.getElementById("cal-next").addEventListener("click", () => {
+      ui.calMonth++;
+      if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+      renderAll();
+    });
+    document.getElementById("cal-today").addEventListener("click", () => {
+      const d = new Date();
+      ui.calYear = d.getFullYear();
+      ui.calMonth = d.getMonth();
+      ui.calSelected = toYMD(d);
+      renderAll();
+    });
+    document.getElementById("milestones-filter").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mfilter]");
+      if (!btn) return;
+      ui.milestoneFilter = btn.dataset.mfilter;
+      renderAll();
+    });
+
+    document.getElementById("units-review-filter").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ufilter]");
+      if (!btn) return;
+      ui.unitsReviewFilter = btn.dataset.ufilter;
+      renderAll();
+    });
+
+    // Custom Reminder Modal
+    document.getElementById("btn-add-reminder").addEventListener("click", () => openReminderModal());
+    document.getElementById("btn-add-reminder-2").addEventListener("click", () => openReminderModal());
+    document.getElementById("form-reminder").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("rem-title").value.trim();
+      const date = document.getElementById("rem-date").value;
+      const type = document.getElementById("rem-type").value;
+      const subject = document.getElementById("rem-subject").value;
+      if (!title || !date) return;
+      state.reminders.push({
+        id: `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date,
+        title,
+        subject,
+        type,
+        done: false,
+      });
+      saveState();
+      closeAllModals();
+      showToast("Recordatorio añadido al calendario");
+      renderAll();
+    });
+
+    // Obsidian Document Link Modal
+    document.getElementById("form-doc").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!docModalSession) return;
+      const val = document.getElementById("doc-path").value.trim().replace(/^\/+/, "");
+      const auto = computeAutoDocPath(docModalSession);
+      updateRecord(docModalSession.id, { doc: val === auto ? "" : val });
+      closeAllModals();
+      showToast(val ? `Vínculo Obsidian guardado: ${val}` : "Vínculo Obsidian borrado");
+      renderAll();
+    });
+
+    document.getElementById("btn-doc-reset").addEventListener("click", () => {
+      if (!docModalSession) return;
+      updateRecord(docModalSession.id, { doc: "" });
+      closeAllModals();
+      showToast("Ruta restaurada a automática (U<N>C<K><SIGLAS>.md)");
+      renderAll();
+    });
+
+    // Compact Mode toggle
+    const toggleCompact = () => {
+      state.prefs = { ...(state.prefs || {}), compact: !state.prefs?.compact };
+      saveState();
+      applyCompactMode();
+      showToast(state.prefs.compact ? "Modo compacto activado" : "Modo normal activado");
+    };
+    document.getElementById("btn-compact").addEventListener("click", toggleCompact);
+
+    // Shortcuts Help Modal
+    document.getElementById("btn-shortcuts").addEventListener("click", () => {
+      document.getElementById("modal-shortcuts").classList.remove("hidden");
+    });
+
+    // Global Keyboard Shortcuts (ignored inside editable fields or during an active quiz!)
+    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes" };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAllModals();
+        return;
+      }
+      const tgt = e.target;
+      if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable)) {
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (window.TRACKER_QUIZ && window.TRACKER_QUIZ.isQuizActive()) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        ui.tab = "sessions";
+        syncTabs();
+        renderAll();
+        document.getElementById("filter-search").focus();
+      } else if (TAB_KEYS[e.key]) {
+        ui.tab = TAB_KEYS[e.key];
+        syncTabs();
+        renderAll();
+      } else if (e.key.toLowerCase() === "c") {
+        toggleCompact();
+      } else if (e.key.toLowerCase() === "f") {
+        copyScript(DATA.copyScripts.fp, "FP (copiaFP.js)");
+      } else if (e.key.toLowerCase() === "m") {
+        copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
+      } else if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        openReminderModal();
+      } else if (e.key === "?") {
+        document.getElementById("modal-shortcuts").classList.toggle("hidden");
+      }
+    });
+  }
+
+  populateSelects();
+  initEvents();
+  if (window.TRACKER_QUIZ) {
+    window.TRACKER_QUIZ.init({
+      getSubjects: () => DATA.subjects,
+      showToast,
+      getUnitMastery: (subj, unitId) => getUnitMeta(subj, unitId),
+      bumpUnitMastery: (subj, unitId) => {
+        const cur = getUnitMeta(subj, unitId).reviewCount || 0;
+        const next = Math.min(3, cur + 1);
+        updateUnitMeta(subj, unitId, { reviewCount: next, repasadaAt: toYMD(new Date()) });
+        showToast(`✓ ${DATA.subjects[subj]?.short || subj} · ${unitId} subida a ${MASTERY_LEVELS[next].label} (${MASTERY_LEVELS[next].pct}%)`);
+      },
+      switchToQuizTab: () => {
+        ui.tab = "quizzes";
+        syncTabs();
+      },
+    });
+  }
+  if (window.TRACKER_SYNC) {
+    window.TRACKER_SYNC.init({
+      showToast,
+      onRemoteApplied: () => {
+        state = loadState();
+        if (window.TRACKER_QUIZ) window.TRACKER_QUIZ.reloadFromStorage();
+        renderAll();
+      },
+    });
+  }
+  renderAll();
+  setInterval(() => renderAll(true), 60000);
+})();

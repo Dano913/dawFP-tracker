@@ -283,7 +283,7 @@
   }
 
   function updateRecord(id, patch) {
-    const next = { ...getRecord(id), ...patch };
+    const next = { ...getRecord(id), ...patch, _ts: Date.now() };
     state.records[id] = next;
     saveState();
   }
@@ -318,7 +318,7 @@
 
   function updateUnitMeta(subject, unitId, patch) {
     const k = unitKey(subject, unitId);
-    state.units[k] = { ...getUnitMeta(subject, unitId), ...patch };
+    state.units[k] = { ...getUnitMeta(subject, unitId), ...patch, _ts: Date.now() };
     saveState();
   }
 

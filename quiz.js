@@ -43,6 +43,7 @@
         return {
           favorites: Array.isArray(p.favorites) ? p.favorites : [],
           wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+          wrongLog: p.wrongLog && typeof p.wrongLog === "object" ? p.wrongLog : {},
           history: Array.isArray(p.history) ? p.history : [],
           pending: p.pending && typeof p.pending === "object" ? p.pending : null,
           customQuestions: Array.isArray(p.customQuestions) ? p.customQuestions : [],
@@ -51,7 +52,12 @@
     } catch {
       // ignore corrupted storage
     }
-    return { favorites: [], wrongIds: [], history: [], pending: null, customQuestions: [] };
+    return { favorites: [], wrongIds: [], wrongLog: {}, history: [], pending: null, customQuestions: [] };
+  }
+
+  function recordWrongEvent(qid, isWrong) {
+    if (!qState.wrongLog || typeof qState.wrongLog !== "object") qState.wrongLog = {};
+    qState.wrongLog[qid] = { wrong: Boolean(isWrong), ts: Date.now() };
   }
 
   function saveQuizState() {
@@ -238,9 +244,11 @@
         correct++;
         if (prevWrong.has(q.id)) clearedCount++;
         wrongSet.delete(q.id);
+        recordWrongEvent(q.id, false);
       } else {
         wrong++;
         wrongSet.add(q.id);
+        recordWrongEvent(q.id, true);
       }
       return {
         q,
@@ -1118,8 +1126,10 @@
         if (wrongSet.delete(q.id)) {
           hooks.showToast("✓ ¡Superada! Eliminada del cuaderno de falladas");
         }
+        recordWrongEvent(q.id, false);
       } else {
         wrongSet.add(q.id);
+        recordWrongEvent(q.id, true);
       }
       qState.wrongIds = Array.from(wrongSet);
     }
@@ -1569,6 +1579,7 @@
       clr.textContent = "🗑 Vaciar cuaderno";
       clr.addEventListener("click", () => {
         if (!confirm(`¿Vaciar las ${allMistakes.length} preguntas del cuaderno de falladas?`)) return;
+        for (const q of allMistakes) recordWrongEvent(q.id, false);
         qState.wrongIds = [];
         saveQuizState();
         hooks.showToast("Cuaderno de falladas vaciado");
@@ -1766,6 +1777,7 @@
       okB.title = "Quitar manualmente del cuaderno de falladas";
       okB.textContent = "✓ Ya me la sé";
       okB.addEventListener("click", () => {
+        recordWrongEvent(q.id, false);
         qState.wrongIds = qState.wrongIds.filter((id) => id !== q.id);
         saveQuizState();
         hooks.showToast("Pregunta eliminada del cuaderno de falladas");

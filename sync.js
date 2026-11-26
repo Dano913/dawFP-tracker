@@ -15,6 +15,7 @@
   let cfg = loadCfg();
   let debounceTimer = null;
   let isBusy = false;
+  let lastFocusSyncMs = 0;
 
   function loadCfg() {
     try {
@@ -81,27 +82,156 @@
     try { tracker = JSON.parse(localStorage.getItem(TRACKER_KEY) || "null"); } catch { tracker = null; }
     try { quiz = JSON.parse(localStorage.getItem(QUIZ_KEY) || "null"); } catch { quiz = null; }
     return {
-      version: 1,
+      version: 2,
       updatedAt: cfg.lastLocalChangeAt || new Date().toISOString(),
       tracker,
       quiz,
     };
   }
 
-  function applyRemotePayload(payload) {
-    if (!payload || typeof payload !== "object") return false;
+  // ==================== SMART 2-WAY MERGE (PC + ANDROID) ====================
+  function mergeById(localArr, remoteArr, preferLocal) {
+    const map = new Map();
+    const first = preferLocal ? (remoteArr || []) : (localArr || []);
+    const second = preferLocal ? (localArr || []) : (remoteArr || []);
+    for (const item of first) {
+      if (item && item.id) map.set(item.id, item);
+    }
+    for (const item of second) {
+      if (item && item.id) map.set(item.id, item);
+    }
+    return Array.from(map.values());
+  }
+
+  function mergeQuiz(lq, rq, preferLocal) {
+    if (!lq && !rq) return null;
+    if (!lq) return rq;
+    if (!rq) return lq;
+
+    // 1. Merge exam history from BOTH devices without losing any exam!
+    const histMap = new Map();
+    for (const item of [...(rq.history || []), ...(lq.history || [])]) {
+      if (!item || !item.id) continue;
+      const existing = histMap.get(item.id);
+      if (!existing || (!existing.details && item.details)) {
+        histMap.set(item.id, item);
+      }
+    }
+    const history = Array.from(histMap.values())
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+      .slice(0, 60);
+    const finishedIds = new Set(history.map((h) => h.id));
+
+    // 2. Merge mistakes notebook using per-question timestamps (wrongLog)
+    const wrongLog = {};
+    const absorbWrong = (src) => {
+      if (!src) return;
+      for (const qid of src.wrongIds || []) {
+        if (!wrongLog[qid]) wrongLog[qid] = { wrong: true, ts: 1 };
+      }
+      if (src.wrongLog && typeof src.wrongLog === "object") {
+        for (const [qid, ev] of Object.entries(src.wrongLog)) {
+          if (!ev || typeof ev !== "object") continue;
+          const prev = wrongLog[qid];
+          if (!prev || (ev.ts || 0) >= (prev.ts || 0)) {
+            wrongLog[qid] = { wrong: Boolean(ev.wrong), ts: ev.ts || 1 };
+          }
+        }
+      }
+    };
+    absorbWrong(rq);
+    absorbWrong(lq);
+    const wrongIds = Object.entries(wrongLog)
+      .filter(([, ev]) => ev.wrong)
+      .map(([qid]) => qid);
+
+    // 3. Favorites & custom imported questions: union
+    const favorites = Array.from(new Set([...(rq.favorites || []), ...(lq.favorites || [])]));
+    const customQuestions = mergeById(lq.customQuestions, rq.customQuestions, preferLocal);
+
+    // 4. Pending test: keep newest unless already completed in merged history
+    let pending = null;
+    const lp = lq.pending && !finishedIds.has(lq.pending.id) ? lq.pending : null;
+    const rp = rq.pending && !finishedIds.has(rq.pending.id) ? rq.pending : null;
+    if (lp && rp) {
+      pending = String(lp.savedAt || "") >= String(rp.savedAt || "") ? lp : rp;
+    } else {
+      pending = lp || rp;
+    }
+
+    return { favorites, wrongIds, wrongLog, history, pending, customQuestions };
+  }
+
+  function mergeTracker(lt, rt, preferLocal) {
+    if (!lt && !rt) return null;
+    if (!lt) return rt;
+    if (!rt) return lt;
+
+    // 1. Merge session records by per-record _ts
+    const records = {};
+    const allRecKeys = new Set([...Object.keys(rt.records || {}), ...Object.keys(lt.records || {})]);
+    for (const k of allRecKeys) {
+      const l = lt.records?.[k];
+      const r = rt.records?.[k];
+      if (l && !r) records[k] = l;
+      else if (r && !l) records[k] = r;
+      else if ((l._ts || 0) !== (r._ts || 0)) records[k] = (l._ts || 0) > (r._ts || 0) ? l : r;
+      else records[k] = preferLocal ? l : r;
+    }
+
+    // 2. Merge unit cards & mastery passes by per-unit _ts
+    const units = {};
+    const allUnitKeys = new Set([...Object.keys(rt.units || {}), ...Object.keys(lt.units || {})]);
+    for (const k of allUnitKeys) {
+      const l = lt.units?.[k];
+      const r = rt.units?.[k];
+      if (l && !r) units[k] = l;
+      else if (r && !l) units[k] = r;
+      else if ((l._ts || 0) !== (r._ts || 0)) units[k] = (l._ts || 0) > (r._ts || 0) ? l : r;
+      else units[k] = preferLocal ? l : r;
+    }
+
+    // 3. Merge extras & reminders by id
+    const extras = mergeById(lt.extras, rt.extras, preferLocal);
+    const reminders = mergeById(lt.reminders, rt.reminders, preferLocal);
+
+    // 4. Keep device-local compact mode, merge plannedTotals
+    const prefs = {
+      ...(rt.prefs || {}),
+      ...(lt.prefs || {}),
+      plannedTotals: {
+        ...(rt.prefs?.plannedTotals || {}),
+        ...(lt.prefs?.plannedTotals || {}),
+      },
+    };
+
+    return { records, extras, units, reminders, prefs };
+  }
+
+  function mergePayloads(local, remote) {
+    const lTs = local?.updatedAt || "";
+    const rTs = remote?.updatedAt || "";
+    const preferLocal = lTs >= rTs;
+    return {
+      version: 2,
+      updatedAt: new Date().toISOString(),
+      tracker: mergeTracker(local?.tracker, remote?.tracker, preferLocal),
+      quiz: mergeQuiz(local?.quiz, remote?.quiz, preferLocal),
+    };
+  }
+
+  function applyLocalPayload(payload) {
+    if (!payload || typeof payload !== "object") return;
     if (payload.tracker && typeof payload.tracker === "object") {
       localStorage.setItem(TRACKER_KEY, JSON.stringify(payload.tracker));
     }
     if (payload.quiz && typeof payload.quiz === "object") {
       localStorage.setItem(QUIZ_KEY, JSON.stringify(payload.quiz));
     }
-    const ts = payload.updatedAt || new Date().toISOString();
-    cfg.lastLocalChangeAt = ts;
+    cfg.lastLocalChangeAt = payload.updatedAt || new Date().toISOString();
     cfg.lastSyncAt = new Date().toISOString();
     saveCfg();
     hooks.onRemoteApplied();
-    return true;
   }
 
   async function ghRequest(url, options = {}) {
@@ -159,94 +289,81 @@
     }
   }
 
-  async function pushToCloud(silent = false) {
-    if (!isConfigured()) return false;
-    isBusy = true;
-    setStatus("busy", "Subiendo progreso a GitHub Gist...");
-    try {
-      const payload = readLocalPayload();
-      payload.updatedAt = cfg.lastLocalChangeAt || new Date().toISOString();
-      await ghRequest(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          files: {
-            [GIST_FILENAME]: { content: JSON.stringify(payload) },
-          },
-        }),
-      });
-      cfg.lastSyncAt = new Date().toISOString();
-      isBusy = false;
-      saveCfg();
-      renderSyncModalState();
-      if (!silent) hooks.showToast("☁️ Progreso subido a la nube");
-      return true;
-    } catch (err) {
-      isBusy = false;
-      setStatus("err", `Error al subir: ${err.message}`);
-      if (!silent) hooks.showToast(`Error Sync: ${err.message}`);
-      return false;
-    }
-  }
-
   async function fetchRemotePayload() {
     const gist = await ghRequest(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
       method: "GET",
+      cache: "no-store",
     });
     const file = gist.files?.[GIST_FILENAME];
     if (!file) throw new Error(`No se encontró ${GIST_FILENAME} en ese Gist.`);
     let content = file.content;
     if (file.truncated && file.raw_url) {
-      const r = await fetch(file.raw_url);
+      const r = await fetch(file.raw_url, { cache: "no-store" });
       content = await r.text();
     }
     return JSON.parse(content);
   }
 
-  async function pullFromCloud(silent = false) {
-    if (!isConfigured()) return false;
-    isBusy = true;
-    setStatus("busy", "Descargando progreso desde GitHub Gist...");
-    try {
-      const payload = await fetchRemotePayload();
-      applyRemotePayload(payload);
-      isBusy = false;
-      updateSyncButton();
-      renderSyncModalState();
-      if (!silent) hooks.showToast("☁️ Progreso descargado y aplicado");
-      return true;
-    } catch (err) {
-      isBusy = false;
-      setStatus("err", `Error al bajar: ${err.message}`);
-      if (!silent) hooks.showToast(`Error Sync: ${err.message}`);
-      return false;
-    }
+  async function patchRemotePayload(payload) {
+    await ghRequest(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        files: {
+          [GIST_FILENAME]: { content: JSON.stringify(payload) },
+        },
+      }),
+    });
   }
 
-  async function smartSyncOnStart() {
-    if (!isConfigured() || !cfg.autoSync) return;
+  // True 2-way merge sync: fetches remote, merges PC + Android (including ALL exams & mistakes), applies locally & pushes merged state!
+  async function syncTwoWay(silent = false) {
+    if (!isConfigured() || isBusy) return false;
     isBusy = true;
-    setStatus("busy", "Comprobando sincronización...");
+    setStatus("busy", "Sincronizando PC ↔ Android...");
     try {
+      const localBefore = readLocalPayload();
       const remote = await fetchRemotePayload();
-      const remoteTs = remote?.updatedAt || "";
-      const localTs = cfg.lastLocalChangeAt || "";
 
-      if (remoteTs && (!localTs || remoteTs > localTs)) {
-        applyRemotePayload(remote);
-        hooks.showToast("☁️ Progreso actualizado desde la nube");
-      } else if (localTs && (!remoteTs || localTs > remoteTs)) {
-        isBusy = false;
-        await pushToCloud(true);
-        return;
+      const localHistBefore = localBefore.quiz?.history?.length || 0;
+      const merged = mergePayloads(localBefore, remote);
+      const mergedHistAfter = merged.quiz?.history?.length || 0;
+
+      const remoteCore = JSON.stringify({ tracker: remote?.tracker, quiz: remote?.quiz });
+      const mergedCore = JSON.stringify({ tracker: merged.tracker, quiz: merged.quiz });
+      const localCore = JSON.stringify({ tracker: localBefore.tracker, quiz: localBefore.quiz });
+
+      if (mergedCore !== localCore) {
+        applyLocalPayload(merged);
       } else {
         cfg.lastSyncAt = new Date().toISOString();
         saveCfg();
       }
+
+      if (mergedCore !== remoteCore) {
+        await patchRemotePayload(merged);
+      }
+
       isBusy = false;
       updateSyncButton();
+      renderSyncModalState();
+
+      if (!silent) {
+        const addedExams = Math.max(0, mergedHistAfter - localHistBefore);
+        hooks.showToast(
+          addedExams > 0
+            ? `☁️ Sincronizado (+${addedExams} ${addedExams === 1 ? "examen recibido" : "exámenes recibidos"})`
+            : "☁️ Sincronizado (PC y móvil fusionados)"
+        );
+      } else if (mergedHistAfter > localHistBefore) {
+        const added = mergedHistAfter - localHistBefore;
+        hooks.showToast(`☁️ +${added} ${added === 1 ? "examen sincronizado" : "exámenes sincronizados"} desde tu otro dispositivo`);
+      }
+      return true;
     } catch (err) {
       isBusy = false;
-      setStatus("err", `Sin conexión / Error Sync: ${err.message}`);
+      setStatus("err", `Error Sync: ${err.message}`);
+      if (!silent) hooks.showToast(`Error Sync: ${err.message}`);
+      return false;
     }
   }
 
@@ -256,7 +373,7 @@
     if (!isConfigured() || !cfg.autoSync) return;
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      pushToCloud(true);
+      syncTwoWay(true);
     }, 3000);
   }
 
@@ -285,10 +402,10 @@
         const when = cfg.lastSyncAt
           ? new Date(cfg.lastSyncAt).toLocaleString("es-ES")
           : "aún sin sincronizar";
-        infoEl.textContent = `✓ Conectado al Gist privado ${cfg.gistId.slice(0, 10)}… · Última sincronización: ${when}`;
+        infoEl.textContent = `✓ Conectado al Gist privado ${cfg.gistId.slice(0, 10)}… · Fusión bidireccional activa · Última: ${when}`;
         infoEl.style.color = "#34d399";
       } else {
-        infoEl.textContent = "Sin conectar. Crea un token de GitHub con permiso 'gist' (solo 1 vez) para sincronizar PC y Android.";
+        infoEl.textContent = "Sin conectar. Crea un token de GitHub con permiso 'gist' (solo 1 vez) para sincronizar y fusionar PC y Android.";
         infoEl.style.color = "#94a3b8";
       }
     }
@@ -336,8 +453,7 @@
         saveCfg();
         renderSyncModalState();
         if (isConfigured()) {
-          hooks.showToast("✓ Configuración guardada — comprobando nube...");
-          await smartSyncOnStart();
+          await syncTwoWay(false);
         } else {
           hooks.showToast("Token guardado. Pulsa «Crear Gist privado» o pega un Gist ID.");
         }
@@ -359,11 +475,12 @@
       });
     }
 
+    // Both manual buttons use lossless 2-way merge so exams on either device are NEVER lost!
     const pushBtn = document.getElementById("btn-sync-push");
-    if (pushBtn) pushBtn.addEventListener("click", () => pushToCloud(false));
+    if (pushBtn) pushBtn.addEventListener("click", () => syncTwoWay(false));
 
     const pullBtn = document.getElementById("btn-sync-pull");
-    if (pullBtn) pullBtn.addEventListener("click", () => pullFromCloud(false));
+    if (pullBtn) pullBtn.addEventListener("click", () => syncTwoWay(false));
 
     // Copy 1-line pairing code for Android
     const copyPairBtn = document.getElementById("btn-sync-copy-pair");
@@ -394,7 +511,7 @@
           saveCfg();
           renderSyncModalState();
           document.getElementById("sync-pair-input").value = "";
-          await pullFromCloud(false);
+          await syncTwoWay(false);
         } catch {
           hooks.showToast("Clave de enlace no válida");
         }
@@ -411,6 +528,18 @@
         hooks.showToast("Sync desconectado en este dispositivo");
       });
     }
+
+    // Auto-sync whenever you return to the app (PC or Android), throttled to 15s
+    const onResume = () => {
+      if (!isConfigured() || !cfg.autoSync) return;
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastFocusSyncMs < 15000) return;
+      lastFocusSyncMs = now;
+      syncTwoWay(true);
+    };
+    document.addEventListener("visibilitychange", onResume);
+    window.addEventListener("focus", onResume);
   }
 
   // Register Service Worker only on HTTP(S) (never on file://)
@@ -426,9 +555,14 @@
       initEvents();
       updateSyncButton();
       registerPWA();
-      setTimeout(() => smartSyncOnStart(), 400);
+      setTimeout(() => {
+        if (isConfigured() && cfg.autoSync) syncTwoWay(true);
+      }, 400);
     },
     notifyLocalChange,
+    syncNow: () => syncTwoWay(false),
     openSyncModal,
+    // Exposed for automated verification
+    _mergePayloads: mergePayloads,
   };
 })();

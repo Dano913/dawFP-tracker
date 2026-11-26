@@ -1,5 +1,5 @@
 // Service Worker (Network-First) para uso offline y PWA en Android (solo activo en HTTPS/localhost)
-const CACHE_NAME = "daw2-tracker-v1";
+const CACHE_NAME = "daw2-tracker-v2";
 const ASSETS = [
   "./",
   "./index.html",

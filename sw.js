@@ -1,5 +1,5 @@
-// Service Worker (Network-First) para uso offline y PWA en Android (solo activo en HTTPS/localhost)
-const CACHE_NAME = "daw2-tracker-v2";
+// Service Worker (Network-First + ETag revalidation) para PWA auto-actualizable en Android
+const CACHE_NAME = "daw2-tracker-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   if (url.hostname === "api.github.com") return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok && url.origin === self.location.origin) {
           const clone = res.clone();

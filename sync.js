@@ -542,10 +542,20 @@
     window.addEventListener("focus", onResume);
   }
 
-  // Register Service Worker only on HTTP(S) (never on file://)
+  // Register Service Worker only on HTTP(S) (never on file://) + auto-reload when a new version activates
   function registerPWA() {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloaded) return;
+        reloaded = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     }
   }
 

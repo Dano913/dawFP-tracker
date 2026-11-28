@@ -4,6 +4,7 @@
   const CFG_KEY = "daw2_tracker_sync_cfg_v1";
   const TRACKER_KEY = "daw2_tracker_clases_v1";
   const QUIZ_KEY = "daw2_tracker_quiz_v1";
+  const ACTIVITIES_KEY = "daw2_tracker_activities_v1";
   const GIST_FILENAME = "daw2_tracker_sync.json";
   const PAIR_PREFIX = "DAW2SYNC:";
 
@@ -79,13 +80,16 @@
   function readLocalPayload() {
     let tracker = null;
     let quiz = null;
+    let activities = null;
     try { tracker = JSON.parse(localStorage.getItem(TRACKER_KEY) || "null"); } catch { tracker = null; }
     try { quiz = JSON.parse(localStorage.getItem(QUIZ_KEY) || "null"); } catch { quiz = null; }
+    try { activities = JSON.parse(localStorage.getItem(ACTIVITIES_KEY) || "null"); } catch { activities = null; }
     return {
-      version: 2,
+      version: 3,
       updatedAt: cfg.lastLocalChangeAt || new Date().toISOString(),
       tracker,
       quiz,
+      activities,
     };
   }
 
@@ -208,15 +212,39 @@
     return { records, extras, units, reminders, prefs };
   }
 
+  function mergeActivities(la, ra) {
+    if (!la && !ra) return null;
+    if (!la) return ra;
+    if (!ra) return la;
+    const progress = {};
+    const keys = new Set([...Object.keys(ra.progress || {}), ...Object.keys(la.progress || {})]);
+    for (const k of keys) {
+      const l = la.progress?.[k];
+      const r = ra.progress?.[k];
+      if (l && !r) progress[k] = l;
+      else if (r && !l) progress[k] = r;
+      else {
+        const newest = (l._ts || 0) >= (r._ts || 0) ? l : r;
+        progress[k] = {
+          ...newest,
+          bestPct: Math.max(l.bestPct || 0, r.bestPct || 0),
+          runs: Math.max(l.runs || 0, r.runs || 0),
+        };
+      }
+    }
+    return { progress };
+  }
+
   function mergePayloads(local, remote) {
     const lTs = local?.updatedAt || "";
     const rTs = remote?.updatedAt || "";
     const preferLocal = lTs >= rTs;
     return {
-      version: 2,
+      version: 3,
       updatedAt: new Date().toISOString(),
       tracker: mergeTracker(local?.tracker, remote?.tracker, preferLocal),
       quiz: mergeQuiz(local?.quiz, remote?.quiz, preferLocal),
+      activities: mergeActivities(local?.activities, remote?.activities),
     };
   }
 
@@ -227,6 +255,9 @@
     }
     if (payload.quiz && typeof payload.quiz === "object") {
       localStorage.setItem(QUIZ_KEY, JSON.stringify(payload.quiz));
+    }
+    if (payload.activities && typeof payload.activities === "object") {
+      localStorage.setItem(ACTIVITIES_KEY, JSON.stringify(payload.activities));
     }
     cfg.lastLocalChangeAt = payload.updatedAt || new Date().toISOString();
     cfg.lastSyncAt = new Date().toISOString();
@@ -328,9 +359,9 @@
       const merged = mergePayloads(localBefore, remote);
       const mergedHistAfter = merged.quiz?.history?.length || 0;
 
-      const remoteCore = JSON.stringify({ tracker: remote?.tracker, quiz: remote?.quiz });
-      const mergedCore = JSON.stringify({ tracker: merged.tracker, quiz: merged.quiz });
-      const localCore = JSON.stringify({ tracker: localBefore.tracker, quiz: localBefore.quiz });
+      const remoteCore = JSON.stringify({ tracker: remote?.tracker, quiz: remote?.quiz, activities: remote?.activities });
+      const mergedCore = JSON.stringify({ tracker: merged.tracker, quiz: merged.quiz, activities: merged.activities });
+      const localCore = JSON.stringify({ tracker: localBefore.tracker, quiz: localBefore.quiz, activities: localBefore.activities });
 
       if (mergedCore !== localCore) {
         applyLocalPayload(merged);

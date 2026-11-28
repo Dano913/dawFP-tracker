@@ -1232,11 +1232,12 @@
 
       const pct = n ? Math.round(((rDone + pDone) / (n * 2)) * 100) : mInfo.pct;
 
-      // Direct Obsidian links for Unit Temario, Official Prometeo PDF & Direct Unit Quiz
+      // Direct Obsidian links for Unit Temario, Official Prometeo PDF, Unit Quiz & Interactive Workbook
       const uFolderKey = subj.folder ? `${subj.folder}/${item.unitId}` : "";
       const uDocs = (FILES_INDEX.unitDocs && FILES_INDEX.unitDocs[uFolderKey]) || {};
       const qCounts = window.TRACKER_QUIZ ? window.TRACKER_QUIZ.countForUnit(item.subject, item.unitId) : { total: 0 };
-      if (uDocs.temario || uDocs.pdf || qCounts.total > 0) {
+      const actCount = window.TRACKER_ACTIVITIES_APP ? window.TRACKER_ACTIVITIES_APP.countForUnit(item.subject, item.unitId) : 0;
+      if (uDocs.temario || uDocs.pdf || qCounts.total > 0 || actCount > 0) {
         const docsRow = document.createElement("div");
         docsRow.className = "unit-docs-row";
         if (uDocs.temario) {
@@ -1264,6 +1265,15 @@
           qBtn.textContent = `🧪 Test (${prefN})`;
           qBtn.addEventListener("click", () => window.TRACKER_QUIZ.launchUnitTest(item.subject, item.unitId));
           docsRow.appendChild(qBtn);
+        }
+        if (actCount > 0) {
+          const aBtn = document.createElement("button");
+          aBtn.type = "button";
+          aBtn.className = "unit-doc-link is-act";
+          aBtn.title = `Abrir workbook interactivo de ${subj.short} ${item.unitId} (${actCount} actividades)`;
+          aBtn.textContent = `🎮 Práctica (${actCount})`;
+          aBtn.addEventListener("click", () => window.TRACKER_ACTIVITIES_APP.launchUnitPack(item.subject, item.unitId));
+          docsRow.appendChild(aBtn);
         }
         card.appendChild(docsRow);
       }
@@ -2017,7 +2027,7 @@
     document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === ui.tab);
     });
-    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes"]) {
+    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
       document.getElementById(`view-${name}`).style.display = ui.tab === name ? "" : "none";
     }
   }
@@ -2039,6 +2049,9 @@
     if (ui.tab === "milestones") renderMilestones(allSessions, now);
     if (ui.tab === "quizzes" && !fromClock && window.TRACKER_QUIZ) {
       window.TRACKER_QUIZ.render();
+    }
+    if (ui.tab === "activities" && !fromClock && window.TRACKER_ACTIVITIES_APP) {
+      window.TRACKER_ACTIVITIES_APP.render();
     }
   }
 
@@ -2395,7 +2408,7 @@
     });
 
     // Global Keyboard Shortcuts (ignored inside editable fields or during an active quiz!)
-    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes" };
+    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities" };
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeAllModals();
@@ -2452,12 +2465,23 @@
       },
     });
   }
+  if (window.TRACKER_ACTIVITIES_APP) {
+    window.TRACKER_ACTIVITIES_APP.init({
+      getSubjects: () => DATA.subjects,
+      showToast,
+      switchToActivitiesTab: () => {
+        ui.tab = "activities";
+        syncTabs();
+      },
+    });
+  }
   if (window.TRACKER_SYNC) {
     window.TRACKER_SYNC.init({
       showToast,
       onRemoteApplied: () => {
         state = loadState();
         if (window.TRACKER_QUIZ) window.TRACKER_QUIZ.reloadFromStorage();
+        if (window.TRACKER_ACTIVITIES_APP) window.TRACKER_ACTIVITIES_APP.reloadFromStorage();
         renderAll();
       },
     });

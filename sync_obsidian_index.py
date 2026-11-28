@@ -11,6 +11,7 @@ import re
 ROOT = pathlib.Path("/home/dano/Escritorio/DAW2")
 OUT_FILES = ROOT / "tracker_clases" / "files_index.js"
 OUT_QUIZ = ROOT / "tracker_clases" / "quiz_daw2_bank.js"
+OUT_ACTS = ROOT / "tracker_clases" / "activities_bank.js"
 SKIP_DIRS = {"tracker_clases", "scripts", ".obsidian", ".git", "node_modules"}
 VALID_EXTS = {".md", ".pdf", ".svg"}
 
@@ -134,6 +135,7 @@ def scan():
     files = []
     unit_docs = {}
     daw2_questions = []
+    activity_packs = []
 
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file():
@@ -141,6 +143,17 @@ def scan():
         rel = path.relative_to(ROOT)
         if any(part in SKIP_DIRS or part.startswith(".") for part in rel.parts):
             continue
+
+        # Bundle interactive workbook packs (Actividades*.json)
+        if path.suffix.lower() == ".json" and "actividades" in path.name.lower():
+            try:
+                pack = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(pack, dict) and isinstance(pack.get("activities"), list):
+                    activity_packs.append(pack)
+            except Exception as err:
+                print(f"Warning: failed to load {rel}: {err}")
+            continue
+
         if path.suffix.lower() not in VALID_EXTS:
             continue
 
@@ -185,7 +198,18 @@ def scan():
         encoding="utf-8",
     )
 
-    print(f"Indexed {len(files)} files, {len(unit_docs)} unit folders, {len(daw2_questions)} DAW2 quiz questions")
+    # Write activities_bank.js
+    total_acts = sum(len(p.get("activities", [])) for p in activity_packs)
+    OUT_ACTS.write_text(
+        f"// Generado automáticamente por sync_obsidian_index.py ({len(activity_packs)} packs, {total_acts} actividades)\n"
+        f"window.TRACKER_ACTIVITIES = {json.dumps(activity_packs, ensure_ascii=False)};\n",
+        encoding="utf-8",
+    )
+
+    print(
+        f"Indexed {len(files)} files, {len(unit_docs)} unit folders, "
+        f"{len(daw2_questions)} DAW2 quiz questions, {len(activity_packs)} activity packs ({total_acts} activities)"
+    )
 
 
 if __name__ == "__main__":

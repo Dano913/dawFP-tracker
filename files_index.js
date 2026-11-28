@@ -1,8 +1,12 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-11-26T17:27:53",
+  "generatedAt": "2026-11-28T13:07:41",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
+    "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
+    "Despliegue/SVGS/U1_02_Virtualizacion_Docker_Contenedores_y_Persistencia.svg",
+    "Despliegue/SVGS/U1_03_Dockerfile_DockerCompose_Seguridad_y_Documentacion.svg",
+    "Despliegue/U1/Temario_UT1_Implantacion_arquitecturas_web.md",
     "Despliegue/U1/U1C1DAW.md",
     "Despliegue/U1/U1C2DAW.md",
     "Despliegue/U1/U1C3DAW.md",
@@ -134,6 +138,7 @@ window.TRACKER_FILES = {
   ],
   "unitDocs": {
     "Despliegue/U1": {
+      "temario": "Despliegue/U1/Temario_UT1_Implantacion_arquitecturas_web.md",
       "pdf": "Despliegue/U1/pdfPROM.pdf"
     },
     "Despliegue/U2": {

@@ -11,10 +11,12 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js" defer></script>
   <script src="files_index.js" defer></script>
+  <script src="auto_status.js" defer></script>
   <script src="quiz_daw2_bank.js" defer></script>
   <script src="quiz_exalumno_bank.js" defer></script>
   <script src="activities_bank.js" defer></script>
   <script src="sync.js" defer></script>
+  <script src="auto_ui.js" defer></script>
   <script src="quiz.js" defer></script>
   <script src="activities.js" defer></script>
   <script src="app.js" defer></script>
@@ -36,6 +38,7 @@
         <button class="btn btn-primary" id="btn-add-reminder" title="Añadir entrega, práctica o examen propio (atajo: N)">+ Entrega</button>
         <button class="btn btn-ghost" id="btn-add-extra" title="Añadir clase extra o tutoría">+ Clase</button>
         <button class="btn btn-emerald" id="btn-catchup">⚡ Al día</button>
+        <button class="btn btn-ghost" id="btn-auto" title="Auto-transcripción Prometeo · Caja Mágica (atajo: A)">🤖 Auto</button>
         <button class="btn btn-ghost" id="btn-sync" title="Sincronización en la nube (PC ↔ Android)">☁️ Sync</button>
         <button class="btn btn-ghost" id="btn-compact" title="Alternar modo compacto (atajo: C)">⊟</button>
         <button class="btn btn-ghost" id="btn-shortcuts" title="Ver atajos de teclado (atajo: ?)">⌨</button>
@@ -461,6 +464,38 @@
     </div>
   </div>
 
+  <!-- Modal: Auto-Transcripción Prometeo -->
+  <div class="modal-backdrop hidden" id="modal-auto">
+    <div class="modal modal-wide">
+      <h2>🤖 Auto-transcripción Prometeo (Caja Mágica)</h2>
+      <p style="font-size:0.84rem;color:#94a3b8;margin-bottom:12px;">
+        Detecta automáticamente nuevas grabaciones en <code>app.thepowermba.com</code>, extrae la transcripción de Google Drive, clasifica la unidad según los PDFs y redacta el archivo <code>U&lt;n&gt;C&lt;k&gt;&lt;SIGLAS&gt;.md</code>.
+      </p>
+      <div class="auto-meta-banner" id="auto-meta-banner"></div>
+      <div class="auto-bridge-hint" id="auto-bridge-hint"></div>
+
+      <h3 class="auto-section-title">Asignaturas configuradas</h3>
+      <div class="auto-subjects-grid" id="auto-subjects-grid"></div>
+
+      <h3 class="auto-section-title">Grabaciones detectadas (Caja Mágica)</h3>
+      <div class="auto-items-list" id="auto-items-list"></div>
+
+      <h3 class="auto-section-title">Próximas clases programadas (pendientes de vídeo)</h3>
+      <div class="auto-upcoming-list" id="auto-upcoming-list"></div>
+
+      <pre class="auto-live-log hidden" id="auto-live-log"></pre>
+
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="auto-subject-select" class="filter-select filter-select-sm" aria-label="Asignatura a transcribir"></select>
+          <button type="button" class="btn btn-sm btn-emerald" id="btn-auto-run-now" style="display:none">▶ Buscar y transcribir ahora</button>
+          <button type="button" class="btn btn-sm btn-cyan" id="btn-auto-copy-cmd">📋 Copiar comando local</button>
+        </div>
+        <button type="button" class="btn btn-ghost" data-close="modal-auto">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Keyboard Shortcuts -->
   <div class="modal-backdrop hidden" id="modal-shortcuts">
     <div class="modal">
@@ -470,6 +505,7 @@
         <div><kbd>1</kbd> – <kbd>7</kbd><span>Cambiar de pestaña (Clases, Unidades, Progreso, Horario, Calendario, Tests, Práctica)</span></div>
         <div><kbd>F</kbd><span>Copiar script Transcribir FP (<code>copiaFP.js</code>)</span></div>
         <div><kbd>M</kbd><span>Copiar script Transcribir Máster (<code>copiaMASTER.js</code>)</span></div>
+        <div><kbd>A</kbd><span>Abrir panel de Auto-transcripción Prometeo</span></div>
         <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
         <div><kbd>N</kbd><span>Añadir nueva entrega / examen</span></div>
         <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>

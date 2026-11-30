@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "lastRunAt": "2026-11-30T19:06:00+01:00",
+  "lastScanAt": "2026-11-30T19:06:00+01:00",
+  "lastError": null,
+  "records": {
+    "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
+      "subject": "nube",
+      "date": "2026-09-10",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 10/09/2026. Arturo Soria. Sesión0: Presentación de la asignatura.",
+      "driveUrl": "https://drive.google.com/file/d/16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1X4jGG8UWzZOqFrhAkioXq1ALbVDqgNHF": {
+      "subject": "nube",
+      "date": "2026-09-14",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 14/09/2026. Caja Mágica. Sesión 0: Presentación del Módulo.",
+      "driveUrl": "https://drive.google.com/file/d/1X4jGG8UWzZOqFrhAkioXq1ALbVDqgNHF/view",
+      "status": "done",
+      "unit": "U0",
+      "docPath": "computacionNube/U0/U0C1CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "12MshaCpmken8EbKBZHgk0EiV6r4lPtcz": {
+      "subject": "nube",
+      "date": "2026-09-17",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 17/09/2026. Arturo Soria. Módulo 0. Módulo 1. Introducción. Conceptos de IaaS, PaaS y SaaS.",
+      "driveUrl": "https://drive.google.com/file/d/12MshaCpmken8EbKBZHgk0EiV6r4lPtcz/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1MPl5GSTuerfFTcNESUzwD2Aco3Pbq2sM": {
+      "subject": "nube",
+      "date": "2026-09-21",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 21/09/2026. Caja Mágica. Módulo 1 Terminado.",
+      "driveUrl": "https://drive.google.com/file/d/1MPl5GSTuerfFTcNESUzwD2Aco3Pbq2sM/view",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "computacionNube/U1/U1C1CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1IGTG11zArlqRPGVMXdpa3WstLt4bRB2H": {
+      "subject": "nube",
+      "date": "2026-09-24",
+      "campus": "Arturo Soria",
+      "title": "5. Clase 24/09/2026. Arturo Soria. Módulo 1: Qué es la nube.",
+      "driveUrl": "https://drive.google.com/file/d/1IGTG11zArlqRPGVMXdpa3WstLt4bRB2H/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1drjrjjFGkYnaTvMRWNsnDXDXBAUuaTwl": {
+      "subject": "nube",
+      "date": "2026-09-28",
+      "campus": "Caja Mágica",
+      "title": "[28-09-2026] DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1drjrjjFGkYnaTvMRWNsnDXDXBAUuaTwl/view",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "computacionNube/U1/U1C2CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ": {
+      "subject": "nube",
+      "date": "2026-10-05",
+      "campus": "Caja Mágica",
+      "title": "[05-10-2026] DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ/view",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "computacionNube/U2/U2C1CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1LfCGpVbM0L4TO5m6b1snSpeEtO08_wz-": {
+      "subject": "nube",
+      "date": "2026-10-19",
+      "campus": "Caja Mágica",
+      "title": "[19-10-2026] DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1LfCGpVbM0L4TO5m6b1snSpeEtO08_wz-/view",
+      "status": "done",
+      "unit": "U3",
+      "docPath": "computacionNube/U3/U3C1CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1545hudHAogPU5Jpzi37uNz2_hGtSi9ox": {
+      "subject": "nube",
+      "date": "2026-11-16",
+      "campus": "Caja Mágica",
+      "title": "[16-11-2026] DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1545hudHAogPU5Jpzi37uNz2_hGtSi9ox/view",
+      "status": "done",
+      "unit": "U6",
+      "docPath": "computacionNube/U6/U6C1CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "158b5baVMdi2RYygJ3khZm2gQppI5eSZf": {
+      "subject": "nube",
+      "date": "2026-11-23",
+      "campus": "Caja Mágica",
+      "title": "[23-11-2026] DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/158b5baVMdi2RYygJ3khZm2gQppI5eSZf/view",
+      "status": "done",
+      "unit": "U6",
+      "docPath": "computacionNube/U6/U6C2CN.md",
+      "updatedAt": "2026-11-30T19:06:00+01:00"
+    }
+  },
+  "upcoming": [
+    { "subject": "nube", "date": "2026-11-30", "title": "7. [30-11-2026] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2026-12-14", "title": "8. [14-12-2026] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2026-12-21", "title": "9. [21-12-2026] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-01-11", "title": "10. [11-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-01-18", "title": "11. [18-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-01-25", "title": "12. [25-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-02-01", "title": "13. [01-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-02-08", "title": "14. [08-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" },
+    { "subject": "nube", "date": "2027-02-22", "title": "15. [22-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo" }
+  ]
+}

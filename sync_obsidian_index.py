@@ -20,7 +20,7 @@ FOLDER_TO_SUBJECT = {
     "entornoCliente": "cliente",
     "Despliegue": "despliegue",
     "Interfaces": "interfaces",
-    "Nube": "nube",
+    "computacionNube": "nube",
     "sostenibilidad": "sostenib",
     "Ingles": "ingles",
     "Digitalizacion": "digitaliz",

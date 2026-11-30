@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-11-30T17:22:33",
+  "generatedAt": "2026-11-30T19:30:43",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -27,6 +27,25 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C1IPE2.md",
     "IPE2/U2/U2C2IPE2.md",
     "IPE2/U2/pdfPROM.pdf",
+    "computacionNube/U0/U0C1CN.md",
+    "computacionNube/U0/pdfPROM.pdf",
+    "computacionNube/U1/U1C1CN.md",
+    "computacionNube/U1/U1C2CN.md",
+    "computacionNube/U1/pdfPROM.pdf",
+    "computacionNube/U10/pdfPROM.pdf",
+    "computacionNube/U11/pdfPROM.pdf",
+    "computacionNube/U2/U2C1CN.md",
+    "computacionNube/U2/pdfPROM.pdf",
+    "computacionNube/U3/U3C1CN.md",
+    "computacionNube/U3/pdfPROM.pdf",
+    "computacionNube/U4/pdfPROM.pdf",
+    "computacionNube/U5/pdfPROM.pdf",
+    "computacionNube/U6/U6C1CN.md",
+    "computacionNube/U6/U6C2CN.md",
+    "computacionNube/U6/pdfPROM.pdf",
+    "computacionNube/U7/pdfPROM.pdf",
+    "computacionNube/U8/pdfPROM.pdf",
+    "computacionNube/U9/pdfPROM.pdf",
     "entornoCliente/CUESTIONARIO_COMPLETO_DWEC.md",
     "entornoCliente/SVGS/U1_01_Navegador_Renderizado_Motor_JS_y_EventLoop.svg",
     "entornoCliente/SVGS/U1_02_Seguridad_WebAPIs_Ecosistema_y_Saludo_Interactivo.svg",
@@ -150,6 +169,42 @@ window.TRACKER_FILES = {
     },
     "IPE2/U2": {
       "pdf": "IPE2/U2/pdfPROM.pdf"
+    },
+    "computacionNube/U0": {
+      "pdf": "computacionNube/U0/pdfPROM.pdf"
+    },
+    "computacionNube/U1": {
+      "pdf": "computacionNube/U1/pdfPROM.pdf"
+    },
+    "computacionNube/U10": {
+      "pdf": "computacionNube/U10/pdfPROM.pdf"
+    },
+    "computacionNube/U11": {
+      "pdf": "computacionNube/U11/pdfPROM.pdf"
+    },
+    "computacionNube/U2": {
+      "pdf": "computacionNube/U2/pdfPROM.pdf"
+    },
+    "computacionNube/U3": {
+      "pdf": "computacionNube/U3/pdfPROM.pdf"
+    },
+    "computacionNube/U4": {
+      "pdf": "computacionNube/U4/pdfPROM.pdf"
+    },
+    "computacionNube/U5": {
+      "pdf": "computacionNube/U5/pdfPROM.pdf"
+    },
+    "computacionNube/U6": {
+      "pdf": "computacionNube/U6/pdfPROM.pdf"
+    },
+    "computacionNube/U7": {
+      "pdf": "computacionNube/U7/pdfPROM.pdf"
+    },
+    "computacionNube/U8": {
+      "pdf": "computacionNube/U8/pdfPROM.pdf"
+    },
+    "computacionNube/U9": {
+      "pdf": "computacionNube/U9/pdfPROM.pdf"
     },
     "entornoCliente/U1": {
       "temario": "entornoCliente/U1/Temario_UT1_Arquitecturas_Cliente_Web.md",

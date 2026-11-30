@@ -1,0 +1,69 @@
+{
+  "vaultRoot": "/home/dano/Escritorio/DAW2",
+  "campusFilter": "Caja Mágica",
+  "excludeCampusKeywords": ["Arturo Soria"],
+  "braveDevToolsPortFiles": [
+    "/home/dano/.config/BraveSoftware/Brave-Browser/DevToolsActivePort",
+    "/home/dano/.config/google-chrome/DevToolsActivePort"
+  ],
+  "prometeoOrigin": "https://app.thepowermba.com",
+  "geminiModel": "gemini-2.5-flash",
+  "subjects": {
+    "nube": {
+      "enabled": true,
+      "name": "Computación en la Nube",
+      "folder": "computacionNube",
+      "code": "CN",
+      "promotionId": "67bd8f7e52d5550bd8d16fae",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "servidor": {
+      "enabled": false,
+      "name": "Entorno Servidor",
+      "folder": "entornoServidor",
+      "code": "ES",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "cliente": {
+      "enabled": false,
+      "name": "Entorno Cliente",
+      "folder": "entornoCliente",
+      "code": "EC",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "despliegue": {
+      "enabled": false,
+      "name": "Despliegue Web",
+      "folder": "Despliegue",
+      "code": "DAW",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "interfaces": {
+      "enabled": false,
+      "name": "Diseño de Interfaces",
+      "folder": "Interfaces",
+      "code": "DIW",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "sostenib": {
+      "enabled": false,
+      "name": "Sostenibilidad",
+      "folder": "sostenibilidad",
+      "code": "SOS",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "ipe": {
+      "enabled": false,
+      "name": "IPE II",
+      "folder": "IPE2",
+      "code": "IPE2",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    }
+  }
+}

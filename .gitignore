@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+.env
+.auto_cache/
+auto_transcribe.log

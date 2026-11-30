@@ -2437,6 +2437,8 @@
         copyScript(DATA.copyScripts.fp, "FP (copiaFP.js)");
       } else if (e.key.toLowerCase() === "m") {
         copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
+      } else if (e.key.toLowerCase() === "a") {
+        if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openModal();
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         openReminderModal();
@@ -2473,6 +2475,12 @@
         ui.tab = "activities";
         syncTabs();
       },
+    });
+  }
+  if (window.TRACKER_AUTO_UI) {
+    window.TRACKER_AUTO_UI.init({
+      showToast,
+      vaultName: DATA.obsidianVault || "DAW2",
     });
   }
   if (window.TRACKER_SYNC) {

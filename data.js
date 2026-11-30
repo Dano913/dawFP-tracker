@@ -12,6 +12,7 @@ window.TRACKER_DATA = {
   ],
 
   unitOptions: [
+    { id: "U0",   label: "Unidad 0",  short: "U0" },
     { id: "U1",   label: "Unidad 1",  short: "U1" },
     { id: "U2",   label: "Unidad 2",  short: "U2" },
     { id: "U3",   label: "Unidad 3",  short: "U3" },
@@ -22,6 +23,7 @@ window.TRACKER_DATA = {
     { id: "U8",   label: "Unidad 8",  short: "U8" },
     { id: "U9",   label: "Unidad 9",  short: "U9" },
     { id: "U10",  label: "Unidad 10", short: "U10" },
+    { id: "U11",  label: "Unidad 11", short: "U11" },
     { id: "PROY", label: "Proyecto",  short: "Proy." },
     { id: "REP",  label: "Repaso",    short: "Rep." },
   ],
@@ -72,7 +74,7 @@ window.TRACKER_DATA = {
     cliente:    { name: "Entorno Cliente",              full: "Desarrollo web en entorno cliente",                            short: "DWEC",   folder: "entornoCliente",  code: "EC",   bg: "#132817", bar: "#4ade80", fg: "#dcfce7" },
     despliegue: { name: "Despliegue Web",               full: "Despliegue de aplicaciones web",                               short: "DAW",    folder: "Despliegue",      code: "DAW",  bg: "#0e2a2a", bar: "#2dd4bf", fg: "#ccfbf1" },
     interfaces: { name: "Diseño de Interfaces",         full: "Diseño de interfaces web",                                     short: "DIW",    folder: "Interfaces",      code: "DIW",  bg: "#0e2236", bar: "#38bdf8", fg: "#e0f2fe" },
-    nube:       { name: "Computación en la Nube",       full: "Módulo profesional optativo (Computación en la nube)",         short: "Nube",   folder: "Nube",            code: "NUBE", bg: "#2d1424", bar: "#f472b6", fg: "#fce7f3" },
+    nube:       { name: "Computación en la Nube",       full: "Módulo profesional optativo (Computación en la nube)",         short: "Nube",   folder: "computacionNube", code: "CN",   bg: "#2d1424", bar: "#f472b6", fg: "#fce7f3" },
     sostenib:   { name: "Sostenibilidad",               full: "Sostenibilidad aplicada al sistema productivo",                short: "Sost.",  folder: "sostenibilidad",  code: "SOS",  bg: "#2e1719", bar: "#fb7185", fg: "#ffe4e6" },
     ingles:     { name: "Inglés Profesional",           full: "Inglés profesional",                                           short: "Inglés", folder: "Ingles",          code: "ING",  bg: "#2c1d10", bar: "#fb923c", fg: "#ffedd5" },
     digitaliz:  { name: "Digitalización",               full: "Digitalización aplicada al sector productivo",                 short: "Digit.", folder: "Digitalizacion",  code: "DIG",  bg: "#2a240e", bar: "#facc15", fg: "#fef9c3" },

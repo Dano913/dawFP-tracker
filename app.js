@@ -4,6 +4,11 @@
   const DATA = window.TRACKER_DATA;
   const FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
   const KNOWN_FILES = new Set(FILES_INDEX.files || []);
+  const AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
+  const AUTO_BY_SUBJ_DATE = new Map();
+  for (const it of AUTO_DATA.items || []) {
+    if (it.subject && it.date) AUTO_BY_SUBJ_DATE.set(`${it.subject}__${it.date}`, it);
+  }
   const STORAGE_KEY = "daw2_tracker_clases_v1";
 
   const DAYS_ES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -778,6 +783,46 @@
       exTag.textContent = "Extra";
       subBox.appendChild(exTag);
     }
+
+    // Inline Auto-Transcripción badge (linked by subject + date)
+    const autoRec = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
+    if (autoRec && !skipped) {
+      if (autoRec.status === "done") {
+        const needsSync = !r || (autoRec.unit && !unit) || (autoRec.docPath && !s.rec.doc);
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "sess-num auto-inline-pill" + (needsSync ? " is-apply" : " is-synced");
+        pill.textContent = needsSync ? `🤖 Auto · Aplicar (${autoRec.unit || "MD"})` : "🤖 Auto ✓";
+        pill.title = needsSync
+          ? `Clase auto-transcrita (${autoRec.docPath}). Pulsa para marcarla como Redactada y asignar ${autoRec.unit || "su archivo"}.`
+          : `Auto-transcrita y vinculada (${autoRec.docPath})`;
+        pill.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (needsSync) {
+            const patch = { r: true };
+            if (autoRec.unit && !unit) patch.unit = autoRec.unit;
+            if (autoRec.docPath) patch.doc = autoRec.docPath;
+            updateRecord(s.id, patch);
+            showToast(`✓ Marcada como redactada (${autoRec.docPath || autoRec.unit})`);
+            renderAll();
+          } else if (window.TRACKER_AUTO_UI) {
+            window.TRACKER_AUTO_UI.openTab();
+          }
+        });
+        subBox.appendChild(pill);
+      } else if (autoRec.status === "pending_redaction") {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "sess-num auto-inline-pill is-pending";
+        pill.textContent = "🤖 Pend. IA";
+        pill.title = "Transcripción extraída pendiente de redactar — pulsa para abrir pestaña Auto";
+        pill.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openTab();
+        });
+        subBox.appendChild(pill);
+      }
+    }
     row.appendChild(subBox);
 
     // Col 3: Compact Unit Selector
@@ -842,6 +887,17 @@
       tools.appendChild(buildObsidianButton(s, false));
     }
 
+    if (autoRec && autoRec.driveUrl) {
+      const vLink = document.createElement("a");
+      vLink.className = "icon-btn";
+      vLink.href = autoRec.driveUrl;
+      vLink.target = "_blank";
+      vLink.rel = "noopener noreferrer";
+      vLink.title = "Abrir grabación en Google Drive";
+      vLink.textContent = "▶";
+      tools.appendChild(vLink);
+    }
+
     if (s.meet) {
       const mLink = document.createElement("a");
       mLink.className = "icon-btn";
@@ -885,11 +941,51 @@
     return row;
   }
 
+  function countUnappliedAutoSessions(allSessions) {
+    let n = 0;
+    for (const s of allSessions) {
+      if (s.rec.skipped) continue;
+      const autoRec = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
+      if (!autoRec || autoRec.status !== "done") continue;
+      if (!s.rec.r || (autoRec.unit && !s.rec.unit) || (autoRec.docPath && !s.rec.doc)) n++;
+    }
+    return n;
+  }
+
+  function applyAutoTranscribedToSessions(allSessions) {
+    let applied = 0;
+    for (const s of allSessions) {
+      if (s.rec.skipped) continue;
+      const autoRec = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
+      if (!autoRec || autoRec.status !== "done") continue;
+      const needs = !s.rec.r || (autoRec.unit && !s.rec.unit) || (autoRec.docPath && !s.rec.doc);
+      if (!needs) continue;
+      const patch = { r: true };
+      if (autoRec.unit && !s.rec.unit) patch.unit = autoRec.unit;
+      if (autoRec.docPath) patch.doc = autoRec.docPath;
+      updateRecord(s.id, patch);
+      applied++;
+    }
+    if (applied > 0) renderAll();
+    return applied;
+  }
+
   // Render sessions grouped by Week OR by Unit
   function renderSessions(allSessions) {
     const filtered = getFilteredSessions(allSessions);
     document.getElementById("visible-count").textContent =
       `${filtered.length} ${filtered.length === 1 ? "clase visible" : "clases visibles"}`;
+
+    const applyAutoBtn = document.getElementById("btn-apply-auto-sessions");
+    if (applyAutoBtn) {
+      const unapplied = countUnappliedAutoSessions(allSessions);
+      if (unapplied > 0) {
+        applyAutoBtn.style.display = "";
+        applyAutoBtn.textContent = `🤖 Aplicar ${unapplied} auto-redactada${unapplied === 1 ? "" : "s"}`;
+      } else {
+        applyAutoBtn.style.display = "none";
+      }
+    }
 
     const container = document.getElementById("sessions-container");
     container.replaceChildren();
@@ -2027,8 +2123,9 @@
     document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === ui.tab);
     });
-    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
-      document.getElementById(`view-${name}`).style.display = ui.tab === name ? "" : "none";
+    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities", "auto"]) {
+      const sec = document.getElementById(`view-${name}`);
+      if (sec) sec.style.display = ui.tab === name ? "" : "none";
     }
   }
 
@@ -2052,6 +2149,12 @@
     }
     if (ui.tab === "activities" && !fromClock && window.TRACKER_ACTIVITIES_APP) {
       window.TRACKER_ACTIVITIES_APP.render();
+    }
+    if (ui.tab === "auto" && !fromClock && window.TRACKER_AUTO_UI) {
+      window.TRACKER_AUTO_UI.render();
+    }
+    if (window.TRACKER_AUTO_UI) {
+      window.TRACKER_AUTO_UI.updateTabBadge();
     }
   }
 
@@ -2408,7 +2511,15 @@
     });
 
     // Global Keyboard Shortcuts (ignored inside editable fields or during an active quiz!)
-    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities" };
+    const applyAutoSessionsBtn = document.getElementById("btn-apply-auto-sessions");
+    if (applyAutoSessionsBtn) {
+      applyAutoSessionsBtn.addEventListener("click", () => {
+        const applied = applyAutoTranscribedToSessions(generateSessions(new Date()));
+        showToast(applied > 0 ? `✓ ${applied} clase(s) marcadas como Redactadas y vinculadas` : "Ya estaban todas aplicadas");
+      });
+    }
+
+    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities", "8": "auto" };
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeAllModals();
@@ -2438,7 +2549,9 @@
       } else if (e.key.toLowerCase() === "m") {
         copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
       } else if (e.key.toLowerCase() === "a") {
-        if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openModal();
+        ui.tab = "auto";
+        syncTabs();
+        renderAll();
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         openReminderModal();
@@ -2481,6 +2594,13 @@
     window.TRACKER_AUTO_UI.init({
       showToast,
       vaultName: DATA.obsidianVault || "DAW2",
+      countUnappliedAuto: () => countUnappliedAutoSessions(generateSessions(new Date())),
+      applyAutoToSessions: () => applyAutoTranscribedToSessions(generateSessions(new Date())),
+      switchToAutoTab: () => {
+        ui.tab = "auto";
+        syncTabs();
+        renderAll();
+      },
     });
   }
   if (window.TRACKER_SYNC) {

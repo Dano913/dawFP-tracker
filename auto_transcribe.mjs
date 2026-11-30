@@ -705,13 +705,15 @@ function runSync(config, state, doPublish = false) {
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   const subjectsSummary = {};
-  for (const [k, s] of Object.entries(config.subjects || {})) {
+      for (const [k, s] of Object.entries(config.subjects || {})) {
     const subjItems = items.filter((i) => i.subject === k);
     subjectsSummary[k] = {
       name: s.name,
       folder: s.folder,
       code: s.code,
+      promotionId: s.promotionId || "",
       enabled: Boolean(s.enabled && s.promotionId),
+      rawEnabled: Boolean(s.enabled),
       done: subjItems.filter((i) => i.status === "done").length,
       pending: subjItems.filter((i) => i.status === "pending_redaction").length,
       ignored: subjItems.filter((i) => i.status === "ignored_campus").length,
@@ -774,8 +776,47 @@ function startLocalServer(port = 4173) {
 
     if (reqUrl.pathname === "/api/auto-status" && req.method === "GET") {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
+      const config = readJson(CONFIG_PATH, { subjects: {} });
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ ok: true, localBridge: true, running, state }));
+      res.end(JSON.stringify({ ok: true, localBridge: true, running, state, config }));
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-config" && req.method === "POST") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      try {
+        const patch = JSON.parse(body || "{}");
+        const config = readJson(CONFIG_PATH, null);
+        if (!config) throw new Error("auto_config.json no encontrado");
+        const key = String(patch.subject || "");
+        if (!config.subjects[key]) throw new Error(`Asignatura desconocida: ${key}`);
+        if (typeof patch.enabled === "boolean") config.subjects[key].enabled = patch.enabled;
+        if (typeof patch.promotionId === "string") {
+          const cleanId = patch.promotionId.trim().replace(/^.*\/programs\//, "").replace(/[^a-zA-Z0-9_-]/g, "");
+          config.subjects[key].promotionId = cleanId;
+        }
+        writeJson(CONFIG_PATH, config);
+        const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
+        runSync(config, state, false);
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, subject: key, config: config.subjects[key] }));
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-discover" && req.method === "POST") {
+      const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "--discover"], { cwd: __dirname });
+      let logs = "";
+      child.stdout.on("data", (d) => (logs += d.toString()));
+      child.stderr.on("data", (d) => (logs += d.toString()));
+      child.on("close", (code) => {
+        res.writeHead(code === 0 ? 200 : 500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: code === 0, logs }));
+      });
       return;
     }
 

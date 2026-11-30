@@ -3026,108 +3026,192 @@ body.compact .note-input {
   .act-match-item { font-size: 0.82rem; padding: 9px 11px; }
 }
 
-/* Auto-Transcripción Prometeo modal */
-.modal-wide {
-  max-width: 780px;
-  width: min(94vw, 780px);
-  max-height: 88vh;
-  overflow-y: auto;
+/* Auto-Transcripción Prometeo (Pestaña 8 + Pills en Clases y Pendientes) */
+.auto-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.btn-amber-outline {
-  border-color: var(--amber) !important;
-  color: var(--amber) !important;
+.auto-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.auto-hero h2 {
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+
+.auto-hero-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
 .auto-meta-banner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin-bottom: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
 }
 
 .auto-stat {
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .auto-stat span {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
 .auto-stat strong {
-  font-size: 0.84rem;
+  font-size: 0.9rem;
 }
 
 .txt-emerald { color: var(--emerald); }
 .txt-amber { color: var(--amber); }
 
-.auto-bridge-hint {
+.auto-toolbar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.auto-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.auto-toolbar-hint {
   font-size: 0.8rem;
   color: var(--text-muted);
-  background: var(--surface-2);
+}
+
+.auto-panel {
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.auto-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
 .auto-section-title {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin: 12px 0 6px;
+  margin: 0 0 12px;
 }
 
-.auto-subjects-grid {
+.auto-admin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.auto-admin-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-.auto-subj-card {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 0.8rem;
+.auto-admin-card.is-enabled {
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
-.auto-subj-card.is-disabled {
-  opacity: 0.6;
+.auto-admin-card.is-disabled {
+  opacity: 0.78;
 }
 
-.auto-subj-top {
+.auto-admin-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
+  gap: 8px;
 }
 
-.auto-subj-meta {
+.auto-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.auto-switch input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+.auto-admin-path {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  font-size: 0.73rem;
+  gap: 8px;
+  font-size: 0.76rem;
   color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.auto-admin-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.auto-promo-input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.76rem !important;
+  padding: 6px 8px !important;
 }
 
 .auto-items-list,
 .auto-upcoming-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
+  gap: 8px;
+  max-height: 280px;
   overflow-y: auto;
+}
+
+.auto-items-tall {
+  max-height: 420px;
 }
 
 .auto-item {
@@ -3138,7 +3222,7 @@ body.compact .note-input {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   flex-wrap: wrap;
 }
 
@@ -3146,17 +3230,18 @@ body.compact .note-input {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
 }
 
 .auto-date {
   font-family: ui-monospace, monospace;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--cyan);
 }
 
 .auto-item-title {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   color: var(--text);
 }
 
@@ -3169,7 +3254,7 @@ body.compact .note-input {
 .auto-badge {
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
@@ -3181,29 +3266,59 @@ body.compact .note-input {
 
 .auto-up-row {
   display: flex;
-  gap: 10px;
-  font-size: 0.78rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  padding: 4px 8px;
+  padding: 6px 10px;
   background: var(--surface-2);
   border-radius: 8px;
+  flex-wrap: wrap;
 }
 
 .auto-empty {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  padding: 8px;
+  padding: 10px;
 }
 
 .auto-live-log {
-  margin-top: 10px;
   background: #090d12;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px;
-  font-size: 0.75rem;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.76rem;
   color: #cbd5e1;
-  max-height: 160px;
+  max-height: 220px;
   overflow: auto;
   white-space: pre-wrap;
+}
+
+/* Inline pills inside Clases y Pendientes */
+.auto-inline-pill {
+  cursor: pointer;
+  background: transparent;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.auto-inline-pill:hover {
+  transform: translateY(-1px);
+}
+
+.auto-inline-pill.is-apply {
+  background: rgba(167, 139, 250, 0.18);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+.auto-inline-pill.is-synced {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.auto-inline-pill.is-pending {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
 }

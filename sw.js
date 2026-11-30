@@ -1,5 +1,5 @@
 // Service Worker (Network-First + ETag revalidation) para PWA auto-actualizable en Android
-const CACHE_NAME = "daw2-tracker-v6";
+const CACHE_NAME = "daw2-tracker-v9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -39,8 +39,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Never cache GitHub API calls
-  if (url.hostname === "api.github.com") return;
+  // Never cache GitHub API or local bridge API calls
+  if (url.hostname === "api.github.com" || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     fetch(req, { cache: "no-cache" })

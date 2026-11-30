@@ -806,19 +806,34 @@
             showToast(`✓ Marcada como redactada (${autoRec.docPath || autoRec.unit})`);
             renderAll();
           } else if (window.TRACKER_AUTO_UI) {
-            window.TRACKER_AUTO_UI.openTab();
+            window.TRACKER_AUTO_UI.openPanel();
           }
         });
         subBox.appendChild(pill);
-      } else if (autoRec.status === "pending_redaction") {
+      } else if (autoRec.status === "detected" || autoRec.status === "pending_redaction") {
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = "sess-num auto-inline-pill is-pending";
-        pill.textContent = "🤖 Pend. IA";
-        pill.title = "Transcripción extraída pendiente de redactar — pulsa para abrir pestaña Auto";
+        const isLocal = window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge();
+        pill.className = "sess-num auto-inline-pill " + (autoRec.status === "detected" ? "is-new" : "is-pending");
+        pill.textContent = isLocal
+          ? "▶ Transcribir y redactar"
+          : autoRec.status === "detected"
+          ? "🆕 Vídeo subido"
+          : "🤖 Pend. IA";
+        pill.title = isLocal
+          ? "Vídeo detectado en Prometeo — pulsa para extraer transcripción, redactar el .md y guardar en su unidad"
+          : "Vídeo detectado en Prometeo — abre http://127.0.0.1:4173 para transcribirlo con 1 clic";
         pill.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openTab();
+          if (window.TRACKER_AUTO_UI) {
+            if (window.TRACKER_AUTO_UI.isLocalBridge()) {
+              pill.disabled = true;
+              pill.textContent = "⏳ Transcribiendo...";
+              window.TRACKER_AUTO_UI.transcribeSingleClass(autoRec.fileId, `${subj.short} ${s.date}`);
+            } else {
+              window.TRACKER_AUTO_UI.openPanel();
+            }
+          }
         });
         subBox.appendChild(pill);
       }
@@ -2123,7 +2138,7 @@
     document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === ui.tab);
     });
-    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities", "auto"]) {
+    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
       const sec = document.getElementById(`view-${name}`);
       if (sec) sec.style.display = ui.tab === name ? "" : "none";
     }
@@ -2139,7 +2154,10 @@
       ui.subject = key;
       renderAll();
     });
-    if (ui.tab === "sessions") renderSessions(allSessions);
+    if (ui.tab === "sessions") {
+      renderSessions(allSessions);
+      if (!fromClock && window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.render();
+    }
     if (ui.tab === "units") renderUnits(allSessions);
     if (ui.tab === "subjects") renderSubjects(allSessions);
     if (ui.tab === "schedule") renderSchedule(now);
@@ -2149,12 +2167,6 @@
     }
     if (ui.tab === "activities" && !fromClock && window.TRACKER_ACTIVITIES_APP) {
       window.TRACKER_ACTIVITIES_APP.render();
-    }
-    if (ui.tab === "auto" && !fromClock && window.TRACKER_AUTO_UI) {
-      window.TRACKER_AUTO_UI.render();
-    }
-    if (window.TRACKER_AUTO_UI) {
-      window.TRACKER_AUTO_UI.updateTabBadge();
     }
   }
 
@@ -2519,7 +2531,7 @@
       });
     }
 
-    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities", "8": "auto" };
+    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities" };
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeAllModals();
@@ -2549,9 +2561,10 @@
       } else if (e.key.toLowerCase() === "m") {
         copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
       } else if (e.key.toLowerCase() === "a") {
-        ui.tab = "auto";
+        ui.tab = "sessions";
         syncTabs();
         renderAll();
+        if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.togglePanel();
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         openReminderModal();
@@ -2594,12 +2607,13 @@
     window.TRACKER_AUTO_UI.init({
       showToast,
       vaultName: DATA.obsidianVault || "DAW2",
+      getActiveSubject: () => ui.subject,
       countUnappliedAuto: () => countUnappliedAutoSessions(generateSessions(new Date())),
       applyAutoToSessions: () => applyAutoTranscribedToSessions(generateSessions(new Date())),
-      switchToAutoTab: () => {
-        ui.tab = "auto";
-        syncTabs();
-        renderAll();
+      onBridgeReady: () => {
+        const activeEl = document.activeElement;
+        const typingInAuto = activeEl && activeEl.closest && activeEl.closest("#sessions-auto-bar");
+        if (!typingInAuto) renderAll();
       },
     });
   }

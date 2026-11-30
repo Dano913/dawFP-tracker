@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 /**
- * auto_transcribe.mjs — Motor local de auto-transcripción para DAW2 (Prometeo · Caja Mágica)
+ * auto_transcribe.mjs — Vigilante, notificador y motor de auto-transcripción DAW2 (Prometeo · Caja Mágica)
  *
- * Requisitos: Node >= 22 (usa WebSocket y fetch nativos, cero dependencias externas) + pdftotext + Brave con remote debugging.
+ * Requisitos: Node >= 22 (WebSocket y fetch nativos, cero npm install) + pdftotext + notify-send + Brave.
  *
  * Uso:
- *   node auto_transcribe.mjs                      -> Escanea Prometeo/Drive, redacta con Gemini (si hay API key) y sincroniza tracker_clases
- *   node auto_transcribe.mjs --subject nube       -> Ejecuta solo sobre una asignatura (o varias separadas por coma: nube,servidor)
- *   node auto_transcribe.mjs --scan               -> Solo escanea Prometeo y extrae transcripciones nuevas de Drive (.auto_cache/)
- *   node auto_transcribe.mjs --redact      -> Solo redacta transcripciones pendientes usando GEMINI_API_KEY
- *   node auto_transcribe.mjs --sync        -> Solo regenera auto_status.js + files_index.js (sync_obsidian_index.py)
- *   node auto_transcribe.mjs --discover    -> Lista tus asignaturas/promotionIds reales en app.thepowermba.com
- *   node auto_transcribe.mjs --publish     -> Al terminar, ejecuta también ./publicar.sh
- *   node auto_transcribe.mjs --serve 4173  -> Levanta servidor local de tracker_clases con botón en vivo (/api/auto-run)
+ *   node auto_transcribe.mjs --watch                 -> Solo detecta vídeos nuevos de Caja Mágica y envía notificación (PC + ntfy opcional)
+ *   node auto_transcribe.mjs --file <fileId>         -> Transcribe y redacta UNA clase concreta (la que tú elijas)
+ *   node auto_transcribe.mjs --subject nube          -> Escanea, extrae y redacta las clases nuevas de una asignatura
+ *   node auto_transcribe.mjs                         -> Flujo completo sobre todas las asignaturas activas
+ *   node auto_transcribe.mjs --scan / --redact / --sync / --discover / --publish / --test-notify
+ *   node auto_transcribe.mjs --serve 4173            -> Puente local permanente en http://127.0.0.1:4173
  */
 
 import fs from "node:fs";
@@ -29,6 +27,7 @@ const CACHE_DIR = path.join(__dirname, ".auto_cache");
 const TRANSCRIPTS_DIR = path.join(CACHE_DIR, "transcripts");
 const PDF_TOC_DIR = path.join(CACHE_DIR, "pdf_toc");
 const ENV_PATH = path.join(__dirname, ".env");
+const LOCAL_URL = "http://127.0.0.1:4173";
 
 // ---------- Helpers ----------
 
@@ -97,8 +96,49 @@ function shouldKeepRecording(title, config) {
   if (required && lower.includes(required)) {
     return { keep: true, campus: config.campusFilter };
   }
-  // If no campus keyword appears at all (e.g. single-campus subject), keep it
   return { keep: true, campus: config.campusFilter || "General" };
+}
+
+// ---------- Notifications (Desktop notify-send + Optional Mobile ntfy.sh) ----------
+
+async function sendNotification(title, body, clickUrl = LOCAL_URL) {
+  // 1) Native Linux Desktop Notification (CachyOS)
+  try {
+    execFileSync(
+      "notify-send",
+      [
+        "--app-name=DAW2 Tracker",
+        "--icon=applications-education",
+        "--urgency=normal",
+        title,
+        body,
+      ],
+      { stdio: "ignore", timeout: 4000 }
+    );
+    console.log(`🔔 Notificación de escritorio enviada: ${title}`);
+  } catch (err) {
+    console.warn(`⚠ No se pudo enviar notify-send: ${err.message}`);
+  }
+
+  // 2) Optional Android/Mobile Push via ntfy.sh
+  const topic = (process.env.NTFY_TOPIC || "").trim();
+  if (topic) {
+    try {
+      const r = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+        method: "POST",
+        headers: {
+          Title: title,
+          Tags: "mortar_board,robot",
+          Click: clickUrl,
+        },
+        body,
+      });
+      if (r.ok) console.log(`📱 Notificación móvil ntfy.sh enviada (${topic})`);
+      else console.warn(`⚠ ntfy.sh HTTP ${r.status}`);
+    } catch (err) {
+      console.warn(`⚠ Error enviando ntfy.sh: ${err.message}`);
+    }
+  }
 }
 
 // ---------- Native Node CDP Client (Zero dependencies) ----------
@@ -112,12 +152,16 @@ class CDPClient {
     this.listeners = new Set();
   }
 
-  async connect(timeoutMs = 10000) {
+  async connect(timeoutMs = 20000) {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(this.wsUrl);
       const timer = setTimeout(() => {
         ws.close();
-        reject(new Error(`Timeout conectando a CDP (${this.wsUrl})`));
+        reject(
+          new Error(
+            "Timeout conectando a Brave CDP. Si Brave muestra un aviso de depuración remota, pulsa 'Permitir'."
+          )
+        );
       }, timeoutMs);
 
       ws.addEventListener("open", () => {
@@ -128,7 +172,11 @@ class CDPClient {
 
       ws.addEventListener("error", (err) => {
         clearTimeout(timer);
-        reject(new Error(`Error WebSocket CDP: ${err?.message || "conexión rechazada"}`));
+        reject(
+          new Error(
+            `No se pudo conectar a Brave CDP (${err?.message || "conexión rechazada"}). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.`
+          )
+        );
       });
 
       ws.addEventListener("message", (ev) => {
@@ -239,7 +287,7 @@ async function openPrometeoSession(cdp, origin) {
   return { targetId, sessionId, created };
 }
 
-// ---------- Stage 1: Scan Prometeo + Extract Google Drive Transcripts ----------
+// ---------- Prometeo & Google Drive Operations ----------
 
 async function discoverPrometeoPrograms(config) {
   const cdp = await connectBraveCDP(config);
@@ -258,7 +306,6 @@ async function discoverPrometeoPrograms(config) {
               if (r.ok) out[u] = await r.json();
             } catch {}
           }
-          // Also scan DOM links to /programs/<id>
           const links = Array.from(document.querySelectorAll('a[href*="/programs/"]')).map(a => ({
             href: a.getAttribute('href'),
             text: (a.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 120)
@@ -333,14 +380,12 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
     await cdp.send("Page.enable", {}, sessionId);
     await cdp.send("Page.navigate", { url: driveUrl }, sessionId);
 
-    // Wait up to 18s for playback metadata response
     const deadline = Date.now() + 18000;
     while (!playbackRequestId && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 400));
     }
 
     if (playbackRequestId) {
-      // Small grace wait so response body finishes loading
       await new Promise((r) => setTimeout(r, 600));
       const bodyObj = await cdp.send("Network.getResponseBody", { requestId: playbackRequestId }, sessionId);
       const rawBody = bodyObj.base64Encoded
@@ -351,7 +396,6 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
       if (m) {
         timedTextBaseUrl = m[1].replace(/\\u0026/g, "&").replace(/\\\//g, "/");
       }
-      // Also find spanish track parameters if present
       if (timedTextBaseUrl && !timedTextBaseUrl.includes("lang=")) {
         const langM = rawBody.match(/"languageCode"\s*:\s*"(es[^"]*)"/);
         const lang = langM ? langM[1] : "es";
@@ -366,7 +410,6 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
       throw new Error(`No se encontró pista de subtítulos (timedtext) en Google Drive para ${fileId}`);
     }
 
-    // Fetch the timedtext JSON3 inside the authenticated Drive tab
     const json3 = await evalInSession(
       cdp,
       sessionId,
@@ -392,12 +435,20 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
   }
 }
 
-async function runScan(config, state, subjectFilter = null) {
+/**
+ * Scan Prometeo.
+ * - detectOnly = true (--watch): marks new Caja Mágica videos as "detected" and sends notifications (does NOT extract/redact yet).
+ * - detectOnly = false (--scan / full): also extracts Google Drive transcripts immediately.
+ */
+async function runScan(config, state, subjectFilter = null, detectOnly = false) {
   const filterLabel = subjectFilter ? ` [${[...subjectFilter].join(", ")}]` : "";
-  console.log(`🔎 Escaneando clases grabadas en Prometeo (solo ${config.campusFilter})${filterLabel}...`);
+  const modeLabel = detectOnly ? "Vigilando vídeos nuevos" : "Escaneando y extrayendo transcripciones";
+  console.log(`🔎 ${modeLabel} en Prometeo (solo ${config.campusFilter})${filterLabel}...`);
+
   const cdp = await connectBraveCDP(config);
   const scannedSubjects = new Set();
   const newUpcoming = [];
+  const newlyDetected = [];
   let newExtracted = 0;
 
   try {
@@ -407,7 +458,7 @@ async function runScan(config, state, subjectFilter = null) {
         if (subjectFilter && !subjectFilter.has(subjKey)) continue;
         if (!subj.enabled && !subjectFilter) continue;
         if (!subj.promotionId) {
-          if (subjectFilter) console.warn(`  ⚠ ${subj.name} no tiene promotionId configurado en auto_config.json`);
+          if (subjectFilter) console.warn(`  ⚠ ${subj.name} no tiene código de Prometeo en auto_config.json`);
           continue;
         }
         scannedSubjects.add(subjKey);
@@ -425,7 +476,6 @@ async function runScan(config, state, subjectFilter = null) {
           const date = extractDateFromText(title) || extractDateFromText(item.lessonTitle);
 
           if (!fileId) {
-            // Upcoming placeholder (no video uploaded yet)
             const filterRes = shouldKeepRecording(title, config);
             if (filterRes.keep && date) {
               newUpcoming.push({ subject: subjKey, date, title });
@@ -433,8 +483,13 @@ async function runScan(config, state, subjectFilter = null) {
             continue;
           }
 
-          if (state.records[fileId]) {
-            // Already known (done, ignored_campus, or pending_redaction)
+          const existing = state.records[fileId];
+          if (existing) {
+            // If detectOnly=false and existing was "detected", extract its transcript now
+            if (!detectOnly && existing.status === "detected") {
+              await extractOneIntoState(cdp, config, state, fileId);
+              newExtracted++;
+            }
             continue;
           }
 
@@ -455,37 +510,22 @@ async function runScan(config, state, subjectFilter = null) {
             continue;
           }
 
-          console.log(`  ⬇ Nueva clase detectada (${subj.code} · ${date || "?"}): ${title}`);
-          try {
-            const transcript = await extractDriveTranscriptViaCDP(cdp, fileId);
-            fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
-            const rawPath = path.join(TRANSCRIPTS_DIR, `${subjKey}_${date || "sin-fecha"}_${fileId}.txt`);
-            fs.writeFileSync(rawPath, transcript + "\n", "utf8");
-            state.records[fileId] = {
-              subject: subjKey,
-              date: date || "",
-              campus: filterRes.campus,
-              title,
-              driveUrl,
-              status: "pending_redaction",
-              rawTranscriptFile: path.relative(__dirname, rawPath),
-              transcriptChars: transcript.length,
-              updatedAt: nowISO(),
-            };
+          state.records[fileId] = {
+            subject: subjKey,
+            date: date || "",
+            campus: filterRes.campus,
+            title,
+            driveUrl,
+            status: "detected",
+            detectedAt: nowISO(),
+            updatedAt: nowISO(),
+          };
+          newlyDetected.push({ fileId, subjectName: subj.name, code: subj.code, date: date || "sin fecha", title });
+          console.log(`  🆕 Vídeo nuevo detectado (${subj.code} · ${date || "?"}): ${title}`);
+
+          if (!detectOnly) {
+            await extractOneIntoState(cdp, config, state, fileId);
             newExtracted++;
-            console.log(`    ✓ Transcripción extraída (${transcript.length} caracteres) -> ${path.basename(rawPath)}`);
-          } catch (err) {
-            console.error(`    ✗ Error extrayendo transcripción de ${fileId}: ${err.message}`);
-            state.records[fileId] = {
-              subject: subjKey,
-              date: date || "",
-              campus: filterRes.campus,
-              title,
-              driveUrl,
-              status: "error",
-              error: err.message,
-              updatedAt: nowISO(),
-            };
           }
         }
       }
@@ -496,14 +536,53 @@ async function runScan(config, state, subjectFilter = null) {
     cdp.close();
   }
 
-  // Preserve upcoming entries from subjects that were not part of this filtered scan
   const keptUpcoming = (state.upcoming || []).filter((u) => !scannedSubjects.has(u.subject));
   state.upcoming = [...keptUpcoming, ...newUpcoming];
   state.lastScanAt = nowISO();
   state.lastError = null;
   writeJson(STATE_PATH, state);
-  console.log(`✓ Escaneo completado: ${newExtracted} nuevas transcripciones extraídas, ${newUpcoming.length} próximas pendientes.`);
-  return newExtracted;
+
+  if (newlyDetected.length > 0 && detectOnly) {
+    const lines = newlyDetected.map((d) => `• ${d.subjectName} (${d.date})`).join("\n");
+    await sendNotification(
+      newlyDetected.length === 1
+        ? `🎓 Nueva clase subida: ${newlyDetected[0].subjectName}`
+        : `🎓 ${newlyDetected.length} nuevas clases subidas en Prometeo`,
+      `${lines}\nAbre ${LOCAL_URL} y pulsa "Transcribir y redactar".`
+    );
+  }
+
+  console.log(
+    `✓ Escaneo completado: ${newlyDetected.length} nueva(s) detectada(s), ${newExtracted} extraída(s), ${newUpcoming.length} próxima(s).`
+  );
+  return { newlyDetected: newlyDetected.length, newExtracted };
+}
+
+async function extractOneIntoState(cdp, config, state, fileId) {
+  const rec = state.records[fileId];
+  if (!rec) throw new Error(`Grabación no encontrada en estado: ${fileId}`);
+  console.log(`  ⬇ Extrayendo transcripción de Drive (${rec.subject} · ${rec.date || fileId})...`);
+  try {
+    const transcript = await extractDriveTranscriptViaCDP(cdp, fileId);
+    fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
+    const rawPath = path.join(TRANSCRIPTS_DIR, `${rec.subject}_${rec.date || "sin-fecha"}_${fileId}.txt`);
+    fs.writeFileSync(rawPath, transcript + "\n", "utf8");
+    state.records[fileId] = {
+      ...rec,
+      status: "pending_redaction",
+      rawTranscriptFile: path.relative(__dirname, rawPath),
+      transcriptChars: transcript.length,
+      error: undefined,
+      updatedAt: nowISO(),
+    };
+    writeJson(STATE_PATH, state);
+    console.log(`    ✓ Transcripción extraída (${transcript.length} caracteres)`);
+    return rawPath;
+  } catch (err) {
+    state.records[fileId] = { ...rec, status: "error", error: err.message, updatedAt: nowISO() };
+    writeJson(STATE_PATH, state);
+    throw err;
+  }
 }
 
 // ---------- Stage 2: Classify Unit via PDFs & Redact Markdown via Gemini API ----------
@@ -529,7 +608,6 @@ function getSubjectUnitPdfSummaries(config, subj) {
       summary = fs.readFileSync(cacheFile, "utf8");
     } else {
       try {
-        // Extract first 4 pages (cover + TOC + learning objectives)
         const raw = execFileSync("pdftotext", ["-f", "1", "-l", "4", pdfPath, "-"], {
           encoding: "utf8",
           maxBuffer: 4 * 1024 * 1024,
@@ -565,7 +643,7 @@ async function redactWithGemini(config, subj, rec, transcriptText, pdfSummaries)
   const model = process.env.GEMINI_MODEL || config.geminiModel || "gemini-2.5-flash";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const prompt = `Eres un redactor técnico experto en apuntes universitarios y de FP DAW 2.º para Obsidian.
+  const prompt = `Eres un redactor técnico experto en apuntes de FP DAW 2.º para Obsidian.
 Tu tarea tiene dos partes a partir de la transcripción real de una clase grabada de "${subj.name}" (grupo Caja Mágica, fecha ${rec.date || "desconocida"}):
 
 1. CLASIFICAR la unidad exacta (U0, U1, U2, ... según los PDFs oficiales de abajo) que mejor corresponde al contenido principal impartido en la clase.
@@ -627,6 +705,73 @@ Devuelve EXCLUSIVAMENTE un JSON válido con esta forma exacta:
   };
 }
 
+async function redactOneRecord(config, state, fileId) {
+  const rec = state.records[fileId];
+  if (!rec) throw new Error(`No existe el registro ${fileId}`);
+  const subj = config.subjects[rec.subject];
+  if (!subj) throw new Error(`Asignatura desconocida: ${rec.subject}`);
+
+  const rawPath = path.join(__dirname, rec.rawTranscriptFile || "");
+  if (!rec.rawTranscriptFile || !fs.existsSync(rawPath)) {
+    throw new Error("Falta la transcripción extraída; ejecuta primero la extracción de Drive.");
+  }
+
+  console.log(`✍ Redactando ${subj.name} (${rec.date || fileId})...`);
+  const transcriptText = fs.readFileSync(rawPath, "utf8");
+  const pdfSummaries = getSubjectUnitPdfSummaries(config, subj);
+  const result = await redactWithGemini(config, subj, rec, transcriptText, pdfSummaries);
+  const seq = getNextClassSeq(config.vaultRoot, subj.folder, result.unit, subj.code);
+  const fileName = `${result.unit}C${seq}${subj.code}.md`;
+  const relDocPath = `${subj.folder}/${result.unit}/${fileName}`;
+  const absDocPath = path.join(config.vaultRoot, relDocPath);
+
+  const finalMd = result.markdown.replace(/<K_PLACEHOLDER>/g, String(seq));
+  fs.writeFileSync(absDocPath, finalMd.trimEnd() + "\n", "utf8");
+
+  state.records[fileId] = {
+    ...rec,
+    status: "done",
+    unit: result.unit,
+    docPath: relDocPath,
+    topicTitle: result.topicTitle,
+    error: undefined,
+    updatedAt: nowISO(),
+  };
+  writeJson(STATE_PATH, state);
+  console.log(`  ✓ Guardado en ${relDocPath}`);
+  return state.records[fileId];
+}
+
+async function processSingleFile(config, state, fileId) {
+  const rec = state.records[fileId];
+  if (!rec) throw new Error(`No se encontró la grabación ${fileId} en processed_classes.json`);
+
+  // Step 1: Extract transcript from Drive if missing
+  const rawExists = rec.rawTranscriptFile && fs.existsSync(path.join(__dirname, rec.rawTranscriptFile));
+  if (!rawExists) {
+    const cdp = await connectBraveCDP(config);
+    try {
+      await extractOneIntoState(cdp, config, state, fileId);
+    } finally {
+      cdp.close();
+    }
+  }
+
+  // Step 2: Redact with Gemini if API key present
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) {
+    console.log("⚠ Transcripción extraída, pero falta GEMINI_API_KEY en .env para redactar el .md.");
+    return state.records[fileId];
+  }
+
+  const doneRec = await redactOneRecord(config, state, fileId);
+  await sendNotification(
+    `✅ Clase redactada: ${path.basename(doneRec.docPath)}`,
+    `${config.subjects[doneRec.subject]?.name || doneRec.subject} (${doneRec.date}) guardada en ${doneRec.docPath}`
+  );
+  return doneRec;
+}
+
 async function runRedact(config, state, subjectFilter = null) {
   const pending = Object.entries(state.records).filter(
     ([, r]) => r.status === "pending_redaction" && (!subjectFilter || subjectFilter.has(r.subject))
@@ -639,49 +784,22 @@ async function runRedact(config, state, subjectFilter = null) {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     console.log(
-      `⚠ Hay ${pending.length} transcripción(es) extraída(s) en .auto_cache/transcripts/, pero falta GEMINI_API_KEY en .env. ` +
-      `Añade tu clave gratuita de Google AI Studio para redactarlas automáticamente.`
+      `⚠ Hay ${pending.length} transcripción(es) extraída(s) en .auto_cache/transcripts/, pero falta GEMINI_API_KEY en .env.`
     );
     return 0;
   }
 
   let redacted = 0;
-  for (const [fileId, rec] of pending) {
-    const subj = config.subjects[rec.subject];
-    if (!subj) continue;
-    const rawPath = path.join(__dirname, rec.rawTranscriptFile || "");
-    if (!fs.existsSync(rawPath)) continue;
-
-    console.log(`✍ Redactando ${subj.name} (${rec.date || fileId})...`);
+  for (const [fileId] of pending) {
     try {
-      const transcriptText = fs.readFileSync(rawPath, "utf8");
-      const pdfSummaries = getSubjectUnitPdfSummaries(config, subj);
-      const result = await redactWithGemini(config, subj, rec, transcriptText, pdfSummaries);
-      const seq = getNextClassSeq(config.vaultRoot, subj.folder, result.unit, subj.code);
-      const fileName = `${result.unit}C${seq}${subj.code}.md`;
-      const relDocPath = `${subj.folder}/${result.unit}/${fileName}`;
-      const absDocPath = path.join(config.vaultRoot, relDocPath);
-
-      const finalMd = result.markdown.replace(/<K_PLACEHOLDER>/g, String(seq));
-      fs.writeFileSync(absDocPath, finalMd.trimEnd() + "\n", "utf8");
-
-      state.records[fileId] = {
-        ...rec,
-        status: "done",
-        unit: result.unit,
-        docPath: relDocPath,
-        topicTitle: result.topicTitle,
-        updatedAt: nowISO(),
-      };
+      await redactOneRecord(config, state, fileId);
       redacted++;
-      console.log(`  ✓ Guardado en ${relDocPath}`);
     } catch (err) {
       console.error(`  ✗ Error redactando ${fileId}: ${err.message}`);
-      state.records[fileId] = { ...rec, error: err.message, updatedAt: nowISO() };
+      state.records[fileId] = { ...state.records[fileId], error: err.message, updatedAt: nowISO() };
+      writeJson(STATE_PATH, state);
     }
   }
-
-  writeJson(STATE_PATH, state);
   return redacted;
 }
 
@@ -689,6 +807,7 @@ async function runRedact(config, state, subjectFilter = null) {
 
 function runSync(config, state, doPublish = false) {
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
+  const ntfyConfigured = Boolean((process.env.NTFY_TOPIC || "").trim());
   const items = Object.entries(state.records || {})
     .map(([fileId, r]) => ({
       fileId,
@@ -700,12 +819,13 @@ function runSync(config, state, doPublish = false) {
       status: r.status || "unknown",
       unit: r.unit || "",
       docPath: r.docPath || "",
+      error: r.error || "",
       updatedAt: r.updatedAt || "",
     }))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   const subjectsSummary = {};
-      for (const [k, s] of Object.entries(config.subjects || {})) {
+  for (const [k, s] of Object.entries(config.subjects || {})) {
     const subjItems = items.filter((i) => i.subject === k);
     subjectsSummary[k] = {
       name: s.name,
@@ -715,6 +835,7 @@ function runSync(config, state, doPublish = false) {
       enabled: Boolean(s.enabled && s.promotionId),
       rawEnabled: Boolean(s.enabled),
       done: subjItems.filter((i) => i.status === "done").length,
+      detected: subjItems.filter((i) => i.status === "detected").length,
       pending: subjItems.filter((i) => i.status === "pending_redaction").length,
       ignored: subjItems.filter((i) => i.status === "ignored_campus").length,
       errors: subjItems.filter((i) => i.status === "error").length,
@@ -729,6 +850,7 @@ function runSync(config, state, doPublish = false) {
     lastError: state.lastError || null,
     campusFilter: config.campusFilter || "Caja Mágica",
     geminiConfigured,
+    ntfyConfigured,
     subjects: subjectsSummary,
     items: items.filter((i) => i.status !== "ignored_campus"),
     ignoredCount: items.filter((i) => i.status === "ignored_campus").length,
@@ -743,7 +865,6 @@ function runSync(config, state, doPublish = false) {
   );
   console.log(`✓ Actualizado ${path.basename(STATUS_JS_PATH)}`);
 
-  // Run sync_obsidian_index.py to refresh files_index.js, quiz_daw2_bank.js, activities_bank.js
   const out = execFileSync("python3", [path.join(__dirname, "sync_obsidian_index.py")], {
     encoding: "utf8",
   });
@@ -758,7 +879,7 @@ function runSync(config, state, doPublish = false) {
   }
 }
 
-// ---------- Optional Local Web Server Bridge (--serve) ----------
+// ---------- Always-on Local Bridge Server (--serve) ----------
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -769,15 +890,49 @@ const MIME = {
   ".webmanifest": "application/manifest+json",
 };
 
+function spawnSelf(args, res, setRunning) {
+  setRunning(true);
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args], { cwd: __dirname });
+  let logs = "";
+  child.stdout.on("data", (d) => (logs += d.toString()));
+  child.stderr.on("data", (d) => (logs += d.toString()));
+  child.on("close", (code) => {
+    setRunning(false);
+    res.writeHead(code === 0 ? 200 : 500, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ ok: code === 0, exitCode: code, logs }));
+  });
+}
+
 function startLocalServer(port = 4173) {
   let running = false;
+  const setRunning = (v) => { running = v; };
+  const ALLOWED_ORIGINS = new Set([
+    `http://127.0.0.1:${port}`,
+    `http://localhost:${port}`,
+    "https://dano913.github.io",
+  ]);
+
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://127.0.0.1:${port}`);
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Allow-Private-Network", "true");
+    }
+
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
 
     if (reqUrl.pathname === "/api/auto-status" && req.method === "GET") {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
       const config = readJson(CONFIG_PATH, { subjects: {} });
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       res.end(JSON.stringify({ ok: true, localBridge: true, running, state, config }));
       return;
     }
@@ -793,7 +948,9 @@ function startLocalServer(port = 4173) {
         if (!config.subjects[key]) throw new Error(`Asignatura desconocida: ${key}`);
         if (typeof patch.enabled === "boolean") config.subjects[key].enabled = patch.enabled;
         if (typeof patch.promotionId === "string") {
-          const cleanId = patch.promotionId.trim().replace(/^.*\/programs\//, "").replace(/[^a-zA-Z0-9_-]/g, "");
+          const raw = patch.promotionId.trim();
+          const mUrl = raw.match(/\/programs\/([a-zA-Z0-9_-]+)/);
+          const cleanId = mUrl ? mUrl[1] : raw.split(/[/?#]/)[0].replace(/[^a-zA-Z0-9_-]/g, "");
           config.subjects[key].promotionId = cleanId;
         }
         writeJson(CONFIG_PATH, config);
@@ -808,15 +965,42 @@ function startLocalServer(port = 4173) {
       return;
     }
 
-    if (reqUrl.pathname === "/api/auto-discover" && req.method === "POST") {
-      const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "--discover"], { cwd: __dirname });
-      let logs = "";
-      child.stdout.on("data", (d) => (logs += d.toString()));
-      child.stderr.on("data", (d) => (logs += d.toString()));
-      child.on("close", (code) => {
-        res.writeHead(code === 0 ? 200 : 500, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ ok: code === 0, logs }));
-      });
+    if (reqUrl.pathname === "/api/auto-watch" && req.method === "POST") {
+      if (running) {
+        res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Ya hay una tarea en curso." }));
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const args = ["--watch"];
+      try {
+        const parsed = body ? JSON.parse(body) : {};
+        if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+          args.push("--subject", String(parsed.subject));
+        }
+      } catch {}
+      spawnSelf(args, res, setRunning);
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-transcribe-one" && req.method === "POST") {
+      if (running) {
+        res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Ya hay una transcripción en curso." }));
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      try {
+        const parsed = JSON.parse(body || "{}");
+        const fileId = String(parsed.fileId || "").trim();
+        if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) throw new Error("fileId inválido");
+        spawnSelf(["--file", fileId], res, setRunning);
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
       return;
     }
 
@@ -828,29 +1012,37 @@ function startLocalServer(port = 4173) {
       }
       let body = "";
       for await (const chunk of req) body += chunk;
-      let subjectParam = "";
+      const args = [];
       try {
         const parsed = body ? JSON.parse(body) : {};
-        if (parsed.subject && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
-          subjectParam = String(parsed.subject);
+        if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+          args.push("--subject", String(parsed.subject));
         }
       } catch {}
-      running = true;
-      const childArgs = [fileURLToPath(import.meta.url)];
-      if (subjectParam && subjectParam !== "ALL") childArgs.push("--subject", subjectParam);
-      const child = spawn(process.execPath, childArgs, { cwd: __dirname });
-      let logs = "";
-      child.stdout.on("data", (d) => (logs += d.toString()));
-      child.stderr.on("data", (d) => (logs += d.toString()));
-      child.on("close", (code) => {
-        running = false;
-        res.writeHead(code === 0 ? 200 : 500, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ ok: code === 0, exitCode: code, logs }));
-      });
+      spawnSelf(args, res, setRunning);
       return;
     }
 
-    // Static file serving for tracker_clases
+    if (reqUrl.pathname === "/api/auto-discover" && req.method === "POST") {
+      if (running) {
+        res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Ya hay una tarea en curso." }));
+        return;
+      }
+      spawnSelf(["--discover"], res, setRunning);
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-test-notify" && req.method === "POST") {
+      await sendNotification(
+        "🔔 Prueba de DAW2 Tracker",
+        `Las notificaciones funcionan correctamente. Abre ${LOCAL_URL} cuando suban una clase nueva.`
+      );
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
     let relPath = reqUrl.pathname === "/" ? "/index.html" : reqUrl.pathname;
     const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, "");
     const absPath = path.join(__dirname, safePath);
@@ -881,6 +1073,14 @@ async function main() {
   if (!config) throw new Error(`No se encontró ${CONFIG_PATH}`);
   const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
 
+  if (args.includes("--test-notify")) {
+    await sendNotification(
+      "🔔 Prueba de DAW2 Tracker",
+      `Notificaciones activas. Cuando suban una clase nueva te avisaré aquí (${LOCAL_URL}).`
+    );
+    return;
+  }
+
   if (args.includes("--discover")) {
     await discoverPrometeoPrograms(config);
     return;
@@ -894,7 +1094,27 @@ async function main() {
     return;
   }
 
-  // Parse optional --subject <key> or --subject=<key>
+  // Single file transcribe + redact mode (--file <fileId>)
+  const fileIdx = args.indexOf("--file");
+  if (fileIdx !== -1 && args[fileIdx + 1]) {
+    const fileId = args[fileIdx + 1].trim();
+    state.lastRunAt = nowISO();
+    try {
+      await processSingleFile(config, state, fileId);
+      state.lastError = null;
+    } catch (err) {
+      state.lastError = err.message;
+      writeJson(STATE_PATH, state);
+      console.error(`✗ Error procesando ${fileId}: ${err.message}`);
+      runSync(config, state, false);
+      process.exitCode = 1;
+      return;
+    }
+    runSync(config, state, args.includes("--publish"));
+    return;
+  }
+
+  // Optional --subject filter
   let subjectFilter = null;
   const subjArgEq = args.find((a) => a.startsWith("--subject="));
   const subjArgIdx = args.indexOf("--subject");
@@ -913,16 +1133,21 @@ async function main() {
     subjectFilter = new Set(keys);
   }
 
+  const onlyWatch = args.includes("--watch");
   const onlyScan = args.includes("--scan");
   const onlyRedact = args.includes("--redact");
   const onlySync = args.includes("--sync");
   const doPublish = args.includes("--publish");
-  const runAll = !onlyScan && !onlyRedact && !onlySync;
+  const runAll = !onlyWatch && !onlyScan && !onlyRedact && !onlySync;
 
   state.lastRunAt = nowISO();
   try {
-    if (runAll || onlyScan) await runScan(config, state, subjectFilter);
-    if (runAll || onlyRedact) await runRedact(config, state, subjectFilter);
+    if (onlyWatch) {
+      await runScan(config, state, subjectFilter, true);
+    } else {
+      if (runAll || onlyScan) await runScan(config, state, subjectFilter, false);
+      if (runAll || onlyRedact) await runRedact(config, state, subjectFilter);
+    }
   } catch (err) {
     state.lastError = err.message;
     writeJson(STATE_PATH, state);
@@ -932,9 +1157,7 @@ async function main() {
     return;
   }
 
-  if (runAll || onlySync || onlyScan || onlyRedact) {
-    runSync(config, state, doPublish);
-  }
+  runSync(config, state, doPublish);
 }
 
 main().catch((err) => {

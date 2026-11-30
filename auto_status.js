@@ -1,11 +1,12 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-11-30T18:46:14.747Z",
-  "lastRunAt": "2026-11-30T18:46:14.737Z",
+  "generatedAt": "2026-11-30T21:15:51.274Z",
+  "lastRunAt": "2026-11-30T21:15:51.255Z",
   "lastScanAt": "2026-11-30T19:06:00+01:00",
-  "lastError": null,
+  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "campusFilter": "Caja Mágica",
   "geminiConfigured": false,
+  "ntfyConfigured": false,
   "subjects": {
     "nube": {
       "name": "Computación en la Nube",
@@ -15,6 +16,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": true,
       "rawEnabled": true,
       "done": 7,
+      "detected": 0,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
@@ -24,10 +26,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "name": "Entorno Servidor",
       "folder": "entornoServidor",
       "code": "ES",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
+      "promotionId": "67bd8e102ecfe90be9bfae31",
+      "enabled": true,
+      "rawEnabled": true,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -41,6 +44,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": false,
       "rawEnabled": false,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -54,6 +58,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": false,
       "rawEnabled": false,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -67,6 +72,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": false,
       "rawEnabled": false,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -80,6 +86,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": false,
       "rawEnabled": false,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -93,6 +100,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "enabled": false,
       "rawEnabled": false,
       "done": 0,
+      "detected": 0,
       "pending": 0,
       "ignored": 0,
       "errors": 0,
@@ -110,6 +118,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "computacionNube/U6/U6C2CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -122,6 +131,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "computacionNube/U6/U6C1CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -134,6 +144,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "computacionNube/U3/U3C1CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -146,6 +157,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "computacionNube/U2/U2C1CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -158,6 +170,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "computacionNube/U1/U1C2CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -170,6 +183,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "computacionNube/U1/U1C1CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     {
@@ -182,6 +196,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U0",
       "docPath": "computacionNube/U0/U0C1CN.md",
+      "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     }
   ],

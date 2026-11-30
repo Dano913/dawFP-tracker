@@ -62,7 +62,6 @@
       <button class="tab-btn" data-tab="milestones">📅 Calendario y Entregas</button>
       <button class="tab-btn" data-tab="quizzes">🧪 Tests</button>
       <button class="tab-btn" data-tab="activities">🎮 Práctica</button>
-      <button class="tab-btn" data-tab="auto" id="tab-btn-auto">🤖 Auto</button>
     </nav>
 
     <!-- TAB 1: Sessions & Pending Pipeline -->
@@ -121,6 +120,7 @@
         </div>
       </div>
 
+      <div id="sessions-auto-bar"></div>
       <div id="sessions-container"></div>
     </section>
 
@@ -203,11 +203,6 @@
     <!-- TAB 7: Interactive Workbook Activities (Emparejar, Clasificar, Huecos, Comandos, Ordenar, Bugs, V/F) -->
     <section id="view-activities" style="display:none">
       <div id="activities-root"></div>
-    </section>
-
-    <!-- TAB 8: Auto-Transcripción Prometeo · Caja Mágica -->
-    <section id="view-auto" style="display:none">
-      <div id="auto-root"></div>
     </section>
   </div>
 
@@ -476,10 +471,10 @@
       <h2>⌨ Atajos de teclado</h2>
       <div class="shortcuts-list">
         <div><kbd>/</kbd><span>Buscar clases, notas o unidades</span></div>
-        <div><kbd>1</kbd> – <kbd>8</kbd><span>Cambiar de pestaña (Clases, Unidades, Progreso, Horario, Calendario, Tests, Práctica, Auto)</span></div>
+        <div><kbd>1</kbd> – <kbd>7</kbd><span>Cambiar de pestaña (Clases, Unidades, Progreso, Horario, Calendario, Tests, Práctica)</span></div>
         <div><kbd>F</kbd><span>Copiar script Transcribir FP (<code>copiaFP.js</code>)</span></div>
         <div><kbd>M</kbd><span>Copiar script Transcribir Máster (<code>copiaMASTER.js</code>)</span></div>
-        <div><kbd>A</kbd><span>Ir a la pestaña de Auto-transcripción Prometeo</span></div>
+        <div><kbd>A</kbd><span>Abrir / cerrar configuración Auto-Prometeo en Clases</span></div>
         <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
         <div><kbd>N</kbd><span>Añadir nueva entrega / examen</span></div>
         <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>

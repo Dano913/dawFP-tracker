@@ -1,7 +1,9 @@
 {
   "vaultRoot": "/home/dano/Escritorio/DAW2",
   "campusFilter": "Caja Mágica",
-  "excludeCampusKeywords": ["Arturo Soria"],
+  "excludeCampusKeywords": [
+    "Arturo Soria"
+  ],
   "braveDevToolsPortFiles": [
     "/home/dano/.config/BraveSoftware/Brave-Browser/DevToolsActivePort",
     "/home/dano/.config/google-chrome/DevToolsActivePort"
@@ -18,11 +20,11 @@
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "servidor": {
-      "enabled": false,
+      "enabled": true,
       "name": "Entorno Servidor",
       "folder": "entornoServidor",
       "code": "ES",
-      "promotionId": "",
+      "promotionId": "67bd8e102ecfe90be9bfae31",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "cliente": {

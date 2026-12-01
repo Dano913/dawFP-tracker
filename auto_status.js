@@ -1,9 +1,9 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T14:08:56.878Z",
-  "lastRunAt": "2026-12-01T14:04:39.053Z",
+  "generatedAt": "2026-12-01T17:48:08.325Z",
+  "lastRunAt": "2026-12-01T17:48:02.629Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
-  "lastError": "fetch failed",
+  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,
@@ -127,10 +127,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ebb52d5550bd8d16f85",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 6,
+      "localMdCount": 10,
       "localPdfCount": 0,
-      "done": 6,
-      "detected": 5,
+      "done": 11,
+      "detected": 0,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
@@ -226,11 +226,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [26-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Digitalizacion/U3/U3C1DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T17:21:58.262Z"
     },
     {
       "fileId": "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ",
@@ -447,11 +447,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
-      "status": "detected",
+      "status": "done",
       "unit": "",
       "docPath": "",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T17:19:56.600Z"
     },
     {
       "fileId": "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO",
@@ -538,11 +538,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [05-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1EMwGDsme1Dpkp3mW-qW7K6RZov9M94u7/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C4DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T17:20:29.917Z"
     },
     {
       "fileId": "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg",
@@ -616,11 +616,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [29-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1b6aLWcT3dXxeOcHCWWXovg9XFL3i7oB3/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "Digitalizacion/U1/U1C4DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:11:13.768Z"
     },
     {
       "fileId": "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D",
@@ -707,11 +707,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [22-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1bUPzham0lFfVN6zdavP-x790r5sGBR9h/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C3DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:10:51.950Z"
     },
     {
       "fileId": "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4",

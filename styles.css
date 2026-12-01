@@ -4129,6 +4129,8 @@ body.compact .note-input {
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex: 1 1 220px;
+  max-width: 340px;
 }
 
 .search-ico {
@@ -4140,19 +4142,18 @@ body.compact .note-input {
 }
 
 .search-input {
-  width: 185px;
-  padding: 5px 10px 5px 27px;
+  width: 100%;
+  padding: 6px 10px 6px 28px;
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.8rem;
-  transition: width 0.16s ease, border-color 0.14s ease, background 0.14s ease;
+  font-size: 0.82rem;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
 .search-input:focus {
   outline: none;
-  width: 235px;
   border-color: rgba(56, 189, 248, 0.5);
   background: var(--surface-2);
 }
@@ -4424,7 +4425,7 @@ body.compact .note-input {
 }
 
 .session-row {
-  grid-template-columns: 112px minmax(250px, 280px) 84px minmax(120px, 1fr) auto auto;
+  grid-template-columns: 112px minmax(230px, 1fr) 84px minmax(150px, 210px) auto auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--border);
@@ -4449,6 +4450,60 @@ body.compact .note-input {
   border-radius: 6px;
   padding: 4px 6px;
   font-size: 0.76rem;
+  color-scheme: dark;
+}
+
+.reason-select {
+  width: 100%;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  color-scheme: dark;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background-color 0.14s;
+}
+
+.reason-select:hover,
+.reason-select:focus {
+  border-color: var(--border-strong);
+  color: var(--text);
+  outline: none;
+}
+
+.reason-select.has-reason {
+  background-color: #251f15;
+  border-color: rgba(245, 158, 11, 0.48);
+  color: #fde68a;
+  font-weight: 500;
+}
+
+.unit-select option,
+.reason-select option,
+select option {
+  background-color: #131823;
+  color: #e2e8f0;
+}
+
+.session-row.is-skipped {
+  opacity: 1;
+  background: rgba(15, 23, 42, 0.42);
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.session-row.is-skipped .session-date,
+.session-row.is-skipped .session-subject,
+.session-row.is-skipped .unit-select,
+.session-row.is-skipped .phases,
+.session-row.is-skipped .row-tools {
+  opacity: 0.42;
+}
+
+.session-row.is-skipped .session-date strong {
+  text-decoration: line-through;
 }
 
 /* Inline Log inside Clases */
@@ -4531,6 +4586,22 @@ body.compact .note-input {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.auto-remote-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auto-remote-lbl {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 #prometeo-modal-body {
@@ -4759,7 +4830,9 @@ body.compact .note-input {
   }
 
   .search-box {
-    flex: 1;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
     min-width: 140px;
   }
 
@@ -4809,10 +4882,11 @@ body.compact .note-input {
     justify-self: start;
   }
 
-  .note-input {
-    grid-column: 1 / -1;
-    order: 0;
-    width: 100%;
+  .reason-select {
+    grid-column: 2 / 3;
+    width: auto;
+    max-width: 195px;
+    justify-self: end;
   }
 
   .phases {

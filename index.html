@@ -180,25 +180,14 @@
       <!-- AREA 2 · SUBTAB 1: CLASES (Zero-select minimalist filter bar) -->
       <section id="view-sessions" class="view-section" style="display:none">
         <div class="sessions-controls">
-          <!-- Tier 1: Status segmented pills + Search + View toggles -->
+          <!-- Tier 1: Search + compact controls (Todas is always the primary view) -->
           <div class="controls-row">
-            <div class="segmented" id="status-pills" role="tablist" aria-label="Filtrar por estado">
-              <button type="button" class="seg-btn active" data-status="PENDING">Pendientes</button>
-              <button type="button" class="seg-btn" data-status="AUTO_NEW">
-                🆕 Vídeos<span class="seg-count hidden" id="status-auto-count">0</span>
-              </button>
-              <button type="button" class="seg-btn" data-status="NO_R">Sin redactar</button>
-              <button type="button" class="seg-btn" data-status="R_NO_P">Sin repasar</button>
-              <button type="button" class="seg-btn" data-status="DONE">Completas</button>
-              <button type="button" class="seg-btn" data-status="ALL">Todas</button>
+            <div class="search-box">
+              <span class="search-ico" aria-hidden="true">⌕</span>
+              <input type="search" id="filter-search" class="search-input" placeholder="Buscar clase o nota... (/)" />
             </div>
 
             <div class="controls-right">
-              <div class="search-box">
-                <span class="search-ico" aria-hidden="true">⌕</span>
-                <input type="search" id="filter-search" class="search-input" placeholder="Buscar... (/)" />
-              </div>
-
               <div class="mini-segmented" id="group-toggle" title="Agrupar sesiones">
                 <button type="button" class="mini-seg active" data-group="WEEK">Semana</button>
                 <button type="button" class="mini-seg" data-group="UNIT">Unidad</button>
@@ -213,6 +202,19 @@
                   🎛 Filtros<span class="filter-dot hidden" id="filters-active-count"></span>
                 </button>
                 <div class="filter-popover hidden" id="filter-popover-panel">
+                  <div class="fp-section">
+                    <div class="fp-label">Estado</div>
+                    <div class="fp-pills" id="status-pills">
+                      <button type="button" class="fp-pill active" data-status="ALL">Todas</button>
+                      <button type="button" class="fp-pill" data-status="PENDING">Pendientes</button>
+                      <button type="button" class="fp-pill" data-status="AUTO_NEW">
+                        🆕 Vídeos<span class="seg-count hidden" id="status-auto-count">0</span>
+                      </button>
+                      <button type="button" class="fp-pill" data-status="NO_R">Sin redactar</button>
+                      <button type="button" class="fp-pill" data-status="R_NO_P">Sin repasar</button>
+                      <button type="button" class="fp-pill" data-status="DONE">Completas</button>
+                    </div>
+                  </div>
                   <div class="fp-section">
                     <div class="fp-label">Trimestre</div>
                     <div class="fp-pills" id="term-pills">
@@ -229,7 +231,7 @@
                   <div class="fp-footer">
                     <label class="fp-check">
                       <input type="checkbox" id="chk-show-skipped" />
-                      <span>Ver solo descartadas / festivos</span>
+                      <span>Ver solo con motivo / desactivadas</span>
                     </label>
                     <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-reset">Limpiar</button>
                   </div>

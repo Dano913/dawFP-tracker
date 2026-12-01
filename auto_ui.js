@@ -199,18 +199,47 @@
     return `<div class="act-md-preview">${out.join("")}</div>`;
   }
 
-  async function probeLocalBridge() {
+  const REMOTE_BRIDGE_KEY = "daw2_remote_bridge_url";
+
+  function getSavedRemoteBridge() {
+    try {
+      return (localStorage.getItem(REMOTE_BRIDGE_KEY) || "").trim().replace(/\/+$/, "");
+    } catch {
+      return "";
+    }
+  }
+
+  function setSavedRemoteBridge(url) {
+    const clean = String(url || "").trim().replace(/\/+$/, "");
+    try {
+      if (clean) localStorage.setItem(REMOTE_BRIDGE_KEY, clean);
+      else localStorage.removeItem(REMOTE_BRIDGE_KEY);
+    } catch {}
+    bridgePromise = null;
+    localBridgeAvailable = false;
+    bridgeBaseUrl = "";
+  }
+
+  async function probeLocalBridge(force = false) {
+    if (force) bridgePromise = null;
     if (bridgePromise) return bridgePromise;
     bridgePromise = (async () => {
       const host = window.location.hostname;
-      const candidates =
-        host === "127.0.0.1" || host === "localhost"
-          ? [""]
-          : ["http://127.0.0.1:4173"];
+      const savedRemote = getSavedRemoteBridge();
+      const candidates = [];
+      if (host === "127.0.0.1" || host === "localhost" || /\.ts\.net$/i.test(host)) {
+        candidates.push("");
+      }
+      if (savedRemote && !candidates.includes(savedRemote)) {
+        candidates.push(savedRemote);
+      }
+      if (host !== "127.0.0.1" && host !== "localhost") {
+        candidates.push("http://127.0.0.1:4173");
+      }
       for (const base of candidates) {
         try {
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 1500);
+          const timer = setTimeout(() => ctrl.abort(), 2200);
           const r = await fetch(`${base}/api/auto-status`, {
             cache: "no-store",
             signal: ctrl.signal,
@@ -963,10 +992,11 @@
           .join("")
       : `<div class="auto-empty">Aún no hay grabaciones redactadas por el motor.</div>`;
 
+    const savedRemote = getSavedRemoteBridge();
     body.innerHTML = `
       <div class="prometeo-modal-status">
         <div class="pm-pills">
-          <span class="auto-strip-dot ${localBridgeAvailable ? "is-on" : ""}">${localBridgeAvailable ? "🟢 Local activo" : "⚪ Solo lectura"}</span>
+          <span class="auto-strip-dot ${localBridgeAvailable ? "is-on" : ""}">${localBridgeAvailable ? (bridgeBaseUrl && /\.ts\.net/i.test(bridgeBaseUrl) ? "🟢 Remoto (Tailscale)" : "🟢 Local activo") : "⚪ Solo lectura"}</span>
           <span class="pm-stat">${activeCount}/${subjEntries.length} vigiladas</span>
           <span class="pm-stat">Últ. rev: ${escapeHtml(fmtDateTime(data.lastScanAt || data.generatedAt))}</span>
           <span class="pm-stat ${data.geminiConfigured ? "txt-emerald" : "txt-amber"}">${data.geminiConfigured ? "Gemini ✓" : "Falta .env"}</span>
@@ -982,8 +1012,16 @@
                 <button type="button" class="btn btn-sm btn-ghost" id="pm-discover" ${runningNow ? "disabled" : ""}>🧭 Detectar asignaturas</button>
                 <button type="button" class="btn btn-sm btn-ghost" id="pm-notify">🔔 Probar aviso</button>
               `
-              : `<a class="btn btn-sm btn-emerald" href="http://127.0.0.1:4173" target="_blank" rel="noopener">🚀 Abrir en modo local</a>`
+              : `<span class="pm-stat">Conecta tu URL de Tailscale abajo o abre <code>127.0.0.1:4173</code> en tu PC</span>`
           }
+        </div>
+      </div>
+
+      <div class="auto-remote-box">
+        <label for="pm-remote-url" class="auto-remote-lbl">📱 Puente remoto para móvil (URL HTTPS de Tailscale Serve):</label>
+        <div class="auto-admin-controls">
+          <input type="url" id="pm-remote-url" class="filter-input" value="${escapeHtml(savedRemote)}" placeholder="https://cachyos-dano.tailXXXX.ts.net" />
+          <button type="button" class="btn btn-sm btn-primary" id="pm-remote-save">Conectar</button>
         </div>
       </div>
 
@@ -1007,6 +1045,21 @@
     bind("pm-pdfs-all", () => triggerPdfs("ALL"));
     bind("pm-notify", () => triggerTestNotify());
     bind("pm-discover", () => triggerDiscover());
+    bind("pm-remote-save", async () => {
+      const inp = document.getElementById("pm-remote-url");
+      const val = inp ? inp.value.trim() : "";
+      setSavedRemoteBridge(val);
+      const ok = await probeLocalBridge(true);
+      if (ok) {
+        ctx.showToast("✓ Conectado al puente remoto de tu PC");
+        if (ctx.onBridgeReady) ctx.onBridgeReady();
+      } else if (val) {
+        ctx.showToast("⚠ Guardada, pero no responde ahora (comprueba Tailscale en PC y móvil)");
+      } else {
+        ctx.showToast("URL remota borrada");
+      }
+      render();
+    });
 
     const handleSaveSubj = (subj) => {
       const chk = body.querySelector(`.auto-toggle-subj[data-subj="${subj}"]`);

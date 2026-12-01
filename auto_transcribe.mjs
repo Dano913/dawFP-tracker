@@ -350,23 +350,47 @@ class CDPClient {
 }
 
 async function connectBraveCDP(config) {
-  let portFile = null;
-  for (const candidate of config.braveDevToolsPortFiles || []) {
-    if (fs.existsSync(candidate)) {
-      portFile = candidate;
-      break;
+  let lastErr = null;
+
+  for (const endpoint of config.braveCdpEndpoints || []) {
+    try {
+      const base = String(endpoint).replace(/\/+$/, "");
+      const res = await fetch(`${base}/json/version`, { signal: AbortSignal.timeout(2500) });
+      if (!res.ok) continue;
+      const meta = await res.json();
+      if (!meta?.webSocketDebuggerUrl) continue;
+      const cdp = new CDPClient(meta.webSocketDebuggerUrl);
+      await cdp.connect(5000);
+      return cdp;
+    } catch (err) {
+      lastErr = err;
     }
   }
-  if (!portFile) {
-    throw new Error(
-      "No se encontró DevToolsActivePort. Abre Brave y activa brave://inspect/#remote-debugging."
+
+  const candidates = (config.braveDevToolsPortFiles || []).filter((p) => fs.existsSync(p));
+  if (!candidates.length) {
+    throw (
+      lastErr ||
+      new Error(
+        "No se encontró Brave CDP activo. Ejecuta Login_Brave_Prometeo (recomendado) o activa brave://inspect/#remote-debugging."
+      )
     );
   }
-  const [port, wsPath] = fs.readFileSync(portFile, "utf8").trim().split(/\r?\n/);
-  const wsUrl = `ws://127.0.0.1:${port}${wsPath}`;
-  const cdp = new CDPClient(wsUrl);
-  await cdp.connect();
-  return cdp;
+  for (const portFile of candidates) {
+    try {
+      const lines = fs.readFileSync(portFile, "utf8").trim().split(/\r?\n/);
+      const port = lines[0]?.trim();
+      const wsPath = lines[1]?.trim();
+      if (!port || !wsPath) continue;
+      const wsUrl = `ws://127.0.0.1:${port}${wsPath}`;
+      const cdp = new CDPClient(wsUrl);
+      await cdp.connect();
+      return cdp;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("No se pudo conectar a ningún perfil de Brave CDP.");
 }
 
 async function evalInSession(cdp, sessionId, expression) {
@@ -1623,10 +1647,16 @@ function startLocalServer(port = 4173) {
     "null",
   ]);
 
+  const isAllowedOrigin = (origin) => {
+    if (!origin) return false;
+    if (ALLOWED_ORIGINS.has(origin)) return true;
+    return /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(origin);
+  };
+
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://127.0.0.1:${port}`);
     const origin = req.headers.origin;
-    if (origin && ALLOWED_ORIGINS.has(origin)) {
+    if (isAllowedOrigin(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin === "null" ? "*" : origin);
       res.setHeader("Vary", "Origin");
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

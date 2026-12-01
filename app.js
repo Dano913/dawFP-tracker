@@ -55,7 +55,7 @@
   // prefs = { compact: bool }
   let state = loadState();
   const initNow = new Date();
-  const NAV_STORAGE_KEY = "daw2_tracker_nav_v1";
+  const NAV_STORAGE_KEY = "daw2_tracker_nav_v2";
   let savedNav = {};
   try {
     savedNav = JSON.parse(sessionStorage.getItem(NAV_STORAGE_KEY) || "{}") || {};
@@ -66,7 +66,7 @@
     tab: VALID_TABS.has(savedNav.tab) ? savedNav.tab : "today",
     term: savedNav.term || "ALL",
     unit: savedNav.unit || "ALL",
-    status: savedNav.status || "PENDING",
+    status: savedNav.status || "ALL",
     groupBy: savedNav.groupBy || "WEEK",
     subject: savedNav.subject || "ALL",
     unitsSubject: savedNav.unitsSubject || "ALL",
@@ -266,14 +266,34 @@
     return found ? found.short : unitId;
   }
 
+  const SKIP_REASONS = [
+    { value: "",              label: "— Motivo" },
+    { value: "festivo",       label: "🎉 Festivo / puente" },
+    { value: "sin_clase",     label: "🚫 No hubo clase" },
+    { value: "examen",        label: "📝 Examen / prueba" },
+    { value: "practica",      label: "💻 Práctica / entrega" },
+    { value: "dudas",         label: "💬 Repaso / dudas" },
+    { value: "sin_grabacion", label: "📹 Sin grabación / fallo vídeo" },
+    { value: "profesor",      label: "👤 Falta profesor / tutoría" },
+    { value: "otro",          label: "📌 Otro motivo" },
+  ];
+
+  function skipReasonLabel(val) {
+    if (!val) return "";
+    return SKIP_REASONS.find((o) => o.value === val)?.label || val;
+  }
+
   function getRecord(id) {
     const r = state.records[id];
-    if (!r) return { r: false, p: false, note: "", skipped: false, unit: "", doc: "" };
+    if (!r) return { r: false, p: false, note: "", skipped: false, skipReason: "", unit: "", doc: "" };
+    const skipped = Boolean(r.skipped);
+    const skipReason = typeof r.skipReason === "string" ? r.skipReason : (skipped ? "sin_clase" : "");
     return {
       r: Boolean(r.r),
       p: Boolean(r.p),
       note: typeof r.note === "string" ? r.note : "",
-      skipped: Boolean(r.skipped),
+      skipped,
+      skipReason,
       unit: typeof r.unit === "string" ? r.unit : "",
       doc: typeof r.doc === "string" ? r.doc : "",
     };
@@ -502,14 +522,14 @@
       if (ui.term !== "ALL" && s.term !== ui.term) return false;
       if (ui.subject !== "ALL" && s.subject !== ui.subject) return false;
 
-      const { r, p, skipped, note, unit } = s.rec;
+      const { r, p, skipped, skipReason, note, unit } = s.rec;
       if (ui.unit === "NONE" && unit !== "") return false;
       if (ui.unit !== "ALL" && ui.unit !== "NONE" && unit !== ui.unit) return false;
 
       const isDone = r && p;
       if (ui.status === "SKIPPED") {
         if (!skipped) return false;
-      } else {
+      } else if (ui.status !== "ALL") {
         if (skipped) return false;
         if (ui.status === "PENDING" && isDone) return false;
         if (ui.status === "AUTO_NEW") {
@@ -526,7 +546,8 @@
         const subj = DATA.subjects[s.subject];
         const uTag = unit && s.unitSeq ? `${unit}c${s.unitSeq}` : "";
         const uMeta = unit ? getUnitMeta(s.subject, unit).title : "";
-        const hay = `${s.date} ${formatShortDate(s.date)} ${subj.name} ${subj.short} ${unit} ${uTag} ${uMeta} ${note} #${s.seqNum || ""}`.toLowerCase();
+        const rLbl = skipReasonLabel(skipReason);
+        const hay = `${s.date} ${formatShortDate(s.date)} ${subj.name} ${subj.short} ${unit} ${uTag} ${uMeta} ${note} ${rLbl} #${s.seqNum || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -829,7 +850,7 @@
 
   function buildSessionRow(s) {
     const subj = DATA.subjects[s.subject];
-    const { r, p, note, skipped, unit } = s.rec;
+    const { r, p, skipped, skipReason, unit } = s.rec;
     const isDone = r && p;
 
     const row = document.createElement("div");
@@ -959,16 +980,26 @@
     });
     row.appendChild(uSel);
 
-    // Col 4: Inline note
-    const noteInput = document.createElement("input");
-    noteInput.type = "text";
-    noteInput.className = "note-input";
-    noteInput.value = note;
-    noteInput.placeholder = "Tema o nota rápida (ej. PDO, Event Loop)...";
-    noteInput.addEventListener("change", () => {
-      updateRecord(s.id, { note: noteInput.value.trim() });
+    // Col 4: Reason dropdown (replaces quick note + skip button; stays visible & disables class when chosen)
+    const reasonSel = document.createElement("select");
+    reasonSel.className = "reason-select" + (skipped ? " has-reason" : "");
+    reasonSel.title = skipped
+      ? "Clase desactivada por motivo (selecciona '— Motivo' para reactivar)"
+      : "Marcar motivo si no hubo clase / no se redacta";
+    for (const opt of SKIP_REASONS) {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.label;
+      reasonSel.appendChild(o);
+    }
+    reasonSel.value = skipped ? (skipReason || "sin_clase") : "";
+    reasonSel.addEventListener("change", () => {
+      const val = reasonSel.value;
+      updateRecord(s.id, { skipped: Boolean(val), skipReason: val });
+      showToast(val ? `Clase desactivada · ${skipReasonLabel(val)}` : "Clase reactivada");
+      renderAll();
     });
-    row.appendChild(noteInput);
+    row.appendChild(reasonSel);
 
     // Col 5: 3 Phase Buttons
     const phases = document.createElement("div");
@@ -1035,18 +1066,6 @@
         renderAll();
       });
       tools.appendChild(delBtn);
-    } else {
-      const skipBtn = document.createElement("button");
-      skipBtn.type = "button";
-      skipBtn.className = "icon-btn" + (skipped ? "" : " danger");
-      skipBtn.title = skipped ? "Restaurar clase" : "Marcar: no hubo clase / festivo";
-      skipBtn.textContent = skipped ? "↺" : "×";
-      skipBtn.addEventListener("click", () => {
-        updateRecord(s.id, { skipped: !skipped });
-        showToast(skipped ? "Clase restaurada" : "Marcada como sin clase");
-        renderAll();
-      });
-      tools.appendChild(skipBtn);
     }
 
     row.appendChild(tools);
@@ -1650,7 +1669,7 @@
         ui.tab = "sessions";
         ui.subject = key;
         ui.unit = "ALL";
-        ui.status = "PENDING";
+        ui.status = "ALL";
         syncTabs();
         renderAll();
       });
@@ -2275,8 +2294,8 @@
   }
 
   function syncFilterControls() {
-    // Status segmented tabs
-    document.querySelectorAll("#status-pills .seg-btn").forEach((b) => {
+    // Status pills (inside Filtros popover)
+    document.querySelectorAll("#status-pills .fp-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.status === ui.status);
     });
     // Group mini-toggle
@@ -2300,9 +2319,9 @@
 
     // Count active secondary filters
     let activeCount = 0;
+    if (ui.status !== "ALL") activeCount++;
     if (ui.term !== "ALL") activeCount++;
     if (ui.unit !== "ALL") activeCount++;
-    if (ui.status === "SKIPPED") activeCount++;
     const countBadge = document.getElementById("filters-active-count");
     if (countBadge) {
       countBadge.textContent = `${activeCount}`;
@@ -2323,15 +2342,23 @@
         span.addEventListener("click", onRemove);
         tagsWrap.appendChild(span);
       };
+      if (ui.status !== "ALL") {
+        const sMap = {
+          PENDING: "Pendientes",
+          AUTO_NEW: "🆕 Vídeos",
+          NO_R: "Sin redactar",
+          R_NO_P: "Sin repasar",
+          DONE: "Completas",
+          SKIPPED: "Solo descartadas",
+        };
+        mkTag(sMap[ui.status] || ui.status, () => { ui.status = "ALL"; renderAll(); });
+      }
       if (ui.term !== "ALL") {
         const tMap = { T1: "1º Trim", T2: "2º Trim", REP: "Repaso" };
         mkTag(`Trim: ${tMap[ui.term] || ui.term}`, () => { ui.term = "ALL"; renderAll(); });
       }
       if (ui.unit !== "ALL") {
         mkTag(`Unidad: ${ui.unit === "NONE" ? "Sin unidad" : ui.unit}`, () => { ui.unit = "ALL"; renderAll(); });
-      }
-      if (ui.status === "SKIPPED") {
-        mkTag("Solo descartadas", () => { ui.status = "PENDING"; renderAll(); });
       }
     }
 
@@ -2620,14 +2647,14 @@
     });
 
     document.getElementById("chk-show-skipped").addEventListener("change", (e) => {
-      ui.status = e.target.checked ? "SKIPPED" : "PENDING";
+      ui.status = e.target.checked ? "SKIPPED" : "ALL";
       renderAll();
     });
 
     document.getElementById("btn-filters-reset").addEventListener("click", () => {
+      ui.status = "ALL";
       ui.term = "ALL";
       ui.unit = "ALL";
-      if (ui.status === "SKIPPED") ui.status = "PENDING";
       closePopovers();
       renderAll();
     });
@@ -3000,7 +3027,7 @@
       jumpToAutoVideos: () => {
         ui.tab = "sessions";
         ui.subject = "ALL";
-        ui.status = "AUTO_NEW";
+        ui.status = "ALL";
         syncTabs();
         renderAll();
       },

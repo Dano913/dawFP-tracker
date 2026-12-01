@@ -4,7 +4,11 @@
   "excludeCampusKeywords": [
     "Arturo Soria"
   ],
+  "braveCdpEndpoints": [
+    "http://127.0.0.1:9223"
+  ],
   "braveDevToolsPortFiles": [
+    "/home/dano/.config/BraveSoftware/Brave-Prometeo/DevToolsActivePort",
     "/home/dano/.config/BraveSoftware/Brave-Browser/DevToolsActivePort",
     "/home/dano/.config/google-chrome/DevToolsActivePort"
   ],

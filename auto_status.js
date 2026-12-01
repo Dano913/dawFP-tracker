@@ -1,9 +1,9 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T14:02:57.832Z",
-  "lastRunAt": "2026-12-01T14:02:18.436Z",
+  "generatedAt": "2026-12-01T14:08:56.878Z",
+  "lastRunAt": "2026-12-01T14:04:39.053Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
-  "lastError": null,
+  "lastError": "fetch failed",
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,
@@ -127,10 +127,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ebb52d5550bd8d16f85",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 4,
+      "localMdCount": 6,
       "localPdfCount": 0,
-      "done": 4,
-      "detected": 7,
+      "done": 6,
+      "detected": 5,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
@@ -824,11 +824,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [15-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C2DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:05:06.070Z"
     },
     {
       "fileId": "1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk",
@@ -902,11 +902,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [08-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1zrQpds6edanTpcFx4XYkSAhW4ZeSKSIn/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C1DIG.md",
       "error": "",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:04:16.558Z"
     },
     {
       "fileId": "1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7",

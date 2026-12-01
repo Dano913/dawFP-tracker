@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T14:02:18.436Z",
+  "lastRunAt": "2026-12-01T14:04:39.053Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
   "lastError": "fetch failed",
   "records": {
@@ -1246,9 +1246,14 @@
       "campus": "Caja Mágica",
       "title": "1. [08-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1zrQpds6edanTpcFx4XYkSAhW4ZeSKSIn/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:33:53.072Z",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:04:16.558Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-10-08_1zrQpds6edanTpcFx4XYkSAhW4ZeSKSIn.txt",
+      "transcriptChars": 32603,
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C1DIG.md",
+      "topicTitle": "Tecnologías Habilitadoras Digitales (THD)"
     },
     "17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1": {
       "subject": "digitaliz",
@@ -1256,9 +1261,14 @@
       "campus": "Caja Mágica",
       "title": "1. [15-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:33:53.072Z",
-      "updatedAt": "2026-12-01T12:33:53.072Z"
+      "updatedAt": "2026-12-01T14:05:06.070Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-10-15_17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1.txt",
+      "transcriptChars": 28166,
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C2DIG.md",
+      "topicTitle": "Tecnologías digitales habilitadoras aplicadas al desarrollo web y análisis de casos prácticos"
     },
     "1bUPzham0lFfVN6zdavP-x790r5sGBR9h": {
       "subject": "digitaliz",

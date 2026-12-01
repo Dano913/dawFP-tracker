@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-01T15:03:51",
+  "generatedAt": "2026-12-01T15:10:22",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -21,6 +21,8 @@ window.TRACKER_FILES = {
     "Digitalizacion/U1/U1C1DIG.md",
     "Digitalizacion/U1/U1C2DIG.md",
     "Digitalizacion/U1/U1C3DIG.md",
+    "Digitalizacion/U2/U2C1DIG.md",
+    "Digitalizacion/U2/U2C2DIG.md",
     "IPE2/U1/IPE2_Unidad1_Temario.md",
     "IPE2/U1/U1C1IPE2.md",
     "IPE2/U1/U1C2IPE2.md",

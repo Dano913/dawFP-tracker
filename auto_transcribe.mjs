@@ -1620,13 +1620,14 @@ function startLocalServer(port = 4173) {
     `http://127.0.0.1:${port}`,
     `http://localhost:${port}`,
     "https://dano913.github.io",
+    "null",
   ]);
 
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://127.0.0.1:${port}`);
     const origin = req.headers.origin;
     if (origin && ALLOWED_ORIGINS.has(origin)) {
-      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Origin", origin === "null" ? "*" : origin);
       res.setHeader("Vary", "Origin");
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type");

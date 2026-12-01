@@ -445,6 +445,8 @@ const SUBJECT_MATCHERS = [
   { key: "cliente", re: /entorno\s+cliente|\bdwec\b|arquitecturas.*cliente\s+web|desarrollo\s+web.*cliente/i },
   { key: "interfaces", re: /dise[ñn]o.*interfaces|interfaces\s+web|\bdiw\b|planificaci[oó]n\s+de\s+interfaces/i },
   { key: "sostenib", re: /sostenibilidad|econom[ií]a\s+circular|\bods\b/i },
+  { key: "ingles", re: /ingl[eé]s|\benglish\b/i },
+  { key: "digitaliz", re: /digitalizaci[oó]n|transformaci[oó]n\s+digital|tecnolog[ií]as\s+habilitadoras/i },
   { key: "ipe", re: /itinerario\s+personal.*(ii|2)|empleabilidad.*(ii|2)|\bipe\s*(ii|2)\b|orientaci[oó]n\s+laboral.*ii/i },
 ];
 

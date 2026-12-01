@@ -59,6 +59,22 @@
       "promotionId": "67bd8ff32ecfe90be9bfaef4",
       "recordingsModuleMatch": "Clases Grabadas"
     },
+    "ingles": {
+      "enabled": false,
+      "name": "Inglés Profesional",
+      "folder": "Ingles",
+      "code": "ING",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "digitaliz": {
+      "enabled": false,
+      "name": "Digitalización",
+      "folder": "Digitalizacion",
+      "code": "DIG",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
+    },
     "ipe": {
       "enabled": true,
       "name": "IPE II",

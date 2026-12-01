@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-01T12:59:04",
+  "generatedAt": "2026-12-01T13:23:54",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T11:54:14.401Z",
-  "lastScanAt": "2026-12-01T00:12:38.937Z",
+  "lastRunAt": "2026-12-01T12:15:40.749Z",
+  "lastScanAt": "2026-12-01T12:09:45.829Z",
   "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
@@ -123,9 +123,12 @@
       "campus": "Caja Mágica",
       "title": "2. Clase 11/09/2026. Caja Mágica. Sesión 0. Introducción.",
       "driveUrl": "https://drive.google.com/file/d/1nxsyIopdO22GkXObDpKpQRD8aWf779Ft/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.814Z",
-      "updatedAt": "2026-11-30T23:08:13.814Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U1",
+      "docPath": "entornoCliente/U1/U1C1EC.md",
+      "reconciledFromDisk": true
     },
     "1qwS_rTNUJTZCq65Usz0diB9s0Pq1L6mV": {
       "subject": "cliente",
@@ -142,9 +145,12 @@
       "campus": "Caja Mágica",
       "title": "4. Clase 15/09/2026. Caja Mágica. Arquitecturas y tecnologías del cliente web Sesión 1. Comprendiendo el tratamiento del DOM desde JS. Web1(I)",
       "driveUrl": "https://drive.google.com/file/d/19OYJy54MoLttjmGbzYi3MZCDT5HGI6OE/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.816Z",
-      "updatedAt": "2026-11-30T23:08:13.816Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U1",
+      "docPath": "entornoCliente/U1/U1C2EC.md",
+      "reconciledFromDisk": true
     },
     "1Ljh7m2fLxm_FpYFuVcJZWorAebXpEW9-": {
       "subject": "cliente",
@@ -179,9 +185,12 @@
       "campus": "Caja Mágica",
       "title": "1. Clase 22/09/2026. Caja Mágica. Fundamentos del lenguaje: sintaxis y sentencias Sesión 2. Constantes y Variables. Tipos. (Peladillos Eladio I).",
       "driveUrl": "https://drive.google.com/file/d/19X8SwIKCAniy7Nq1pMtpvb1cPwultR3d/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.817Z",
-      "updatedAt": "2026-11-30T23:08:13.817Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U1",
+      "docPath": "entornoCliente/U1/U1C3EC.md",
+      "reconciledFromDisk": true
     },
     "1bc2Gx5fGggponehVDjP0RQ-3C04LIVqm": {
       "subject": "cliente",
@@ -189,9 +198,12 @@
       "campus": "Caja Mágica",
       "title": "2. Clase 25/09/2026. Caja Mágica. Fundamentos del lenguaje: sintaxis y sentencias Sesión 2. Operaciones. Concatenaciones. Comparaciones. (Peladillos Eladio II).",
       "driveUrl": "https://drive.google.com/file/d/1bc2Gx5fGggponehVDjP0RQ-3C04LIVqm/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.818Z",
-      "updatedAt": "2026-11-30T23:08:13.818Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U2",
+      "docPath": "entornoCliente/U2/U2C1EC.md",
+      "reconciledFromDisk": true
     },
     "1kPJhnEvt6idZtd-c6m8abZzQq73XwmiA": {
       "subject": "cliente",
@@ -199,9 +211,12 @@
       "campus": "Caja Mágica",
       "title": "1. [29-09-2026]  DAW 2.º Caja Mágica - 0612 DWEC Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1kPJhnEvt6idZtd-c6m8abZzQq73XwmiA/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.819Z",
-      "updatedAt": "2026-11-30T23:08:13.819Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U2",
+      "docPath": "entornoCliente/U2/U2C2EC.md",
+      "reconciledFromDisk": true
     },
     "1nlbuzAzhPgi3rtYk6ITuh5Sc4sotsZ4o": {
       "subject": "cliente",
@@ -209,9 +224,12 @@
       "campus": "Caja Mágica",
       "title": "1. [02-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1nlbuzAzhPgi3rtYk6ITuh5Sc4sotsZ4o/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.820Z",
-      "updatedAt": "2026-11-30T23:08:13.820Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U2",
+      "docPath": "entornoCliente/U2/U2C3EC.md",
+      "reconciledFromDisk": true
     },
     "1nRbGcJIUFDbPIYyUo090vF0jVI5US6Hw": {
       "subject": "cliente",
@@ -219,9 +237,12 @@
       "campus": "Caja Mágica",
       "title": "1. [06-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1nRbGcJIUFDbPIYyUo090vF0jVI5US6Hw/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.821Z",
-      "updatedAt": "2026-11-30T23:08:13.821Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U2",
+      "docPath": "entornoCliente/U2/U2C4EC.md",
+      "reconciledFromDisk": true
     },
     "19EdIwn7G1Kv-2zQOMpexIv-xBnUVYkGq": {
       "subject": "cliente",
@@ -229,9 +250,12 @@
       "campus": "Caja Mágica",
       "title": "1. [09-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/19EdIwn7G1Kv-2zQOMpexIv-xBnUVYkGq/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.822Z",
-      "updatedAt": "2026-11-30T23:08:13.822Z"
+      "updatedAt": "2026-12-01T12:15:40.764Z",
+      "unit": "U3",
+      "docPath": "entornoCliente/U3/U3C1EC.md",
+      "reconciledFromDisk": true
     },
     "1TnDEVD5oJNC-SFzYP-rMWSU7wvrsKmHw": {
       "subject": "cliente",
@@ -239,9 +263,12 @@
       "campus": "Caja Mágica",
       "title": "1. [13-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1TnDEVD5oJNC-SFzYP-rMWSU7wvrsKmHw/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.823Z",
-      "updatedAt": "2026-11-30T23:08:13.823Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U3",
+      "docPath": "entornoCliente/U3/U3C2EC.md",
+      "reconciledFromDisk": true
     },
     "1fGMJkgQJUZ2r0PGjRhtqOE9oUJdsIbLA": {
       "subject": "cliente",
@@ -249,9 +276,12 @@
       "campus": "Caja Mágica",
       "title": "1. [16-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1fGMJkgQJUZ2r0PGjRhtqOE9oUJdsIbLA/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.824Z",
-      "updatedAt": "2026-11-30T23:08:13.824Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U3",
+      "docPath": "entornoCliente/U3/U3C3EC.md",
+      "reconciledFromDisk": true
     },
     "1YhnJ1gI5jFRl68F_Ox597vBMg6jOFskN": {
       "subject": "cliente",
@@ -259,9 +289,12 @@
       "campus": "Caja Mágica",
       "title": "1. [20-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1YhnJ1gI5jFRl68F_Ox597vBMg6jOFskN/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.825Z",
-      "updatedAt": "2026-11-30T23:08:13.825Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U3",
+      "docPath": "entornoCliente/U3/U3C4EC.md",
+      "reconciledFromDisk": true
     },
     "1UT-8Sjc0ocFntLOntlQk3YhxnLpbcJr2": {
       "subject": "cliente",
@@ -269,9 +302,12 @@
       "campus": "Caja Mágica",
       "title": "1. [23-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1UT-8Sjc0ocFntLOntlQk3YhxnLpbcJr2/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.826Z",
-      "updatedAt": "2026-11-30T23:08:13.826Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U3",
+      "docPath": "entornoCliente/U3/U3C5EC.md",
+      "reconciledFromDisk": true
     },
     "1ITg6srF3UO6PJkG_atN-8Atu8hxuW54V": {
       "subject": "cliente",
@@ -279,9 +315,12 @@
       "campus": "Caja Mágica",
       "title": "1. [27-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1ITg6srF3UO6PJkG_atN-8Atu8hxuW54V/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.827Z",
-      "updatedAt": "2026-11-30T23:08:13.827Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C1EC.md",
+      "reconciledFromDisk": true
     },
     "1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK": {
       "subject": "cliente",
@@ -289,9 +328,12 @@
       "campus": "Caja Mágica",
       "title": "1. [30-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.829Z",
-      "updatedAt": "2026-11-30T23:08:13.829Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C2EC.md",
+      "reconciledFromDisk": true
     },
     "1j86e3N1N2-amIRIsgziHoMRFXw0nKIaq": {
       "subject": "cliente",
@@ -299,9 +341,12 @@
       "campus": "Caja Mágica",
       "title": "1. [03-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1j86e3N1N2-amIRIsgziHoMRFXw0nKIaq/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.829Z",
-      "updatedAt": "2026-11-30T23:08:13.829Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C3EC.md",
+      "reconciledFromDisk": true
     },
     "1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX": {
       "subject": "cliente",
@@ -309,9 +354,12 @@
       "campus": "Caja Mágica",
       "title": "1. [06-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.830Z",
-      "updatedAt": "2026-11-30T23:08:13.830Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C4EC.md",
+      "reconciledFromDisk": true
     },
     "1bJWupp342TAwqTem3yCI-A7W9QV6AIDW": {
       "subject": "cliente",
@@ -319,9 +367,12 @@
       "campus": "Caja Mágica",
       "title": "1. [10-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1bJWupp342TAwqTem3yCI-A7W9QV6AIDW/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.832Z",
-      "updatedAt": "2026-11-30T23:08:13.832Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C5EC.md",
+      "reconciledFromDisk": true
     },
     "1h4mW7WY-ZRkC984Oz_3_m8myBlRGTLIr": {
       "subject": "cliente",
@@ -329,9 +380,12 @@
       "campus": "Caja Mágica",
       "title": "1. [13-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1h4mW7WY-ZRkC984Oz_3_m8myBlRGTLIr/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.833Z",
-      "updatedAt": "2026-11-30T23:08:13.833Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C6EC.md",
+      "reconciledFromDisk": true
     },
     "1j-3bIUdQ91ljYO7DCf_FDZ6FhqtUBCkn": {
       "subject": "cliente",
@@ -339,9 +393,12 @@
       "campus": "Caja Mágica",
       "title": "1. [17-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1j-3bIUdQ91ljYO7DCf_FDZ6FhqtUBCkn/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.834Z",
-      "updatedAt": "2026-11-30T23:08:13.834Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C7EC.md",
+      "reconciledFromDisk": true
     },
     "1HWfTbg7_twP1KJt5BwTc3J2j4uqbCRzx": {
       "subject": "cliente",
@@ -349,9 +406,12 @@
       "campus": "Caja Mágica",
       "title": "1. [20-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1HWfTbg7_twP1KJt5BwTc3J2j4uqbCRzx/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.835Z",
-      "updatedAt": "2026-11-30T23:08:13.835Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C8EC.md",
+      "reconciledFromDisk": true
     },
     "1spBK0rPPTql5Wm6A961_xh7KcHlaZBPh": {
       "subject": "cliente",
@@ -359,9 +419,12 @@
       "campus": "Caja Mágica",
       "title": "1. [24-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1spBK0rPPTql5Wm6A961_xh7KcHlaZBPh/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-11-30T23:08:13.835Z",
-      "updatedAt": "2026-11-30T23:08:13.835Z"
+      "updatedAt": "2026-12-01T12:15:40.765Z",
+      "unit": "U7",
+      "docPath": "entornoCliente/U7/U7C1EC.md",
+      "reconciledFromDisk": true
     },
     "1P1TICzb96MVZpTl5_P1VE_3s08ymey5T": {
       "subject": "cliente",
@@ -487,6 +550,480 @@
       "status": "detected",
       "detectedAt": "2026-12-01T00:12:38.936Z",
       "updatedAt": "2026-12-01T00:12:38.936Z"
+    },
+    "1R1eEqGV1aKZvN3aK0CbRYMqA3zMYE1Y4": {
+      "subject": "servidor",
+      "date": "2026-09-09",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 09/09/2026. Arturo Soria. Sesión 0: Presentación.",
+      "driveUrl": "https://drive.google.com/file/d/1R1eEqGV1aKZvN3aK0CbRYMqA3zMYE1Y4/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.781Z"
+    },
+    "1kfo2gKtPbGwSwNxEdTOxKtjN56YDEqJo": {
+      "subject": "servidor",
+      "date": "2026-09-10",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 10/09/2026. Caja Mágica. Sesión 0. Introducción.",
+      "driveUrl": "https://drive.google.com/file/d/1kfo2gKtPbGwSwNxEdTOxKtjN56YDEqJo/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.785Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U1",
+      "docPath": "entornoServidor/U1/U1C1ES.md",
+      "reconciledFromDisk": true
+    },
+    "1pjGdILxIzIKXEF4bvwWX5EC10XDH9L2m": {
+      "subject": "servidor",
+      "date": "2026-09-10",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 10/09/2026. Arturo Soria. Tema 1: Introducción al tema 1 y preparación del entorno de trabajo.",
+      "driveUrl": "https://drive.google.com/file/d/1pjGdILxIzIKXEF4bvwWX5EC10XDH9L2m/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.785Z"
+    },
+    "1z7YVbDI0noWlaqNOeBO3baGE33oPTuO2": {
+      "subject": "servidor",
+      "date": "2026-09-11",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 11/09/2026. Caja Mágica. Sesión 1. Instalación entorno PHP y prueba.",
+      "driveUrl": "https://drive.google.com/file/d/1z7YVbDI0noWlaqNOeBO3baGE33oPTuO2/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.786Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U1",
+      "docPath": "entornoServidor/U1/U1C2ES.md",
+      "reconciledFromDisk": true
+    },
+    "10L_mXQcDWc9CRZJFjMkFUHO_Uxrtew9q": {
+      "subject": "servidor",
+      "date": "2026-09-14",
+      "campus": "Caja Mágica",
+      "title": "5. Clase 14/09/2026. Caja Mágica. Arquitecturas y tecnologías del servidor web Sesión 2. Primer proyecto PHP, pcRamiro (I). Constantes y variables.",
+      "driveUrl": "https://drive.google.com/file/d/10L_mXQcDWc9CRZJFjMkFUHO_Uxrtew9q/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.788Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U1",
+      "docPath": "entornoServidor/U1/U1C3ES.md",
+      "reconciledFromDisk": true
+    },
+    "1UFIHr2_d9zELBtv5dzZYEz4D1cYqrOAE": {
+      "subject": "servidor",
+      "date": "2026-09-16",
+      "campus": "Arturo Soria",
+      "title": "6. Clase 16/09/2026. Arturo Soria. Configuración apache.",
+      "driveUrl": "https://drive.google.com/file/d/1UFIHr2_d9zELBtv5dzZYEz4D1cYqrOAE/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.788Z"
+    },
+    "1VSGPgZ8wk2DcjLLeJ_20EE4YECvG4LfS": {
+      "subject": "servidor",
+      "date": "2026-09-17",
+      "campus": "Caja Mágica",
+      "title": "7. Clase 17/09/2026. Caja Mágica. Arquitecturas y tecnologías del servidor web. Sesión 3. Primer proyecto PHP, pcRamiro (II). Funciones y enlace con HTML.",
+      "driveUrl": "https://drive.google.com/file/d/1VSGPgZ8wk2DcjLLeJ_20EE4YECvG4LfS/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.789Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U1",
+      "docPath": "entornoServidor/U1/U1C4ES.md",
+      "reconciledFromDisk": true
+    },
+    "1QQX1anpK0qzp-Ofehz9DRCS0D-yH18cL": {
+      "subject": "servidor",
+      "date": "2026-09-17",
+      "campus": "Arturo Soria",
+      "title": "8. Clase 17/09/2026. Arturo Soria. Sesión 3 JavaScript en la página y herramientas del desarrollo.",
+      "driveUrl": "https://drive.google.com/file/d/1QQX1anpK0qzp-Ofehz9DRCS0D-yH18cL/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.789Z"
+    },
+    "1Ke3_rBLVRl0ujuEzYOlgUT4pAHnTdbme": {
+      "subject": "servidor",
+      "date": "2026-09-24",
+      "campus": "Arturo Soria",
+      "title": "9. Clase 24/09/2026. Arturo Soria.  Introducción a PHP.",
+      "driveUrl": "https://drive.google.com/file/d/1Ke3_rBLVRl0ujuEzYOlgUT4pAHnTdbme/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.789Z"
+    },
+    "1Alq8Zv7xzl_eHTDWlF8lSzhtlBoezfoo": {
+      "subject": "servidor",
+      "date": "2026-09-18",
+      "campus": "Caja Mágica",
+      "title": "1. Clase 18/09/2026. Caja Mágica.  Integración de código en el servidor y lenguajes de marcas  Sesión 1. Primer proyecto PHP, pcRamiro (III). Variables , bucles y condicionales. DOM.",
+      "driveUrl": "https://drive.google.com/file/d/1Alq8Zv7xzl_eHTDWlF8lSzhtlBoezfoo/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.791Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U2",
+      "docPath": "entornoServidor/U2/U2C1ES.md",
+      "reconciledFromDisk": true
+    },
+    "1ILS4oprvdA_1LXJ-zMR9jMvYftQ-aR5u": {
+      "subject": "servidor",
+      "date": "2026-09-21",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 21/09/2026. Caja Mágica. Integración de código en el servidor y lenguajes de marcas  Sesión 1. Primer proyecto PHP, pcRamiro (IV). DOM. Funciones. Interacción.",
+      "driveUrl": "https://drive.google.com/file/d/1ILS4oprvdA_1LXJ-zMR9jMvYftQ-aR5u/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.792Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U2",
+      "docPath": "entornoServidor/U2/U2C2ES.md",
+      "reconciledFromDisk": true
+    },
+    "14zWoVvfY2rbzXkGboarbjnJyKJeqJvrV": {
+      "subject": "servidor",
+      "date": "2026-09-23",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 23/09/2026. Arturo Soria. Htaccess.",
+      "driveUrl": "https://drive.google.com/file/d/14zWoVvfY2rbzXkGboarbjnJyKJeqJvrV/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:09:45.792Z"
+    },
+    "1_8NzEsWNSKQlrjIF8m1Cx4IqboHL0gKx": {
+      "subject": "servidor",
+      "date": "2026-09-24",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 24/09/2026. Caja Mágica. Integración de código en el servidor y lenguajes de marcas  Sesión 1. Primer proyecto PHP, pcRamiro (V). Funciones de depuración de entradas de textos.",
+      "driveUrl": "https://drive.google.com/file/d/1_8NzEsWNSKQlrjIF8m1Cx4IqboHL0gKx/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.794Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U2",
+      "docPath": "entornoServidor/U2/U2C3ES.md",
+      "reconciledFromDisk": true
+    },
+    "1geLf-lS9Zfp4I5Aklst4qn6KNMSyAOyD": {
+      "subject": "servidor",
+      "date": "2026-09-25",
+      "campus": "Caja Mágica",
+      "title": "5. Clase 25/09/2026. Caja Mágica. Integración de código en el servidor y lenguajes de marcas  Sesión 1. Primer proyecto PHP, pcRamiro (VI). GET.",
+      "driveUrl": "https://drive.google.com/file/d/1geLf-lS9Zfp4I5Aklst4qn6KNMSyAOyD/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.795Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U2",
+      "docPath": "entornoServidor/U2/U2C4ES.md",
+      "reconciledFromDisk": true
+    },
+    "1WFcxQfJL-IQzBGMKR5uzdwkIVUNdCOoN": {
+      "subject": "servidor",
+      "date": "2026-09-28",
+      "campus": "Caja Mágica",
+      "title": "1. [28-09-2026]  DAW 2.º Caja Mágica - 0613 DWES Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1WFcxQfJL-IQzBGMKR5uzdwkIVUNdCOoN/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.797Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C1ES.md",
+      "reconciledFromDisk": true
+    },
+    "1ejJg-NuXtJsuRuLFt82_P9W_rzZdJ7Jc": {
+      "subject": "servidor",
+      "date": "2026-10-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1ejJg-NuXtJsuRuLFt82_P9W_rzZdJ7Jc/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.798Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C2ES.md",
+      "reconciledFromDisk": true
+    },
+    "1xr8oRo9YwwkMnTz5_ZshEYmQzlYxiF32": {
+      "subject": "servidor",
+      "date": "2026-10-02",
+      "campus": "Caja Mágica",
+      "title": "1. [02-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1xr8oRo9YwwkMnTz5_ZshEYmQzlYxiF32/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.800Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C3ES.md",
+      "reconciledFromDisk": true
+    },
+    "1Xdsj9en6MBXGeCteT3tFMMuuqYWNFkQk": {
+      "subject": "servidor",
+      "date": "2026-10-05",
+      "campus": "Caja Mágica",
+      "title": "1. [05-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1Xdsj9en6MBXGeCteT3tFMMuuqYWNFkQk/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.801Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C4ES.md",
+      "reconciledFromDisk": true
+    },
+    "1yMl2HiKIIrO9mq59uTa8Anm2LdrfsN51": {
+      "subject": "servidor",
+      "date": "2026-10-08",
+      "campus": "Caja Mágica",
+      "title": "1. [08-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1yMl2HiKIIrO9mq59uTa8Anm2LdrfsN51/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.802Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C5ES.md",
+      "reconciledFromDisk": true
+    },
+    "1v3Q7cdZ0KDK1iS2G7XkjNb05h51yacjh": {
+      "subject": "servidor",
+      "date": "2026-10-09",
+      "campus": "Caja Mágica",
+      "title": "1. [09-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1v3Q7cdZ0KDK1iS2G7XkjNb05h51yacjh/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.803Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C6ES.md",
+      "reconciledFromDisk": true
+    },
+    "1FnJerB1fTb3a8Wl65JInqiOKhci21E2v": {
+      "subject": "servidor",
+      "date": "2026-10-15",
+      "campus": "Caja Mágica",
+      "title": "1. [15-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1FnJerB1fTb3a8Wl65JInqiOKhci21E2v/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.805Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C7ES.md",
+      "reconciledFromDisk": true
+    },
+    "1r7UCPNjH5B73UOjUbLeq-zHG0AmY_ul4": {
+      "subject": "servidor",
+      "date": "2026-10-16",
+      "campus": "Caja Mágica",
+      "title": "1. [16-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1r7UCPNjH5B73UOjUbLeq-zHG0AmY_ul4/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.806Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U3",
+      "docPath": "entornoServidor/U3/U3C8ES.md",
+      "reconciledFromDisk": true
+    },
+    "1nSpQ4S1qYLrUBFMujBkf7HmqQBau7fC2": {
+      "subject": "servidor",
+      "date": "2026-10-19",
+      "campus": "Caja Mágica",
+      "title": "1. [19-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1nSpQ4S1qYLrUBFMujBkf7HmqQBau7fC2/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.808Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C1ES.md",
+      "reconciledFromDisk": true
+    },
+    "1MH14wQdiVhMqIFz30_snXRabi9IBhCfh": {
+      "subject": "servidor",
+      "date": "2026-10-22",
+      "campus": "Caja Mágica",
+      "title": "1. [22-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1MH14wQdiVhMqIFz30_snXRabi9IBhCfh/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.809Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C2ES.md",
+      "reconciledFromDisk": true
+    },
+    "1_anjkBFeOZkvEKF9iKJ5KNphYJ3fDgy7": {
+      "subject": "servidor",
+      "date": "2026-10-23",
+      "campus": "Caja Mágica",
+      "title": "1. [23-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1_anjkBFeOZkvEKF9iKJ5KNphYJ3fDgy7/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.810Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C3ES.md",
+      "reconciledFromDisk": true
+    },
+    "1zyBodFuAnIyww80dNqU5un2Euj2Q8Zjc": {
+      "subject": "servidor",
+      "date": "2026-10-26",
+      "campus": "Caja Mágica",
+      "title": "1. [26-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1zyBodFuAnIyww80dNqU5un2Euj2Q8Zjc/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.811Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C4ES.md",
+      "reconciledFromDisk": true
+    },
+    "1coM82idnpVfn6NlmsNuOP4L7-4dtJV6Q": {
+      "subject": "servidor",
+      "date": "2026-10-29",
+      "campus": "Caja Mágica",
+      "title": "1. [29-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1coM82idnpVfn6NlmsNuOP4L7-4dtJV6Q/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.813Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C5ES.md",
+      "reconciledFromDisk": true
+    },
+    "1KRqrZYlId_7ytlwG_jYrxZTz0OFhiDs4": {
+      "subject": "servidor",
+      "date": "2026-10-30",
+      "campus": "Caja Mágica",
+      "title": "1. [30-10-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1KRqrZYlId_7ytlwG_jYrxZTz0OFhiDs4/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.814Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C6ES.md",
+      "reconciledFromDisk": true
+    },
+    "1Mwy7kf_WWcqCoSi6S7KkdKoxevQFmZBr": {
+      "subject": "servidor",
+      "date": "2026-11-05",
+      "campus": "Caja Mágica",
+      "title": "1. [05-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1Mwy7kf_WWcqCoSi6S7KkdKoxevQFmZBr/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.816Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C7ES.md",
+      "reconciledFromDisk": true
+    },
+    "1XrDLM4FMVhpTUr2P3OkbrJsxjYxwx0WI": {
+      "subject": "servidor",
+      "date": "2026-11-06",
+      "campus": "Caja Mágica",
+      "title": "1. [06-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1XrDLM4FMVhpTUr2P3OkbrJsxjYxwx0WI/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.817Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U4",
+      "docPath": "entornoServidor/U4/U4C8ES.md",
+      "reconciledFromDisk": true
+    },
+    "1a9pA1auxbygPd3s8699NrT5GSzh7gbh3": {
+      "subject": "servidor",
+      "date": "2026-11-12",
+      "campus": "Caja Mágica",
+      "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1a9pA1auxbygPd3s8699NrT5GSzh7gbh3/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.818Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C1ES.md",
+      "reconciledFromDisk": true
+    },
+    "1KBR_TdFeslEyFKtEQNqeVbGLw6NeBbpr": {
+      "subject": "servidor",
+      "date": "2026-11-13",
+      "campus": "Caja Mágica",
+      "title": "1. [13-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1KBR_TdFeslEyFKtEQNqeVbGLw6NeBbpr/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.819Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C2ES.md",
+      "reconciledFromDisk": true
+    },
+    "1qKBSaqL98PbZKdputVwVlOyjzATt0APh": {
+      "subject": "servidor",
+      "date": "2026-11-16",
+      "campus": "Caja Mágica",
+      "title": "1. [16-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1qKBSaqL98PbZKdputVwVlOyjzATt0APh/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.820Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C3ES.md",
+      "reconciledFromDisk": true
+    },
+    "1K9KNjseD_JWT1cZOOCa28vN3UW28nWB4": {
+      "subject": "servidor",
+      "date": "2026-11-19",
+      "campus": "Caja Mágica",
+      "title": "1. [19-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1K9KNjseD_JWT1cZOOCa28vN3UW28nWB4/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.821Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C4ES.md",
+      "reconciledFromDisk": true
+    },
+    "1mPTBbeu_S1fooSEaVWYXC6NtVQicwEnH": {
+      "subject": "servidor",
+      "date": "2026-11-20",
+      "campus": "Caja Mágica",
+      "title": "1. [20-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1mPTBbeu_S1fooSEaVWYXC6NtVQicwEnH/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.822Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C5ES.md",
+      "reconciledFromDisk": true
+    },
+    "1Tmm4l4lg8ySvUJ8NRXwL6189tiRRPCkB": {
+      "subject": "servidor",
+      "date": "2026-11-23",
+      "campus": "Caja Mágica",
+      "title": "1. [23-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1Tmm4l4lg8ySvUJ8NRXwL6189tiRRPCkB/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:09:45.824Z",
+      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "unit": "U5",
+      "docPath": "entornoServidor/U5/U5C6ES.md",
+      "reconciledFromDisk": true
+    },
+    "13KOV1CiC7gOu0nUmCC3-YA41oj5qGbUZ": {
+      "subject": "servidor",
+      "date": "2026-11-26",
+      "campus": "Caja Mágica",
+      "title": "1. [26-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/13KOV1CiC7gOu0nUmCC3-YA41oj5qGbUZ/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:09:45.825Z",
+      "updatedAt": "2026-12-01T12:09:45.825Z"
+    },
+    "13DRZfPNROrnTsFnbrDIIc5bOe0QHSgGV": {
+      "subject": "servidor",
+      "date": "2026-11-27",
+      "campus": "Caja Mágica",
+      "title": "1. [27-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/13DRZfPNROrnTsFnbrDIIc5bOe0QHSgGV/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:09:45.826Z",
+      "updatedAt": "2026-12-01T12:09:45.826Z"
+    },
+    "1cozB1jDVhG8lMiw5zI3xjjhamQPMK25r": {
+      "subject": "servidor",
+      "date": "2026-11-30",
+      "campus": "Caja Mágica",
+      "title": "1. [30-11-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1cozB1jDVhG8lMiw5zI3xjjhamQPMK25r/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:09:45.827Z",
+      "updatedAt": "2026-12-01T12:09:45.827Z"
     }
   },
   "upcoming": [
@@ -674,6 +1211,141 @@
       "subject": "interfaces",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-03",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-04",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-10",
+      "title": "1. [10-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-11",
+      "title": "1. [11-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-14",
+      "title": "1. [14-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-17",
+      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-18",
+      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2026-12-21",
+      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-11",
+      "title": "1. [11-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-14",
+      "title": "1. [14-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-15",
+      "title": "1. [15-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-18",
+      "title": "1. [18-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-21",
+      "title": "1. [21-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-22",
+      "title": "1. [22-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-25",
+      "title": "1. [25-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-28",
+      "title": "1. [28-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-01-29",
+      "title": "1. [29-01-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-01",
+      "title": "1. [01-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-04",
+      "title": "1. [04-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-05",
+      "title": "1. [05-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-08",
+      "title": "1. [08-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-11",
+      "title": "1. [11-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-18",
+      "title": "1. [18-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-19",
+      "title": "1. [19-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-22",
+      "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-25",
+      "title": "1. [25-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "servidor",
+      "date": "2027-02-26",
+      "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     }
   ]
 }

@@ -112,18 +112,95 @@ function scanLocalClassNotes(config, subj) {
       const m = f.match(noteRe);
       if (!m) continue;
       const rel = `${subj.folder}/${entry.name}/${f}`;
-      const info = { unit: m[1].toUpperCase(), seq: Number(m[2]), rel };
+      const unit = m[1].toUpperCase();
+      const info = { unit, unitNum: Number(unit.slice(1)), seq: Number(m[2]), rel };
       files.push(info);
       try {
-        const head = fs.readFileSync(path.join(unitDir, f), "utf8").slice(0, 1200);
-        const d1 = head.match(/\b(\d{2})[\/\-](\d{2})[\/\-](20\d{2})\b/);
+        const head = fs.readFileSync(path.join(unitDir, f), "utf8").slice(0, 1500);
+        const d1 = head.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
         const d2 = head.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
-        const ymd = d1 ? `${d1[3]}-${d1[2]}-${d1[1]}` : d2 ? `${d2[1]}-${d2[2]}-${d2[3]}` : null;
+        const ymd = d1
+          ? `${d1[3]}-${d1[2].padStart(2, "0")}-${d1[1].padStart(2, "0")}`
+          : d2
+          ? `${d2[1]}-${d2[2]}-${d2[3]}`
+          : null;
         if (ymd && !byDate.has(ymd)) byDate.set(ymd, info);
       } catch {}
     }
   }
+  files.sort((a, b) => a.unitNum - b.unitNum || a.seq - b.seq);
   return { count: files.length, files, byDate };
+}
+
+/**
+ * Reconcile "detected" Prometeo videos with already-written Obsidian .md notes in DAW2/<subjectFolder>/.
+ * 1) Exact date match if the .md contains a literal date.
+ * 2) Chronological 1-to-1 pairing of remaining local U*C*<CODE>.md notes against the oldest unmatched videos,
+ *    leaving ONLY truly missing/newer recordings as "detected".
+ */
+function reconcileWithLocalNotes(config, state, targetSubjects = null) {
+  let totalReconciled = 0;
+  for (const [subjKey, subj] of Object.entries(config.subjects || {})) {
+    if (targetSubjects && !targetSubjects.has(subjKey)) continue;
+    const localNotes = scanLocalClassNotes(config, subj);
+    if (localNotes.count === 0) continue;
+
+    const claimedPaths = new Set();
+    for (const rec of Object.values(state.records || {})) {
+      if (rec.subject === subjKey && rec.status === "done" && rec.docPath) {
+        claimedPaths.add(rec.docPath);
+      }
+    }
+
+    const detectedEntries = Object.entries(state.records || {})
+      .filter(([, rec]) => rec.subject === subjKey && rec.status === "detected")
+      .sort((a, b) => (a[1].date || "9999").localeCompare(b[1].date || "9999"));
+    if (detectedEntries.length === 0) continue;
+
+    let subjReconciled = 0;
+
+    // Pass 1: exact date match
+    const remainingDetected = [];
+    for (const [fileId, rec] of detectedEntries) {
+      const hit = rec.date ? localNotes.byDate.get(rec.date) : null;
+      if (hit && !claimedPaths.has(hit.rel)) {
+        rec.status = "done";
+        rec.unit = hit.unit;
+        rec.docPath = hit.rel;
+        rec.reconciledFromDisk = true;
+        rec.updatedAt = nowISO();
+        claimedPaths.add(hit.rel);
+        subjReconciled++;
+      } else {
+        remainingDetected.push([fileId, rec]);
+      }
+    }
+
+    // Pass 2: chronological pairing of unclaimed local notes with oldest unmatched videos
+    const unclaimedNotes = localNotes.files.filter((n) => !claimedPaths.has(n.rel));
+    const pairCount = Math.min(unclaimedNotes.length, remainingDetected.length);
+    for (let i = 0; i < pairCount; i++) {
+      const note = unclaimedNotes[i];
+      const [, rec] = remainingDetected[i];
+      rec.status = "done";
+      rec.unit = note.unit;
+      rec.docPath = note.rel;
+      rec.reconciledFromDisk = true;
+      rec.updatedAt = nowISO();
+      claimedPaths.add(note.rel);
+      subjReconciled++;
+    }
+
+    if (subjReconciled > 0) {
+      totalReconciled += subjReconciled;
+      const left = remainingDetected.length - pairCount;
+      console.log(
+        `📂 Reconciliado con Obsidian (${subj.folder}): ${subjReconciled} clase(s) ya redactada(s) en disco → quedan ${left} pendiente(s)`
+      );
+    }
+  }
+  if (totalReconciled > 0) writeJson(STATE_PATH, state);
+  return totalReconciled;
 }
 
 // ---------- Notifications (Desktop notify-send + Optional Mobile ntfy.sh) ----------
@@ -741,41 +818,53 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
             updatedAt: nowISO(),
           };
           newlyDetected.push({ fileId, subjectName: subj.name, code: subj.code, date: date || "sin fecha", title });
-          console.log(`  🆕 Vídeo nuevo detectado (${subj.code} · ${date || "?"}): ${title}`);
-
-          if (!detectOnly) {
-            await extractOneIntoState(cdp, config, state, fileId);
-            newExtracted++;
-          }
         }
       }
     } finally {
       if (created) await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
     }
+
+    // Reconcile against existing Obsidian .md notes BEFORE extracting or notifying!
+    reconcileWithLocalNotes(config, state, scannedSubjects);
+
+    const genuinelyNew = newlyDetected.filter((d) => state.records[d.fileId]?.status === "detected");
+    for (const d of genuinelyNew) {
+      console.log(`  🆕 Vídeo nuevo detectado (${d.code} · ${d.date}): ${d.title}`);
+    }
+
+    if (!detectOnly) {
+      for (const [fileId, rec] of Object.entries(state.records || {})) {
+        if (!scannedSubjects.has(rec.subject)) continue;
+        if (rec.status === "detected") {
+          await extractOneIntoState(cdp, config, state, fileId);
+          newExtracted++;
+        }
+      }
+    }
+
+    const keptUpcoming = (state.upcoming || []).filter((u) => !scannedSubjects.has(u.subject));
+    state.upcoming = [...keptUpcoming, ...newUpcoming];
+    state.lastScanAt = nowISO();
+    state.lastError = null;
+    writeJson(STATE_PATH, state);
+
+    if (genuinelyNew.length > 0 && detectOnly) {
+      const lines = genuinelyNew.map((d) => `• ${d.subjectName} (${d.date})`).join("\n");
+      await sendNotification(
+        genuinelyNew.length === 1
+          ? `🎓 Nueva clase subida: ${genuinelyNew[0].subjectName}`
+          : `🎓 ${genuinelyNew.length} nuevas clases subidas en Prometeo`,
+        `${lines}\nAbre ${LOCAL_URL} y pulsa "Transcribir y redactar".`
+      );
+    }
+
+    console.log(
+      `✓ Escaneo completado: ${genuinelyNew.length} nueva(s) detectada(s), ${newExtracted} extraída(s), ${newUpcoming.length} próxima(s).`
+    );
+    return { newlyDetected: genuinelyNew.length, newExtracted };
   } finally {
     cdp.close();
   }
-
-  const keptUpcoming = (state.upcoming || []).filter((u) => !scannedSubjects.has(u.subject));
-  state.upcoming = [...keptUpcoming, ...newUpcoming];
-  state.lastScanAt = nowISO();
-  state.lastError = null;
-  writeJson(STATE_PATH, state);
-
-  if (newlyDetected.length > 0 && detectOnly) {
-    const lines = newlyDetected.map((d) => `• ${d.subjectName} (${d.date})`).join("\n");
-    await sendNotification(
-      newlyDetected.length === 1
-        ? `🎓 Nueva clase subida: ${newlyDetected[0].subjectName}`
-        : `🎓 ${newlyDetected.length} nuevas clases subidas en Prometeo`,
-      `${lines}\nAbre ${LOCAL_URL} y pulsa "Transcribir y redactar".`
-    );
-  }
-
-  console.log(
-    `✓ Escaneo completado: ${newlyDetected.length} nueva(s) detectada(s), ${newExtracted} extraída(s), ${newUpcoming.length} próxima(s).`
-  );
-  return { newlyDetected: newlyDetected.length, newExtracted };
 }
 
 async function extractOneIntoState(cdp, config, state, fileId) {
@@ -1057,6 +1146,7 @@ async function runRedact(config, state, subjectFilter = null) {
 // ---------- Stage 3: Generate auto_status.js & Sync tracker_clases ----------
 
 function runSync(config, state, doPublish = false) {
+  reconcileWithLocalNotes(config, state);
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
   const ntfyConfigured = Boolean((process.env.NTFY_TOPIC || "").trim());
   const items = Object.entries(state.records || {})

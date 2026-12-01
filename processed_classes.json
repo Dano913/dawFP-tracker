@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T17:48:02.629Z",
+  "lastRunAt": "2026-12-01T17:58:57.445Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
   "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "records": {
@@ -486,9 +486,9 @@
       "campus": "Caja Mágica",
       "title": "3. Clase 22/09/2026 - Caja Mágica. Interfaces de Usuario. Prototipando con FigJam y conociendo Figma.",
       "driveUrl": "https://drive.google.com/file/d/1lHaYfLlDhRsElFVmtZfniReubcyQA9bC/view",
-      "status": "done",
+      "status": "detected",
       "detectedAt": "2026-12-01T00:12:38.935Z",
-      "updatedAt": "2026-12-01T11:56:42.852Z",
+      "updatedAt": "2026-12-01T17:58:57.461Z",
       "manualBaseline": true
     },
     "1gZi6vUdWqHl8nMCHYNQ57heaOFKglW5p": {
@@ -1321,9 +1321,9 @@
       "campus": "Caja Mágica",
       "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
-      "status": "done",
+      "status": "detected",
       "detectedAt": "2026-12-01T12:33:53.072Z",
-      "updatedAt": "2026-12-01T17:19:56.600Z",
+      "updatedAt": "2026-12-01T17:58:57.462Z",
       "manualBaseline": true
     },
     "1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh": {

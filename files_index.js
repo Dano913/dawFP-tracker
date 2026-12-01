@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-01T18:48:34",
+  "generatedAt": "2026-12-01T19:12:36",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -261,5 +261,689 @@ window.TRACKER_FILES = {
     "sostenibilidad/U2": {
       "pdf": "sostenibilidad/U2/pdfPROM.pdf"
     }
+  },
+  "classNotes": {
+    "servidor": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "entornoServidor/U1/U1C1ES.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "entornoServidor/U1/U1C2ES.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "entornoServidor/U1/U1C3ES.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "entornoServidor/U1/U1C4ES.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "entornoServidor/U2/U2C1ES.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "entornoServidor/U2/U2C2ES.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "entornoServidor/U2/U2C3ES.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "entornoServidor/U2/U2C4ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "entornoServidor/U3/U3C1ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "entornoServidor/U3/U3C2ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 3,
+        "path": "entornoServidor/U3/U3C3ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 4,
+        "path": "entornoServidor/U3/U3C4ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 5,
+        "path": "entornoServidor/U3/U3C5ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 6,
+        "path": "entornoServidor/U3/U3C6ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 7,
+        "path": "entornoServidor/U3/U3C7ES.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 8,
+        "path": "entornoServidor/U3/U3C8ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 1,
+        "path": "entornoServidor/U4/U4C1ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 2,
+        "path": "entornoServidor/U4/U4C2ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 3,
+        "path": "entornoServidor/U4/U4C3ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 4,
+        "path": "entornoServidor/U4/U4C4ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 5,
+        "path": "entornoServidor/U4/U4C5ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 6,
+        "path": "entornoServidor/U4/U4C6ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 7,
+        "path": "entornoServidor/U4/U4C7ES.md",
+        "date": null
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 8,
+        "path": "entornoServidor/U4/U4C8ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 1,
+        "path": "entornoServidor/U5/U5C1ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 2,
+        "path": "entornoServidor/U5/U5C2ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 3,
+        "path": "entornoServidor/U5/U5C3ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 4,
+        "path": "entornoServidor/U5/U5C4ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 5,
+        "path": "entornoServidor/U5/U5C5ES.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 6,
+        "path": "entornoServidor/U5/U5C6ES.md",
+        "date": null
+      }
+    ],
+    "cliente": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "entornoCliente/U1/U1C1EC.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "entornoCliente/U1/U1C2EC.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "entornoCliente/U1/U1C3EC.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "entornoCliente/U2/U2C1EC.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "entornoCliente/U2/U2C2EC.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "entornoCliente/U2/U2C3EC.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "entornoCliente/U2/U2C4EC.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "entornoCliente/U3/U3C1EC.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "entornoCliente/U3/U3C2EC.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 3,
+        "path": "entornoCliente/U3/U3C3EC.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 4,
+        "path": "entornoCliente/U3/U3C4EC.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 5,
+        "path": "entornoCliente/U3/U3C5EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 1,
+        "path": "entornoCliente/U6/U6C1EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 2,
+        "path": "entornoCliente/U6/U6C2EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 3,
+        "path": "entornoCliente/U6/U6C3EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 4,
+        "path": "entornoCliente/U6/U6C4EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 5,
+        "path": "entornoCliente/U6/U6C5EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 6,
+        "path": "entornoCliente/U6/U6C6EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 7,
+        "path": "entornoCliente/U6/U6C7EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 8,
+        "path": "entornoCliente/U6/U6C8EC.md",
+        "date": null
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 9,
+        "path": "entornoCliente/U6/U6C9EC.md",
+        "date": null
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 1,
+        "path": "entornoCliente/U7/U7C1EC.md",
+        "date": null
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 2,
+        "path": "entornoCliente/U7/U7C2EC.md",
+        "date": null
+      }
+    ],
+    "despliegue": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "Despliegue/U1/U1C1DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "Despliegue/U1/U1C2DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "Despliegue/U1/U1C3DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "Despliegue/U1/U1C4DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 5,
+        "path": "Despliegue/U1/U1C5DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 6,
+        "path": "Despliegue/U1/U1C6DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "Despliegue/U2/U2C1DAW.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "Despliegue/U2/U2C2DAW.md",
+        "date": null
+      }
+    ],
+    "interfaces": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "Interfaces/U1/U1C1DIW.md",
+        "date": "2026-09-15"
+      }
+    ],
+    "nube": [
+      {
+        "unit": "U0",
+        "unitNum": 0,
+        "seq": 1,
+        "path": "computacionNube/U0/U0C1CN.md",
+        "date": "2026-09-14"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "computacionNube/U1/U1C1CN.md",
+        "date": "2026-09-21"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "computacionNube/U1/U1C2CN.md",
+        "date": "2026-09-28"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "computacionNube/U2/U2C1CN.md",
+        "date": "2026-10-05"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "computacionNube/U3/U3C1CN.md",
+        "date": "2026-10-19"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 1,
+        "path": "computacionNube/U5/U5C1CN.md",
+        "date": "2026-11-30"
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 1,
+        "path": "computacionNube/U6/U6C1CN.md",
+        "date": "2026-11-16"
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 2,
+        "path": "computacionNube/U6/U6C2CN.md",
+        "date": "2026-11-23"
+      }
+    ],
+    "sostenib": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "sostenibilidad/U1/U1C1SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "sostenibilidad/U1/U1C2SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "sostenibilidad/U1/U1C3SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "sostenibilidad/U2/U2C1SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "sostenibilidad/U2/U2C2SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "sostenibilidad/U2/U2C3SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "sostenibilidad/U2/U2C4SOS.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 5,
+        "path": "sostenibilidad/U2/U2C5SOS.md",
+        "date": null
+      }
+    ],
+    "ingles": [],
+    "digitaliz": [
+      {
+        "unit": "U0",
+        "unitNum": 0,
+        "seq": 1,
+        "path": "Digitalizacion/U0/U0C1DIG.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "Digitalizacion/U1/U1C1DIG.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "Digitalizacion/U1/U1C2DIG.md",
+        "date": "2026-09-24"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "Digitalizacion/U1/U1C3DIG.md",
+        "date": "2026-10-01"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "Digitalizacion/U1/U1C4DIG.md",
+        "date": "2026-10-29"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "Digitalizacion/U2/U2C1DIG.md",
+        "date": "2026-10-08"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "Digitalizacion/U2/U2C2DIG.md",
+        "date": "2026-10-15"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "Digitalizacion/U2/U2C3DIG.md",
+        "date": "2026-10-22"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "Digitalizacion/U2/U2C4DIG.md",
+        "date": "2026-11-05"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "Digitalizacion/U3/U3C1DIG.md",
+        "date": "2026-11-26"
+      }
+    ],
+    "ipe": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "IPE2/U1/U1C1IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "IPE2/U1/U1C2IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "IPE2/U1/U1C3IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "IPE2/U1/U1C4IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 5,
+        "path": "IPE2/U1/U1C5IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "IPE2/U2/U2C1IPE2.md",
+        "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "IPE2/U2/U2C2IPE2.md",
+        "date": null
+      }
+    ]
   }
 };

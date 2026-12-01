@@ -1089,6 +1089,7 @@
       if (s.rec.skipped) continue;
       const autoRec = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
       if (!autoRec || autoRec.status !== "done" || !autoRec.docPath) continue;
+      if (!KNOWN_FILES.has(autoRec.docPath)) continue;
       const needs = !s.rec.r || (autoRec.unit && !s.rec.unit) || (autoRec.docPath && !s.rec.doc);
       if (!needs) continue;
       const patch = { r: true };
@@ -1099,6 +1100,93 @@
     }
     if (applied > 0 && !silent) renderAll();
     return applied;
+  }
+
+  // Full reconciliation of all DAW2 subjects directly from vault folders (FILES_INDEX.classNotes)
+  function reconcileAllSessionsFromVault(allSessions, opts = {}) {
+    const { resetSkipped = false, clearUnmatched = true, silent = false } = opts;
+    const classNotesMap = FILES_INDEX.classNotes;
+    if (!classNotesMap || typeof classNotesMap !== "object") {
+      return { totalSessions: 0, matched: 0, unmatched: 0 };
+    }
+
+    // Preserve existing Repasar (p) flags by doc path and by session id
+    const reviewedByDoc = new Map();
+    const reviewedById = new Map();
+    for (const s of allSessions) {
+      if (s.rec?.p) {
+        reviewedById.set(s.id, true);
+        if (s.rec.doc) reviewedByDoc.set(s.rec.doc, true);
+      }
+    }
+
+    const nowTs = Date.now();
+    let totalSessions = 0;
+    let matched = 0;
+    let unmatched = 0;
+
+    for (const [subjKey, notes] of Object.entries(classNotesMap)) {
+      if (!Array.isArray(notes)) continue;
+      const subjSessions = allSessions
+        .filter((s) => s.subject === subjKey && (resetSkipped || !s.rec.skipped))
+        .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+      totalSessions += subjSessions.length;
+      const assigned = new Map(); // sessionId -> note
+      const remainingNotes = [];
+
+      // Pass 1: exact date match for .md files that contain a literal date
+      for (const note of notes) {
+        const hit = note.date
+          ? subjSessions.find((s) => s.date === note.date && !assigned.has(s.id))
+          : null;
+        if (hit) assigned.set(hit.id, note);
+        else remainingNotes.push(note);
+      }
+
+      // Pass 2: chronological 1-to-1 pairing of remaining notes with oldest unassigned sessions
+      const freeSessions = subjSessions.filter((s) => !assigned.has(s.id));
+      for (let i = 0; i < Math.min(remainingNotes.length, freeSessions.length); i++) {
+        assigned.set(freeSessions[i].id, remainingNotes[i]);
+      }
+
+      for (const s of subjSessions) {
+        const note = assigned.get(s.id);
+        if (note) {
+          const prev = getRecord(s.id);
+          state.records[s.id] = {
+            ...prev,
+            r: true,
+            p: Boolean(reviewedByDoc.get(note.path) || reviewedById.get(s.id)),
+            unit: note.unit,
+            doc: note.path,
+            skipped: false,
+            skipReason: "",
+            _ts: nowTs,
+          };
+          matched++;
+        } else {
+          unmatched++;
+          if (clearUnmatched) {
+            const prev = getRecord(s.id);
+            state.records[s.id] = {
+              ...prev,
+              r: false,
+              p: Boolean(reviewedById.get(s.id)),
+              unit: "",
+              doc: "",
+              skipped: false,
+              skipReason: "",
+              _ts: nowTs,
+            };
+          }
+        }
+      }
+    }
+
+    saveState();
+    if (!silent) renderAll();
+    return { totalSessions, matched, unmatched };
   }
 
   // Render sessions grouped by Week OR by Unit
@@ -2602,6 +2690,7 @@
     if (btnMobTools) {
       btnMobTools.addEventListener("click", () => {
         openMobileSheet("Herramientas", [
+          { ico: "📂", label: "Re-sincronizar carpetas DAW2", action: () => document.getElementById("btn-resync-vault")?.click() },
           { ico: "🤖", label: "Configurar Prometeo Auto", action: openPrometeo },
           { ico: "☁️", label: "Sincronización PC ↔ Android", action: () => document.getElementById("btn-sync")?.click() },
           { ico: "📋", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
@@ -2609,6 +2698,22 @@
           { ico: "⊟", label: "Alternar modo compacto", action: () => document.getElementById("btn-compact")?.click() },
           { ico: "⌨", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
         ]);
+      });
+    }
+
+    const btnResyncVault = document.getElementById("btn-resync-vault");
+    if (btnResyncVault) {
+      btnResyncVault.addEventListener("click", () => {
+        closePopovers();
+        if (!confirm("¿Re-sincronizar todas las clases activas contra los apuntes .md existentes en tus carpetas DAW2?\n\n(Se respetan las clases ya marcadas con Motivo y tus checks de Repasar.)")) {
+          return;
+        }
+        const res = reconcileAllSessionsFromVault(generateSessions(new Date()), {
+          resetSkipped: false,
+          clearUnmatched: true,
+          silent: false,
+        });
+        showToast(`📂 Sincronizado: ${res.matched} redactadas · ${res.unmatched} sin redactar`);
       });
     }
 
@@ -3051,8 +3156,23 @@
       },
     });
   }
-  // Automatically link & mark completed auto-transcribed notes on load
-  applyAutoTranscribedToSessions(generateSessions(new Date()), true);
+  // One-time full clean registration of all DAW2 classes from vault folders (DAW2/<subject>/U*/*.md)
+  const VAULT_RESYNC_VERSION = "2026-12-01-full-v1";
+  if (FILES_INDEX.classNotes && state.prefs?.vaultResyncVersion !== VAULT_RESYNC_VERSION) {
+    const res = reconcileAllSessionsFromVault(generateSessions(new Date()), {
+      resetSkipped: true,
+      clearUnmatched: true,
+      silent: true,
+    });
+    state.prefs = { ...(state.prefs || {}), vaultResyncVersion: VAULT_RESYNC_VERSION };
+    saveState();
+    if (res.matched > 0) {
+      showToast(`📂 Registradas ${res.matched} clases redactadas desde tus carpetas DAW2`);
+    }
+  } else {
+    // Automatically link & mark completed auto-transcribed notes on load
+    applyAutoTranscribedToSessions(generateSessions(new Date()), true);
+  }
   renderAll();
   setInterval(() => renderAll(true), 60000);
 })();

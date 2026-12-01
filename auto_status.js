@@ -1,7 +1,7 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T17:48:08.325Z",
-  "lastRunAt": "2026-12-01T17:48:02.629Z",
+  "generatedAt": "2026-12-01T17:58:57.707Z",
+  "lastRunAt": "2026-12-01T17:58:57.445Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
   "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "campusFilter": "Caja Mágica",
@@ -81,8 +81,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "rawEnabled": true,
       "localMdCount": 1,
       "localPdfCount": 0,
-      "done": 2,
-      "detected": 6,
+      "done": 1,
+      "detected": 7,
       "pending": 0,
       "ignored": 1,
       "errors": 0,
@@ -129,8 +129,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "rawEnabled": true,
       "localMdCount": 10,
       "localPdfCount": 0,
-      "done": 11,
-      "detected": 0,
+      "done": 10,
+      "detected": 1,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
@@ -447,11 +447,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
-      "status": "done",
+      "status": "detected",
       "unit": "",
       "docPath": "",
       "error": "",
-      "updatedAt": "2026-12-01T17:19:56.600Z"
+      "updatedAt": "2026-12-01T17:58:57.462Z"
     },
     {
       "fileId": "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO",
@@ -1175,11 +1175,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "3. Clase 22/09/2026 - Caja Mágica. Interfaces de Usuario. Prototipando con FigJam y conociendo Figma.",
       "driveUrl": "https://drive.google.com/file/d/1lHaYfLlDhRsElFVmtZfniReubcyQA9bC/view",
-      "status": "done",
+      "status": "detected",
       "unit": "",
       "docPath": "",
       "error": "",
-      "updatedAt": "2026-12-01T11:56:42.852Z"
+      "updatedAt": "2026-12-01T17:58:57.461Z"
     },
     {
       "fileId": "1MPl5GSTuerfFTcNESUzwD2Aco3Pbq2sM",

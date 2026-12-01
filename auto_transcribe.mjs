@@ -148,10 +148,25 @@ function scanLocalClassNotes(config, subj) {
  *    leaving ONLY truly missing/newer recordings as "detected".
  */
 function reconcileWithLocalNotes(config, state, targetSubjects = null) {
-  let totalReconciled = 0;
+  let totalChanged = 0;
   for (const [subjKey, subj] of Object.entries(config.subjects || {})) {
     if (targetSubjects && !targetSubjects.has(subjKey)) continue;
     const localNotes = scanLocalClassNotes(config, subj);
+
+    // Pass 0: verify existing "done" records actually point to an existing .md on disk
+    for (const rec of Object.values(state.records || {})) {
+      if (rec.subject !== subjKey || rec.status !== "done") continue;
+      const diskExists = Boolean(rec.docPath && fs.existsSync(path.join(config.vaultRoot, rec.docPath)));
+      if (!diskExists) {
+        rec.status = "detected";
+        delete rec.docPath;
+        delete rec.unit;
+        delete rec.reconciledFromDisk;
+        rec.updatedAt = nowISO();
+        totalChanged++;
+      }
+    }
+
     if (localNotes.count === 0) continue;
 
     const claimedPaths = new Set();
@@ -201,15 +216,15 @@ function reconcileWithLocalNotes(config, state, targetSubjects = null) {
     }
 
     if (subjReconciled > 0) {
-      totalReconciled += subjReconciled;
+      totalChanged += subjReconciled;
       const left = remainingDetected.length - pairCount;
       console.log(
         `📂 Reconciliado con Obsidian (${subj.folder}): ${subjReconciled} clase(s) ya redactada(s) en disco → quedan ${left} pendiente(s)`
       );
     }
   }
-  if (totalReconciled > 0) writeJson(STATE_PATH, state);
-  return totalReconciled;
+  if (totalChanged > 0) writeJson(STATE_PATH, state);
+  return totalChanged;
 }
 
 // ---------- Notifications (Desktop notify-send + Optional Mobile ntfy.sh) ----------

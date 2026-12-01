@@ -28,6 +28,37 @@ FOLDER_TO_SUBJECT = {
     "Master": "master",
 }
 
+SUBJECT_CODE = {
+    "servidor": "ES",
+    "cliente": "EC",
+    "despliegue": "DAW",
+    "interfaces": "DIW",
+    "nube": "CN",
+    "sostenib": "SOS",
+    "ingles": "ING",
+    "digitaliz": "DIG",
+    "ipe": "IPE2",
+}
+
+
+def extract_note_date(path: pathlib.Path):
+    """Extrae la fecha YYYY-MM-DD si aparece al inicio de un apunte .md."""
+    try:
+        head = path.read_text(encoding="utf-8", errors="ignore")[:1500]
+    except Exception:
+        return None
+    m1 = re.search(r"\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b", head)
+    if m1:
+        d, mo, y = int(m1.group(1)), int(m1.group(2)), int(m1.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    m2 = re.search(r"\b(20\d{2})-(\d{2})-(\d{2})\b", head)
+    if m2:
+        y, mo, d = int(m2.group(1)), int(m2.group(2)), int(m2.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    return None
+
 LETTER_IDX = {"A": 0, "B": 1, "C": 2, "D": 3}
 
 
@@ -134,6 +165,7 @@ def parse_questionnaire_md(path: pathlib.Path, subject_key: str):
 def scan():
     files = []
     unit_docs = {}
+    class_notes = {k: [] for k in SUBJECT_CODE}
     daw2_questions = []
     activity_packs = []
 
@@ -160,7 +192,7 @@ def scan():
         rel_str = rel.as_posix()
         files.append(rel_str)
 
-        # Detect per-unit Temario and PDF inside <SubjectFolder>/<UnitFolder>/
+        # Detect per-unit Temario, PDF and transcribed class notes U<N>C<K><CODE>.md inside <SubjectFolder>/<UnitFolder>/
         if len(rel.parts) == 3:
             unit_key = f"{rel.parts[0]}/{rel.parts[1]}"
             fname = rel.parts[2]
@@ -170,12 +202,31 @@ def scan():
             elif lower == "pdfprom.pdf" or (lower.endswith(".pdf") and "pdf" not in unit_docs.get(unit_key, {})):
                 unit_docs.setdefault(unit_key, {})["pdf"] = rel_str
 
+            subj_key = FOLDER_TO_SUBJECT.get(rel.parts[0])
+            code = SUBJECT_CODE.get(subj_key) if subj_key else None
+            if subj_key and code and re.match(r"^U\d+$", rel.parts[1], re.IGNORECASE):
+                cm = re.match(rf"^(U\d+)C(\d+){re.escape(code)}\.md$", fname, re.IGNORECASE)
+                if cm:
+                    unit_id = cm.group(1).upper()
+                    class_notes[subj_key].append(
+                        {
+                            "unit": unit_id,
+                            "unitNum": int(unit_id[1:]),
+                            "seq": int(cm.group(2)),
+                            "path": rel_str,
+                            "date": extract_note_date(path),
+                        }
+                    )
+
         # Parse CUESTIONARIO*.md files anywhere inside a subject folder
         if path.suffix.lower() == ".md" and "cuestionario" in path.name.lower():
             subj_key = FOLDER_TO_SUBJECT.get(rel.parts[0])
             if subj_key:
                 parsed = parse_questionnaire_md(path, subj_key)
                 daw2_questions.extend(parsed)
+
+    for subj_key in class_notes:
+        class_notes[subj_key].sort(key=lambda x: (x["unitNum"], x["seq"]))
 
     now_iso = datetime.datetime.now().isoformat(timespec="seconds")
 
@@ -184,6 +235,7 @@ def scan():
         "generatedAt": now_iso,
         "files": files,
         "unitDocs": unit_docs,
+        "classNotes": class_notes,
     }
     OUT_FILES.write_text(
         "// Generado automáticamente por sync_obsidian_index.py\n"

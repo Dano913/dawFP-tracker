@@ -16,8 +16,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
+import dns from "node:dns";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+
+dns.setDefaultResultOrder("ipv4first");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, "auto_config.json");
@@ -50,6 +53,12 @@ function loadDotEnv() {
 
 function nowISO() {
   return new Date().toISOString();
+}
+
+function emitEvt(obj) {
+  if (process.env.AUTO_STREAM_EVENTS === "1") {
+    process.stdout.write(`@@EVT@@${JSON.stringify(obj)}\n`);
+  }
 }
 
 function readJson(p, fallback) {
@@ -872,6 +881,7 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
 async function extractOneIntoState(cdp, config, state, fileId) {
   const rec = state.records[fileId];
   if (!rec) throw new Error(`Grabación no encontrada en estado: ${fileId}`);
+  emitEvt({ type: "stage", step: "drive", label: `Extrayendo transcripción de Google Drive (${rec.date || fileId})...` });
   console.log(`  ⬇ Extrayendo transcripción de Drive (${rec.subject} · ${rec.date || fileId})...`);
   try {
     const transcript = await extractDriveTranscriptViaCDP(cdp, fileId);
@@ -887,6 +897,7 @@ async function extractOneIntoState(cdp, config, state, fileId) {
       updatedAt: nowISO(),
     };
     writeJson(STATE_PATH, state);
+    emitEvt({ type: "drive_done", chars: transcript.length });
     console.log(`    ✓ Transcripción extraída (${transcript.length} caracteres)`);
     return rawPath;
   } catch (err) {
@@ -898,9 +909,36 @@ async function extractOneIntoState(cdp, config, state, fileId) {
 
 // ---------- Stage 2: Classify Unit via PDFs & Redact Markdown via Gemini API ----------
 
+function extractRichPdfOutline(pdfPath) {
+  const full = execFileSync("pdftotext", [pdfPath, "-"], {
+    encoding: "utf8",
+    maxBuffer: 12 * 1024 * 1024,
+  });
+  const cleaned = full.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const intro = cleaned.slice(0, 1600);
+
+  // Extract headings / numbered sections across the ENTIRE PDF (pages 1..end)
+  const rest = cleaned.slice(1600);
+  const headings = [];
+  const seen = new Set();
+  for (const rawLine of rest.split("\n")) {
+    const line = rawLine.trim();
+    if (line.length < 4 || line.length > 110) continue;
+    const isNumbered = /^(?:(?:unidad|ut|ud|tema|m[oó]dulo)\s*\d+|\d+(?:\.\d+){0,3}[.)]?\s+[A-ZÁÉÍÓÚÑ¿])/i.test(line);
+    const isTitleCase = /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9 /:()_-]{4,80}$/.test(line) && !/[.;,]$/.test(line) && line.split(/\s+/).length <= 10;
+    if ((isNumbered || isTitleCase) && !seen.has(line.toLowerCase())) {
+      seen.add(line.toLowerCase());
+      headings.push(line);
+      if (headings.length >= 65) break;
+    }
+  }
+  const outline = headings.length ? `\n[Epígrafes del PDF completo]\n- ${headings.join("\n- ")}` : "";
+  return (intro + outline).slice(0, 3600);
+}
+
 function getSubjectUnitPdfSummaries(config, subj) {
   const subjDir = path.join(config.vaultRoot, subj.folder);
-  if (!fs.existsSync(subjDir)) return "";
+  if (!fs.existsSync(subjDir)) return { text: "", units: [] };
   fs.mkdirSync(PDF_TOC_DIR, { recursive: true });
 
   const units = fs
@@ -910,28 +948,48 @@ function getSubjectUnitPdfSummaries(config, subj) {
     .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 
   const parts = [];
+  const indexedUnits = [];
   for (const u of units) {
-    const pdfPath = path.join(subjDir, u, "pdfPROM.pdf");
-    if (!fs.existsSync(pdfPath)) continue;
-    const cacheFile = path.join(PDF_TOC_DIR, `${subj.folder}_${u}.txt`);
+    const unitDir = path.join(subjDir, u);
+    let pdfPath = path.join(unitDir, "pdfPROM.pdf");
+    if (!fs.existsSync(pdfPath)) {
+      const altPdf = fs.readdirSync(unitDir).find((f) => /\.pdf$/i.test(f));
+      pdfPath = altPdf ? path.join(unitDir, altPdf) : "";
+    }
+    const temarioMd = fs.readdirSync(unitDir).find((f) => /^temario.*\.md$/i.test(f));
+    if (!pdfPath && !temarioMd) continue;
+
     let summary = "";
-    if (fs.existsSync(cacheFile) && fs.statSync(cacheFile).mtimeMs >= fs.statSync(pdfPath).mtimeMs) {
-      summary = fs.readFileSync(cacheFile, "utf8");
-    } else {
-      try {
-        const raw = execFileSync("pdftotext", ["-f", "1", "-l", "4", pdfPath, "-"], {
-          encoding: "utf8",
-          maxBuffer: 4 * 1024 * 1024,
-        });
-        summary = raw.replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").slice(0, 2200);
-        fs.writeFileSync(cacheFile, summary, "utf8");
-      } catch {
-        summary = "(No se pudo leer el PDF)";
+    if (pdfPath && fs.existsSync(pdfPath)) {
+      const cacheFile = path.join(PDF_TOC_DIR, `${subj.folder}_${u}_v2.txt`);
+      if (fs.existsSync(cacheFile) && fs.statSync(cacheFile).mtimeMs >= fs.statSync(pdfPath).mtimeMs) {
+        summary = fs.readFileSync(cacheFile, "utf8");
+      } else {
+        try {
+          summary = extractRichPdfOutline(pdfPath);
+          fs.writeFileSync(cacheFile, summary, "utf8");
+        } catch {
+          summary = "(No se pudo leer el PDF)";
+        }
       }
     }
-    parts.push(`=== ${u} (${subj.folder}/${u}/pdfPROM.pdf) ===\n${summary}`);
+    if (temarioMd) {
+      try {
+        const mdLines = fs
+          .readFileSync(path.join(unitDir, temarioMd), "utf8")
+          .split("\n")
+          .filter((l) => /^#{1,3}\s+/.test(l))
+          .slice(0, 25)
+          .join("\n");
+        if (mdLines) summary += `\n[Temario local ${temarioMd}]\n${mdLines}`;
+      } catch {}
+    }
+
+    indexedUnits.push(u);
+    const labelFile = pdfPath ? `${subj.folder}/${u}/${path.basename(pdfPath)}` : `${subj.folder}/${u}/${temarioMd}`;
+    parts.push(`=== ${u} (${labelFile}) ===\n${summary.trim()}`);
   }
-  return parts.join("\n\n");
+  return { text: parts.join("\n\n"), units: indexedUnits };
 }
 
 function getNextClassSeq(vaultRoot, folder, unit, code) {
@@ -951,22 +1009,24 @@ async function redactWithGemini(config, subj, rec, transcriptText, pdfSummaries)
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY no configurada en tracker_clases/.env");
   }
-  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "gemini-3.6-flash";
+  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "gemini-3.8-flash";
   const candidateModels = [...new Set([
     primaryModel,
-    "gemini-3.6-flash",
-    "gemini-3.5-flash",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
     "gemini-flash-latest",
-    "gemini-3-flash-preview",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
   ])];
 
   const prompt = `Eres un redactor técnico experto en apuntes de FP DAW 2.º para Obsidian.
 Tu tarea tiene dos partes a partir de la transcripción real de una clase grabada de "${subj.name}" (grupo Caja Mágica, fecha ${rec.date || "desconocida"}):
 
-1. CLASIFICAR la unidad exacta (U0, U1, U2, ... según los PDFs oficiales de abajo) que mejor corresponde al contenido principal impartido en la clase.
+1. CLASIFICAR la unidad exacta (U0, U1, U2, ...) revisando OBLIGATORIAMENTE los índices y epígrafes de TODOS los PDFs oficiales de abajo. Coteja los temas, tecnologías, comandos y conceptos realmente explicados en la transcripción con el temario de cada PDF (no te fíes solo de la fecha ni del orden, porque el profesor a veces salta de unidad).
 2. REDACTAR los apuntes completos, rigurosos y didácticos en español (Markdown para Obsidian), filtrando muletillas y charlas fuera de temario pero conservando TODOS los conceptos técnicos, definiciones, ejemplos, pasos de laboratorio, errores típicos, consejos de examen y preguntas/respuestas de clase.
 
 Estructura obligatoria del Markdown:
@@ -978,7 +1038,7 @@ Estructura obligatoria del Markdown:
 - Secciones numeradas separadas con --- (Objetivos de aprendizaje, desarrollo técnico detallado con tablas/bloques de código/paso a paso si aplica, Glosario de la sesión, Actividades de repaso, Referencias).
 - NO inventes contenido técnico que no aparezca en la transcripción. Usa "<K_PLACEHOLDER>" literalmente en el subtítulo "## Unidad <N> · Clase <K_PLACEHOLDER>" para que el script sustituya el número secuencial exacto.
 
-RESUMEN DE LOS PDFs DE LAS UNIDADES:
+ÍNDICES Y EPÍGRAFES DE LOS PDFs OFICIALES DE LAS UNIDADES:
 ${pdfSummaries || "(Sin PDFs disponibles; elige la unidad más lógica entre U0 y U11)"}
 
 TÍTULO DE LA CLASE EN PROMETEO:
@@ -988,7 +1048,8 @@ TRANSCRIPCIÓN REAL DE LA CLASE:
 ${transcriptText}
 
 FORMATO DE SALIDA OBLIGATORIO (texto plano Markdown, SIN envolver en bloque de código \`\`\` ni JSON):
-Empieza EXACTAMENTE con estas 3 líneas de cabecera y luego el documento Markdown completo:
+Empieza EXACTAMENTE con estas 4 líneas de cabecera y luego el documento Markdown completo:
+REASON: <1 frase explicando qué temas de la transcripción coinciden con el PDF de la unidad elegida>
 UNIT: U<N>
 TOPIC: <Título corto de la sesión>
 ===MARKDOWN===
@@ -1002,32 +1063,111 @@ TOPIC: <Título corto de la sesión>
     },
   });
 
-  let data = null;
+  let rawText = "";
   let lastErr = null;
+  let usedModel = "";
+
   for (const model of candidateModels) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: bodyStr,
-    });
-    if (resp.ok) {
-      data = await resp.json();
-      console.log(`  🤖 Modelo usado: ${model}`);
-      break;
-    }
-    const errText = await resp.text();
-    lastErr = `Gemini API HTTP ${resp.status} (${model}): ${errText.slice(0, 220)}`;
-    if ([404, 429, 500, 502, 503, 504].includes(resp.status)) {
-      console.log(`  ↻ ${model} devolvió HTTP ${resp.status}, probando siguiente modelo...`);
+    const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+    const ctrl = new AbortController();
+    const connectTimer = setTimeout(() => ctrl.abort(), 12000);
+    let resp;
+    try {
+      resp = await fetch(streamUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyStr,
+        signal: ctrl.signal,
+      });
+    } catch (netErr) {
+      clearTimeout(connectTimer);
+      const cause = netErr?.cause?.code || netErr?.name || netErr.message;
+      lastErr = `Red/timeout en ${model} (${cause})`;
+      console.log(`  ↻ ${model} sin respuesta (${cause}), probando siguiente modelo...`);
       continue;
     }
-    throw new Error(lastErr);
-  }
-  if (!data) throw new Error(lastErr || "No se pudo obtener respuesta de Gemini API");
-  const rawText = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-  if (!rawText) throw new Error("Respuesta vacía de Gemini API");
+    clearTimeout(connectTimer);
 
+    if (!resp.ok) {
+      const errText = await resp.text();
+      lastErr = `Gemini API HTTP ${resp.status} (${model}): ${errText.slice(0, 220)}`;
+      if ([404, 429, 500, 502, 503, 504].includes(resp.status)) {
+        console.log(`  ↻ ${model} devolvió HTTP ${resp.status}, probando siguiente modelo...`);
+        continue;
+      }
+      throw new Error(lastErr);
+    }
+
+    usedModel = model;
+    emitEvt({ type: "stage", step: "gemini", model, label: `Redactando apuntes en directo con ${model}...` });
+    console.log(`  🤖 Modelo usado: ${model}`);
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let sseBuf = "";
+    let metaEmitted = false;
+    let mdSentLen = 0;
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        sseBuf += decoder.decode(value, { stream: true });
+        const lines = sseBuf.split(/\r?\n/);
+        sseBuf = lines.pop() || "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === "[DONE]") continue;
+          try {
+            const chunk = JSON.parse(jsonStr);
+            const piece = (chunk?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+            if (!piece) continue;
+            rawText += piece;
+
+            const sepIdx = rawText.indexOf("===MARKDOWN===");
+            if (sepIdx !== -1) {
+              if (!metaEmitted) {
+                metaEmitted = true;
+                const headerPart = rawText.slice(0, sepIdx);
+                const rm = headerPart.match(/^REASON:\s*(.+)$/im);
+                const um = headerPart.match(/^UNIT:\s*(U\d+)\b/im);
+                const tm = headerPart.match(/^TOPIC:\s*(.+)$/im);
+                emitEvt({
+                  type: "meta",
+                  unit: um ? um[1].toUpperCase() : "",
+                  reason: rm ? rm[1].trim() : "",
+                  topic: tm ? tm[1].trim() : "",
+                });
+              }
+              const mdSoFar = rawText.slice(sepIdx + "===MARKDOWN===".length).replace(/^\s+/, "");
+              if (mdSoFar.length > mdSentLen) {
+                emitEvt({ type: "md_chunk", text: mdSoFar.slice(mdSentLen) });
+                mdSentLen = mdSoFar.length;
+              }
+            }
+          } catch {
+            // ignore partial JSON line
+          }
+        }
+      }
+    } catch (streamErr) {
+      if (rawText.length < 300) {
+        rawText = "";
+        lastErr = `Stream interrumpido en ${model}: ${streamErr.message}`;
+        console.log(`  ↻ Stream cortado en ${model}, probando siguiente modelo...`);
+        continue;
+      }
+      throw streamErr;
+    }
+    break;
+  }
+
+  rawText = rawText.trim();
+  if (!rawText) throw new Error(lastErr || "Respuesta vacía de Gemini API");
+
+  const reasonMatch = rawText.match(/^REASON:\s*(.+)$/im);
   const unitMatch = rawText.match(/^UNIT:\s*(U\d+)\b/im);
   const topicMatch = rawText.match(/^TOPIC:\s*(.+)$/im);
   const sepIdx = rawText.indexOf("===MARKDOWN===");
@@ -1042,6 +1182,7 @@ TOPIC: <Título corto de la sesión>
   }
   return {
     unit: finalUnit,
+    reason: reasonMatch ? reasonMatch[1].trim() : "",
     topicTitle: (topicMatch ? topicMatch[1].trim() : "") || rec.title,
     markdown,
   };
@@ -1059,9 +1200,19 @@ async function redactOneRecord(config, state, fileId) {
   }
 
   console.log(`✍ Redactando ${subj.name} (${rec.date || fileId})...`);
+  emitEvt({ type: "stage", step: "pdfs", label: `Analizando PDFs oficiales en ${subj.folder}/U*/...` });
   const transcriptText = fs.readFileSync(rawPath, "utf8");
-  const pdfSummaries = getSubjectUnitPdfSummaries(config, subj);
-  const result = await redactWithGemini(config, subj, rec, transcriptText, pdfSummaries);
+  const pdfInfo = getSubjectUnitPdfSummaries(config, subj);
+  emitEvt({ type: "pdfs_ready", units: pdfInfo.units });
+  if (pdfInfo.units.length) {
+    console.log(`  📚 PDFs oficiales revisados (${pdfInfo.units.length}): ${pdfInfo.units.join(", ")}`);
+  } else {
+    console.log(`  ⚠ Sin PDFs locales en ${subj.folder}/U*/ — descarga primero los PDFs con 📥 para mayor precisión.`);
+  }
+  const result = await redactWithGemini(config, subj, rec, transcriptText, pdfInfo.text);
+  if (result.reason) {
+    console.log(`  🎯 Unidad elegida: ${result.unit} — ${result.reason}`);
+  }
   const seq = getNextClassSeq(config.vaultRoot, subj.folder, result.unit, subj.code);
   const fileName = `${result.unit}C${seq}${subj.code}.md`;
   const relDocPath = `${subj.folder}/${result.unit}/${fileName}`;
@@ -1080,6 +1231,15 @@ async function redactOneRecord(config, state, fileId) {
     updatedAt: nowISO(),
   };
   writeJson(STATE_PATH, state);
+  emitEvt({
+    type: "saved",
+    docPath: relDocPath,
+    fileName,
+    unit: result.unit,
+    seq,
+    subjectName: subj.name,
+    finalMd,
+  });
   console.log(`  ✓ Guardado en ${relDocPath}`);
   return state.records[fileId];
 }
@@ -1145,6 +1305,160 @@ async function runRedact(config, state, subjectFilter = null) {
   return redacted;
 }
 
+function countLocalUnitPdfs(config, subj) {
+  const subjDir = path.join(config.vaultRoot, subj.folder);
+  if (!fs.existsSync(subjDir)) return 0;
+  let n = 0;
+  for (const entry of fs.readdirSync(subjDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^U\d+$/i.test(entry.name)) continue;
+    const p = path.join(subjDir, entry.name, "pdfPROM.pdf");
+    if (fs.existsSync(p) && fs.statSync(p).size > 500) n++;
+  }
+  return n;
+}
+
+async function fetchPrometeoUnitPdfs(cdp, sessionId, promotionId) {
+  const token = await getPrometeoFirebaseToken(cdp, sessionId);
+  const script = `(async () => {
+    const headers = { Authorization: 'Bearer ' + ${JSON.stringify(token)}, Accept: 'application/json' };
+    const getJson = async (p) => {
+      const r = await fetch('${PROMETEO_API_BASE}' + p, { headers });
+      if (!r.ok) return null;
+      return r.json();
+    };
+    const mods = await getJson('/api/promotions/${promotionId}/modules');
+    const modList = Array.isArray(mods) ? mods : (mods && (mods.data || mods.modules)) || [];
+    const found = [];
+
+    const extractPdfUrls = (obj, acc = new Set()) => {
+      if (!obj) return acc;
+      if (typeof obj === 'string') {
+        const matches = obj.match(/https?:\\/\\/[^"'\\s<>\\\\]+\\.pdf(?:\\?[^"'\\s<>\\\\]*)?/gi);
+        if (matches) matches.forEach(u => acc.add(u));
+        return acc;
+      }
+      if (Array.isArray(obj)) {
+        for (const x of obj) extractPdfUrls(x, acc);
+        return acc;
+      }
+      if (typeof obj === 'object') {
+        for (const v of Object.values(obj)) extractPdfUrls(v, acc);
+      }
+      return acc;
+    };
+
+    for (const mod of modList) {
+      const mName = mod.title || mod.name || '';
+      if (/clases?\\s+grabadas?|grabaciones|proyecto|test|tutor[ií]a/i.test(mName)) continue;
+      const uMatch = mName.match(/\\b(?:unidad|ut|ud|m[oó]dulo|tema|unit)\\s*(\\d+)\\b/i);
+      if (!uMatch) continue;
+      const unit = 'U' + Number(uMatch[1]);
+      const modId = mod._id || mod.id;
+
+      const lessonsRes = await getJson('/api/promotions/${promotionId}/modules/' + modId + '/lessons');
+      const lessons = Array.isArray(lessonsRes) ? lessonsRes : (lessonsRes && (lessonsRes.data || lessonsRes.lessons)) || [];
+
+      // Prioritize lessons that look like PDF/temario/hoja de ruta, then check remaining
+      const prioritized = [...lessons].sort((a, b) => {
+        const score = (x) => /pdf|temario|apuntes|hoja de ruta|descarg|manual/i.test(x.title || x.name || '') ? 0 : 1;
+        return score(a) - score(b);
+      });
+
+      let pdfUrl = '';
+      for (const les of prioritized) {
+        const lid = les._id || les.id;
+        const mRes = await getJson('/api/promotions/${promotionId}/modules/' + modId + '/lessons/' + lid + '/microlearnings');
+        const micros = Array.isArray(mRes) ? mRes : (mRes && (mRes.data || mRes.microlearnings)) || [];
+        for (const ml of micros) {
+          const mid = ml._id || ml.id;
+          const det = await getJson('/api/promotions/${promotionId}/modules/' + modId + '/lessons/' + lid + '/microlearnings/' + mid);
+          if (!det) continue;
+          const urls = [...extractPdfUrls(det)];
+          if (urls.length > 0) {
+            pdfUrl = urls[0];
+            break;
+          }
+        }
+        if (pdfUrl) break;
+      }
+
+      if (pdfUrl) {
+        found.push({ unit, moduleName: mName, pdfUrl });
+      }
+    }
+    return { count: found.length, found };
+  })()`;
+  return evalInSession(cdp, sessionId, script);
+}
+
+async function runDownloadPdfs(config, subjectFilter = null) {
+  const filterLabel = subjectFilter ? ` [${[...subjectFilter].join(", ")}]` : "";
+  console.log(`📥 Buscando y descargando PDFs oficiales de Prometeo${filterLabel}...`);
+
+  const cdp = await connectBraveCDP(config);
+  let downloaded = 0;
+  let skipped = 0;
+  try {
+    const { targetId, sessionId, created } = await openPrometeoSession(cdp, config.prometeoOrigin);
+    try {
+      for (const [subjKey, subj] of Object.entries(config.subjects || {})) {
+        if (subjectFilter && !subjectFilter.has(subjKey)) continue;
+        if (!subj.promotionId) {
+          if (subjectFilter) console.warn(`  ⚠ ${subj.name} no tiene ID de Prometeo configurado.`);
+          continue;
+        }
+        console.log(`  → Revisando unidades de ${subj.name} (${subj.folder})...`);
+        const res = await fetchPrometeoUnitPdfs(cdp, sessionId, subj.promotionId);
+        const list = res?.found || [];
+        if (!list.length) {
+          console.log(`    (sin PDFs descargables encontrados)`);
+          continue;
+        }
+        for (const item of list) {
+          const unitDir = path.join(config.vaultRoot, subj.folder, item.unit);
+          const destPath = path.join(unitDir, "pdfPROM.pdf");
+          if (fs.existsSync(destPath) && fs.statSync(destPath).size > 500) {
+            skipped++;
+            continue;
+          }
+          fs.mkdirSync(unitDir, { recursive: true });
+          const resp = await fetch(item.pdfUrl);
+          if (!resp.ok) {
+            console.warn(`    ✗ HTTP ${resp.status} descargando ${subj.folder}/${item.unit}/pdfPROM.pdf`);
+            continue;
+          }
+          const buf = Buffer.from(await resp.arrayBuffer());
+          if (buf.length < 500) {
+            console.warn(`    ✗ Archivo demasiado pequeño para ${subj.folder}/${item.unit}/pdfPROM.pdf`);
+            continue;
+          }
+          fs.writeFileSync(destPath, buf);
+          // Clear cached PDF TOC so Gemini refreshes unit summary on next redaction
+          for (const suf of ["", "_v2"]) {
+            const tocCache = path.join(PDF_TOC_DIR, `${subj.folder}_${item.unit}${suf}.txt`);
+            if (fs.existsSync(tocCache)) fs.unlinkSync(tocCache);
+          }
+          downloaded++;
+          console.log(`    ✓ Guardado ${subj.folder}/${item.unit}/pdfPROM.pdf (${(buf.length / 1024).toFixed(0)} KB)`);
+        }
+      }
+    } finally {
+      if (created) await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    }
+  } finally {
+    cdp.close();
+  }
+
+  console.log(`✓ PDFs completados: ${downloaded} descargado(s), ${skipped} ya existían (no sobrescritos).`);
+  if (downloaded > 0) {
+    await sendNotification(
+      `📥 ${downloaded} PDF${downloaded === 1 ? "" : "s"} descargado${downloaded === 1 ? "" : "s"}`,
+      `Guardados en sus carpetas U*/pdfPROM.pdf e indexados en Obsidian.`
+    );
+  }
+  return { downloaded, skipped };
+}
+
 // ---------- Stage 3: Generate auto_status.js & Sync tracker_clases ----------
 
 function runSync(config, state, doPublish = false) {
@@ -1179,6 +1493,7 @@ function runSync(config, state, doPublish = false) {
       enabled: Boolean(s.enabled && s.promotionId),
       rawEnabled: Boolean(s.enabled),
       localMdCount: localNotes.count,
+      localPdfCount: countLocalUnitPdfs(config, s),
       done: subjItems.filter((i) => i.status === "done").length,
       detected: subjItems.filter((i) => i.status === "detected").length,
       pending: subjItems.filter((i) => i.status === "pending_redaction").length,
@@ -1248,6 +1563,56 @@ function spawnSelf(args, res, setRunning) {
   });
 }
 
+function spawnSelfStream(args, res, setRunning) {
+  setRunning(true);
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    "Connection": "keep-alive",
+  });
+  const sendSse = (obj) => {
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify(obj)}\n\n`);
+    }
+  };
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args], {
+    cwd: __dirname,
+    env: { ...process.env, AUTO_STREAM_EVENTS: "1" },
+  });
+
+  let stdoutBuf = "";
+  let stderrBuf = "";
+  const flushLines = (buf, isErr) => {
+    const lines = buf.split(/\r?\n/);
+    const rem = lines.pop() || "";
+    for (const line of lines) {
+      if (!line) continue;
+      if (!isErr && line.startsWith("@@EVT@@")) {
+        try {
+          sendSse(JSON.parse(line.slice(7)));
+          continue;
+        } catch {}
+      }
+      sendSse({ type: isErr ? "err" : "log", line });
+    }
+    return rem;
+  };
+
+  child.stdout.on("data", (d) => {
+    stdoutBuf = flushLines(stdoutBuf + d.toString(), false);
+  });
+  child.stderr.on("data", (d) => {
+    stderrBuf = flushLines(stderrBuf + d.toString(), true);
+  });
+  child.on("close", (code) => {
+    if (stdoutBuf.trim()) flushLines(stdoutBuf + "\n", false);
+    if (stderrBuf.trim()) flushLines(stderrBuf + "\n", true);
+    setRunning(false);
+    sendSse({ type: "done", ok: code === 0, exitCode: code });
+    if (!res.writableEnded) res.end();
+  });
+}
+
 function startLocalServer(port = 4173) {
   let running = false;
   const setRunning = (v) => { running = v; };
@@ -1310,6 +1675,49 @@ function startLocalServer(port = 4173) {
       return;
     }
 
+    if (reqUrl.pathname === "/api/auto-stream" && req.method === "POST") {
+      if (running) {
+        res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Ya hay una tarea en curso." }));
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      try {
+        const parsed = body ? JSON.parse(body) : {};
+        const action = String(parsed.action || "");
+        const args = [];
+        if (action === "watch") {
+          args.push("--watch");
+          if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+            args.push("--subject", String(parsed.subject));
+          }
+        } else if (action === "run") {
+          if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+            args.push("--subject", String(parsed.subject));
+          }
+        } else if (action === "transcribe-one") {
+          const fileId = String(parsed.fileId || "").trim();
+          if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) throw new Error("fileId inválido");
+          args.push("--file", fileId);
+        } else if (action === "pdfs") {
+          args.push("--pdfs");
+          if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+            args.push("--subject", String(parsed.subject));
+          }
+        } else if (action === "discover") {
+          args.push("--discover");
+        } else {
+          throw new Error(`Acción desconocida: ${action}`);
+        }
+        spawnSelfStream(args, res, setRunning);
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
     if (reqUrl.pathname === "/api/auto-watch" && req.method === "POST") {
       if (running) {
         res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
@@ -1358,6 +1766,25 @@ function startLocalServer(port = 4173) {
       let body = "";
       for await (const chunk of req) body += chunk;
       const args = [];
+      try {
+        const parsed = body ? JSON.parse(body) : {};
+        if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+          args.push("--subject", String(parsed.subject));
+        }
+      } catch {}
+      spawnSelf(args, res, setRunning);
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-pdfs" && req.method === "POST") {
+      if (running) {
+        res.writeHead(409, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "Ya hay una tarea en curso." }));
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const args = ["--pdfs"];
       try {
         const parsed = body ? JSON.parse(body) : {};
         if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
@@ -1520,12 +1947,15 @@ async function main() {
   const onlyScan = args.includes("--scan");
   const onlyRedact = args.includes("--redact");
   const onlySync = args.includes("--sync");
+  const onlyPdfs = args.includes("--pdfs");
   const doPublish = args.includes("--publish");
-  const runAll = !onlyWatch && !onlyScan && !onlyRedact && !onlySync;
+  const runAll = !onlyWatch && !onlyScan && !onlyRedact && !onlySync && !onlyPdfs;
 
   state.lastRunAt = nowISO();
   try {
-    if (onlyWatch) {
+    if (onlyPdfs) {
+      await runDownloadPdfs(config, subjectFilter);
+    } else if (onlyWatch) {
       await runScan(config, state, subjectFilter, true);
     } else {
       if (runAll || onlyScan) await runScan(config, state, subjectFilter, false);

@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T12:15:40.749Z",
-  "lastScanAt": "2026-12-01T12:09:45.829Z",
-  "lastError": null,
+  "lastRunAt": "2026-12-01T14:02:18.436Z",
+  "lastScanAt": "2026-12-01T12:33:53.073Z",
+  "lastError": "fetch failed",
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -1024,6 +1024,291 @@
       "status": "detected",
       "detectedAt": "2026-12-01T12:09:45.827Z",
       "updatedAt": "2026-12-01T12:09:45.827Z"
+    },
+    "1QZ0B4o-YxJWYvUoLnO5kowOvhFn5JmRK": {
+      "subject": "ingles",
+      "date": "2026-09-09",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 09/09/2026. Arturo Soria. Introduction.",
+      "driveUrl": "https://drive.google.com/file/d/1QZ0B4o-YxJWYvUoLnO5kowOvhFn5JmRK/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:32:44.455Z"
+    },
+    "1j7Mvv5i-9E5hurwk0fC6yDu49E4Cjy5P": {
+      "subject": "ingles",
+      "date": "2026-09-16",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 16/09/2026. Arturo Soria. Professional Introductions + practice, present simple, continuous and adverbs of frequency + practice.",
+      "driveUrl": "https://drive.google.com/file/d/1j7Mvv5i-9E5hurwk0fC6yDu49E4Cjy5P/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:32:44.455Z"
+    },
+    "1pmWV1-9TRu2QttYQeZ2lswMUYHaADSzR": {
+      "subject": "ingles",
+      "date": "2026-09-16",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 16/09/2026. Caja Mágica. Professional Introductions + practice, present simple, continuous and adverbs of frequency.",
+      "driveUrl": "https://drive.google.com/file/d/1pmWV1-9TRu2QttYQeZ2lswMUYHaADSzR/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1AHSUxJDCDaLK44naqXgiYIFnMc5fFKHh": {
+      "subject": "ingles",
+      "date": "2026-09-23",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 23/09/2026. Arturo Soria. Clarification strategies + practice, past simple + practice, used to + practice.",
+      "driveUrl": "https://drive.google.com/file/d/1AHSUxJDCDaLK44naqXgiYIFnMc5fFKHh/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1oGngWjwIFR6MPE1_y-u11I_maCve3RK_": {
+      "subject": "ingles",
+      "date": "2026-09-23",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 23/09/2026. Caja Mágica. Clarification strategies + practice, past simple + practice, used to.",
+      "driveUrl": "https://drive.google.com/file/d/1oGngWjwIFR6MPE1_y-u11I_maCve3RK_/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE": {
+      "subject": "ingles",
+      "date": "2026-09-30",
+      "campus": "Caja Mágica",
+      "title": "1. [30-09-2026]  DAW 2.º Caja Mágica - 0179 Inglés Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7": {
+      "subject": "ingles",
+      "date": "2026-10-07",
+      "campus": "Caja Mágica",
+      "title": "1. [07-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk": {
+      "subject": "ingles",
+      "date": "2026-10-14",
+      "campus": "Caja Mágica",
+      "title": "1. [14-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4": {
+      "subject": "ingles",
+      "date": "2026-10-21",
+      "campus": "Caja Mágica",
+      "title": "1. [21-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D": {
+      "subject": "ingles",
+      "date": "2026-10-28",
+      "campus": "Caja Mágica",
+      "title": "1. [28-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg": {
+      "subject": "ingles",
+      "date": "2026-11-04",
+      "campus": "Caja Mágica",
+      "title": "1. [04-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO": {
+      "subject": "ingles",
+      "date": "2026-11-11",
+      "campus": "Caja Mágica",
+      "title": "1. [11-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.456Z",
+      "updatedAt": "2026-12-01T12:32:44.456Z"
+    },
+    "1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ": {
+      "subject": "ingles",
+      "date": "2026-11-18",
+      "campus": "Caja Mágica",
+      "title": "1. [18-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.457Z",
+      "updatedAt": "2026-12-01T12:32:44.457Z"
+    },
+    "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ": {
+      "subject": "ingles",
+      "date": "2026-11-25",
+      "campus": "Caja Mágica",
+      "title": "1. [25-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:32:44.457Z",
+      "updatedAt": "2026-12-01T12:32:44.457Z"
+    },
+    "1A-vtWOgjzfOOtSoTzziSOhjiRA7FkYOh": {
+      "subject": "digitaliz",
+      "date": "2026-09-09",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 09/09/2026. Arturo Soria. Sesión 0: Presentación de la asignatura.",
+      "driveUrl": "https://drive.google.com/file/d/1A-vtWOgjzfOOtSoTzziSOhjiRA7FkYOh/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:33:53.071Z"
+    },
+    "1T6gsBcAx_33Nwj3_l-u6ZVl_glnPaUf1": {
+      "subject": "digitaliz",
+      "date": "2026-09-10",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 10/09/2026. Caja Mágica. Presentación del módulo.",
+      "driveUrl": "https://drive.google.com/file/d/1T6gsBcAx_33Nwj3_l-u6ZVl_glnPaUf1/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:33:53.071Z",
+      "updatedAt": "2026-12-01T13:50:05.571Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-09-10_1T6gsBcAx_33Nwj3_l-u6ZVl_glnPaUf1.txt",
+      "transcriptChars": 23978,
+      "unit": "U0",
+      "docPath": "Digitalizacion/U0/U0C1DIG.md",
+      "topicTitle": "Presentación del módulo y organización de la asignatura"
+    },
+    "1wJ2X4BH2YAn9fjne6ih_2ObgVl1sieWx": {
+      "subject": "digitaliz",
+      "date": "2026-09-16",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 16/09/2026. Arturo Soria. Sesión 1: DE LAS REVOLUCIONES INDUSTRIALES A LA DIGITALIZACIÓN.",
+      "driveUrl": "https://drive.google.com/file/d/1wJ2X4BH2YAn9fjne6ih_2ObgVl1sieWx/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1t0WavSWhbkhNItwOjPN2A7oQAunPxV__": {
+      "subject": "digitaliz",
+      "date": "2026-09-17",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 17/09/2026. Caja Mágica. Teoría y ejercicios.",
+      "driveUrl": "https://drive.google.com/file/d/1t0WavSWhbkhNItwOjPN2A7oQAunPxV__/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T13:54:20.587Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-09-17_1t0WavSWhbkhNItwOjPN2A7oQAunPxV__.txt",
+      "transcriptChars": 49764,
+      "unit": "U1",
+      "docPath": "Digitalizacion/U1/U1C1DIG.md",
+      "topicTitle": "Introducción a la digitalización y desarrollo web orientado a datos"
+    },
+    "1dqMpJVQeS80YO4GRw7ajJnLWRW7Ca84l": {
+      "subject": "digitaliz",
+      "date": "2026-09-24",
+      "campus": "Caja Mágica",
+      "title": "5. Clase 24/09/2026. Caja Mágica. Repaso del tema 1, ejercicios del tema.",
+      "driveUrl": "https://drive.google.com/file/d/1dqMpJVQeS80YO4GRw7ajJnLWRW7Ca84l/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T13:58:17.277Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-09-24_1dqMpJVQeS80YO4GRw7ajJnLWRW7Ca84l.txt",
+      "transcriptChars": 41686,
+      "unit": "U1",
+      "docPath": "Digitalizacion/U1/U1C2DIG.md",
+      "topicTitle": "Repaso del Tema 1 y Análisis del Grado de Digitalización"
+    },
+    "1fNY5WgGlCCjfdN43aGrrcXAZhqNb7DPz": {
+      "subject": "digitaliz",
+      "date": "2026-10-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1fNY5WgGlCCjfdN43aGrrcXAZhqNb7DPz/view",
+      "status": "done",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T14:02:57.770Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-10-01_1fNY5WgGlCCjfdN43aGrrcXAZhqNb7DPz.txt",
+      "transcriptChars": 35876,
+      "unit": "U1",
+      "docPath": "Digitalizacion/U1/U1C3DIG.md",
+      "topicTitle": "Grado de digitalización empresarial, entornos IT/OT y stack tecnológico"
+    },
+    "1zrQpds6edanTpcFx4XYkSAhW4ZeSKSIn": {
+      "subject": "digitaliz",
+      "date": "2026-10-08",
+      "campus": "Caja Mágica",
+      "title": "1. [08-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1zrQpds6edanTpcFx4XYkSAhW4ZeSKSIn/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1": {
+      "subject": "digitaliz",
+      "date": "2026-10-15",
+      "campus": "Caja Mágica",
+      "title": "1. [15-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/17FtVo95qRmMlhqIqhoTf-HrCjygT3sh1/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1bUPzham0lFfVN6zdavP-x790r5sGBR9h": {
+      "subject": "digitaliz",
+      "date": "2026-10-22",
+      "campus": "Caja Mágica",
+      "title": "1. [22-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1bUPzham0lFfVN6zdavP-x790r5sGBR9h/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1b6aLWcT3dXxeOcHCWWXovg9XFL3i7oB3": {
+      "subject": "digitaliz",
+      "date": "2026-10-29",
+      "campus": "Caja Mágica",
+      "title": "1. [29-10-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1b6aLWcT3dXxeOcHCWWXovg9XFL3i7oB3/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1EMwGDsme1Dpkp3mW-qW7K6RZov9M94u7": {
+      "subject": "digitaliz",
+      "date": "2026-11-05",
+      "campus": "Caja Mágica",
+      "title": "1. [05-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1EMwGDsme1Dpkp3mW-qW7K6RZov9M94u7/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg": {
+      "subject": "digitaliz",
+      "date": "2026-11-12",
+      "campus": "Caja Mágica",
+      "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
+    },
+    "1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh": {
+      "subject": "digitaliz",
+      "date": "2026-11-26",
+      "campus": "Caja Mágica",
+      "title": "1. [26-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T12:33:53.072Z",
+      "updatedAt": "2026-12-01T12:33:53.072Z"
     }
   },
   "upcoming": [
@@ -1346,6 +1631,106 @@
       "subject": "servidor",
       "date": "2027-02-26",
       "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
+    },
+    {
+      "subject": "ingles",
+      "date": "2026-12-02",
+      "title": "1. [02-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2026-12-09",
+      "title": "1. [09-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2026-12-16",
+      "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-01-13",
+      "title": "1. [13-01-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-01-20",
+      "title": "1. [20-01-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-01-27",
+      "title": "1. [27-01-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-02-03",
+      "title": "1. [03-02-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-02-10",
+      "title": "1. [10-02-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-02-17",
+      "title": "1. [17-02-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "ingles",
+      "date": "2027-02-24",
+      "title": "1. [24-02-2027]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2026-12-03",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2026-12-10",
+      "title": "1. [10-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2026-12-17",
+      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-01-14",
+      "title": "1. [14-01-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-01-21",
+      "title": "1. [21-01-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-01-28",
+      "title": "1. [28-01-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-02-04",
+      "title": "1. [04-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-02-11",
+      "title": "1. [11-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-02-18",
+      "title": "1. [18-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
+    },
+    {
+      "subject": "digitaliz",
+      "date": "2027-02-25",
+      "title": "1. [25-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
     }
   ]
 }

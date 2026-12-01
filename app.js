@@ -55,24 +55,51 @@
   // prefs = { compact: bool }
   let state = loadState();
   const initNow = new Date();
+  const NAV_STORAGE_KEY = "daw2_tracker_nav_v1";
+  let savedNav = {};
+  try {
+    savedNav = JSON.parse(sessionStorage.getItem(NAV_STORAGE_KEY) || "{}") || {};
+  } catch {}
+  const VALID_TABS = new Set(["today", "sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]);
+
   let ui = {
-    tab: "today",
-    term: "ALL",
-    unit: "ALL",
-    status: "PENDING",
-    groupBy: "WEEK",
-    subject: "ALL",
-    unitsSubject: "ALL",
-    unitsReviewFilter: "ALL",
-    sort: "DESC",
+    tab: VALID_TABS.has(savedNav.tab) ? savedNav.tab : "today",
+    term: savedNav.term || "ALL",
+    unit: savedNav.unit || "ALL",
+    status: savedNav.status || "PENDING",
+    groupBy: savedNav.groupBy || "WEEK",
+    subject: savedNav.subject || "ALL",
+    unitsSubject: savedNav.unitsSubject || "ALL",
+    unitsReviewFilter: savedNav.unitsReviewFilter || "ALL",
+    sort: savedNav.sort || "DESC",
     search: "",
     bulkOpen: false,
     collapsedGroups: new Set(),
     calYear: initNow.getFullYear(),
     calMonth: initNow.getMonth(),
     calSelected: `${initNow.getFullYear()}-${String(initNow.getMonth() + 1).padStart(2, "0")}-${String(initNow.getDate()).padStart(2, "0")}`,
-    milestoneFilter: "ALL",
+    milestoneFilter: savedNav.milestoneFilter || "ALL",
   };
+
+  function saveNavState() {
+    try {
+      sessionStorage.setItem(
+        NAV_STORAGE_KEY,
+        JSON.stringify({
+          tab: ui.tab,
+          term: ui.term,
+          unit: ui.unit,
+          status: ui.status,
+          groupBy: ui.groupBy,
+          subject: ui.subject,
+          unitsSubject: ui.unitsSubject,
+          unitsReviewFilter: ui.unitsReviewFilter,
+          sort: ui.sort,
+          milestoneFilter: ui.milestoneFilter,
+        })
+      );
+    } catch {}
+  }
 
   const AREAS = {
     today: {
@@ -2202,6 +2229,7 @@
   function syncTabs() {
     const areaKey = TAB_TO_AREA[ui.tab] || "today";
     areaLastTab[areaKey] = ui.tab;
+    saveNavState();
     const areaCfg = AREAS[areaKey];
 
     // Sidebar + Mobile bottom nav active area
@@ -2317,6 +2345,7 @@
   function renderAll(fromClock = false) {
     const now = new Date();
     const allSessions = generateSessions(now);
+    if (!fromClock) saveNavState();
     applyCompactMode();
     syncTabs();
     renderTopBanner(now);
@@ -2661,11 +2690,22 @@
     // Modal helpers
     const closeAllModals = () => {
       closePopovers();
+      const actModal = document.getElementById("modal-activity");
+      if (actModal && !actModal.classList.contains("hidden")) {
+        document.getElementById("act-close-btn")?.click();
+      }
       document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
     };
     document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeAllModals));
     document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-      bd.addEventListener("click", (e) => { if (e.target === bd) closeAllModals(); });
+      bd.addEventListener("click", (e) => {
+        if (e.target !== bd) return;
+        if (bd.id === "modal-activity") {
+          document.getElementById("act-close-btn")?.click();
+          return;
+        }
+        closeAllModals();
+      });
     });
 
     // Add Extra Class

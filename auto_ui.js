@@ -1,4 +1,4 @@
-// Prometeo Auto UI — Avisos contextuales en Hoy/Clases + Modal limpio de configuración
+// Prometeo Auto UI — Avisos contextuales + Modal de configuración + Modal de Actividad en Directo con Vista Previa MD
 (() => {
   let ctx = {
     showToast: () => {},
@@ -14,7 +14,32 @@
   let bridgeBaseUrl = "";
   let bridgePromise = null;
   let runningNow = false;
-  let liveLogs = "";
+
+  // Live Activity Modal State
+  let actState = {
+    open: false,
+    title: "",
+    subtitle: "",
+    isRedact: false,
+    status: "idle", // running | ok | error
+    step: "",       // drive | pdfs | gemini | saved
+    completedSteps: new Set(),
+    model: "",
+    pdfUnits: [],
+    unit: "",
+    reason: "",
+    topic: "",
+    driveChars: 0,
+    mdText: "",
+    mdMode: "preview", // preview | raw
+    logLines: [],
+    savedDocPath: "",
+    savedFileName: "",
+    needsReloadOnClose: false,
+    startedAt: 0,
+    timerId: null,
+    renderScheduled: false,
+  };
 
   function getAutoData() {
     return window.TRACKER_AUTOTRANSCRIBE || {
@@ -56,6 +81,122 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  // Lightweight, safe real-time Markdown renderer for the live builder preview
+  function renderMarkdownLive(md, isStreaming) {
+    if (!md) {
+      return `<div class="act-md-empty">Esperando los primeros párrafos de Gemini…</div>`;
+    }
+    const lines = md.replace(/\r/g, "").split("\n");
+    const out = [];
+    let inCode = false;
+    let codeLang = "";
+    let codeLines = [];
+    let inList = false;
+    let inTable = false;
+    let tableRows = [];
+
+    const fmtInline = (raw) => {
+      let s = escapeHtml(raw);
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="md-link">$1</span>');
+      return s;
+    };
+
+    const flushList = () => {
+      if (inList) { out.push("</ul>"); inList = false; }
+    };
+    const flushTable = () => {
+      if (!inTable) return;
+      inTable = false;
+      if (tableRows.length >= 2) {
+        const header = tableRows[0];
+        const bodyRows = tableRows.slice(2);
+        const ths = header.map((c) => `<th>${fmtInline(c)}</th>`).join("");
+        const trs = bodyRows
+          .map((row) => `<tr>${row.map((c) => `<td>${fmtInline(c)}</td>`).join("")}</tr>`)
+          .join("");
+        out.push(`<div class="md-table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      tableRows = [];
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+
+      if (trimmed.startsWith("```")) {
+        flushList();
+        flushTable();
+        if (!inCode) {
+          inCode = true;
+          codeLang = trimmed.slice(3).trim();
+          codeLines = [];
+        } else {
+          out.push(`<pre class="md-code"><code data-lang="${escapeHtml(codeLang)}">${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+          inCode = false;
+          codeLang = "";
+          codeLines = [];
+        }
+        continue;
+      }
+      if (inCode) {
+        codeLines.push(line);
+        continue;
+      }
+
+      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+        flushList();
+        inTable = true;
+        const cells = trimmed.slice(1, -1).split("|").map((c) => c.trim());
+        tableRows.push(cells);
+        continue;
+      } else {
+        flushTable();
+      }
+
+      if (!trimmed) {
+        flushList();
+        continue;
+      }
+      if (/^---+$/.test(trimmed)) {
+        flushList();
+        out.push("<hr />");
+        continue;
+      }
+      const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (hMatch) {
+        flushList();
+        const lvl = hMatch[1].length;
+        out.push(`<h${lvl}>${fmtInline(hMatch[2])}</h${lvl}>`);
+        continue;
+      }
+      if (trimmed.startsWith(">")) {
+        flushList();
+        out.push(`<blockquote>${fmtInline(trimmed.replace(/^>\s?/, ""))}</blockquote>`);
+        continue;
+      }
+      const liMatch = trimmed.match(/^[-*+]\s+(.+)$/) || trimmed.match(/^\d+\.\s+(.+)$/);
+      if (liMatch) {
+        if (!inList) { out.push("<ul>"); inList = true; }
+        out.push(`<li>${fmtInline(liMatch[1])}</li>`);
+        continue;
+      }
+      flushList();
+      out.push(`<p>${fmtInline(trimmed)}</p>`);
+    }
+
+    flushList();
+    flushTable();
+    if (inCode) {
+      out.push(`<pre class="md-code"><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+    }
+    if (isStreaming) {
+      out.push('<span class="act-typing-cursor" aria-hidden="true"></span>');
+    }
+    return `<div class="act-md-preview">${out.join("")}</div>`;
   }
 
   async function probeLocalBridge() {
@@ -134,7 +275,177 @@
     }
   }
 
-  async function callBridgeEndpoint(endpoint, bodyObj, startMsg, okMsg) {
+  // ---------- Live Activity Modal Controller ----------
+
+  let actEventsBound = false;
+  function bindActivityModalEvents() {
+    if (actEventsBound) return;
+    actEventsBound = true;
+
+    const closeModal = () => {
+      if (runningNow) {
+        // Allow hiding modal even while running, user can reopen if needed; or just hide
+      }
+      actState.open = false;
+      const m = document.getElementById("modal-activity");
+      if (m) m.classList.add("hidden");
+      if (actState.needsReloadOnClose && !runningNow) {
+        window.location.reload();
+      }
+    };
+
+    document.getElementById("act-x-btn")?.addEventListener("click", closeModal);
+    document.getElementById("act-close-btn")?.addEventListener("click", closeModal);
+
+    document.getElementById("act-md-mode")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mdmode]");
+      if (!btn) return;
+      actState.mdMode = btn.dataset.mdmode;
+      renderActivityModal();
+    });
+
+    document.getElementById("act-copy-md")?.addEventListener("click", () => {
+      if (!actState.mdText) return;
+      navigator.clipboard?.writeText(actState.mdText).catch(() => {});
+      ctx.showToast("✓ Markdown copiado al portapapeles");
+    });
+  }
+
+  function updateActivityTimer() {
+    const el = document.getElementById("act-timer");
+    if (!el || !actState.startedAt) return;
+    const sec = Math.max(0, Math.floor((Date.now() - actState.startedAt) / 1000));
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    el.textContent = `${m}:${s}`;
+  }
+
+  function scheduleActivityRender() {
+    if (actState.renderScheduled) return;
+    actState.renderScheduled = true;
+    requestAnimationFrame(() => {
+      actState.renderScheduled = false;
+      renderActivityModal();
+    });
+  }
+
+  function renderActivityModal() {
+    const modal = document.getElementById("modal-activity");
+    if (!modal || !actState.open) return;
+
+    document.getElementById("act-title").textContent = actState.title || "Proceso en marcha";
+    document.getElementById("act-subtitle").textContent = actState.subtitle || "";
+
+    const stEl = document.getElementById("act-status");
+    stEl.className =
+      "act-status-pill " +
+      (actState.status === "ok" ? "is-ok" : actState.status === "error" ? "is-err" : "is-running");
+    stEl.textContent =
+      actState.status === "ok" ? "✅ Completado" : actState.status === "error" ? "❌ Error" : "⏳ En curso";
+
+    // Stepper
+    const stepper = document.getElementById("act-stepper");
+    stepper.classList.toggle("hidden", !actState.isRedact);
+    if (actState.isRedact) {
+      const order = ["drive", "pdfs", "gemini", "saved"];
+      const activeIdx = order.indexOf(actState.step);
+      stepper.querySelectorAll(".act-step").forEach((el) => {
+        const k = el.dataset.step;
+        const idx = order.indexOf(k);
+        const isDone = actState.completedSteps.has(k) || (actState.status === "ok" && idx <= activeIdx);
+        const isActive = !isDone && actState.step === k && actState.status === "running";
+        el.classList.toggle("is-done", isDone);
+        el.classList.toggle("is-active", isActive);
+        const num = el.querySelector(".step-num");
+        if (num) num.textContent = isDone ? "✓" : String(idx + 1);
+      });
+    }
+
+    // Meta badges
+    const metaEl = document.getElementById("act-meta");
+    const chips = [];
+    if (actState.driveChars > 0) chips.push(`<span class="act-chip">🎙 ${(actState.driveChars / 1000).toFixed(1)}k chars Drive</span>`);
+    if (actState.pdfUnits.length) chips.push(`<span class="act-chip">📚 PDFs: ${escapeHtml(actState.pdfUnits.join(", "))}</span>`);
+    if (actState.model) chips.push(`<span class="act-chip">🤖 ${escapeHtml(actState.model)}</span>`);
+    if (actState.unit) chips.push(`<span class="act-chip is-accent">🎯 Unidad ${escapeHtml(actState.unit)}</span>`);
+    if (actState.savedFileName) chips.push(`<span class="act-chip is-ok">📄 ${escapeHtml(actState.savedFileName)}</span>`);
+    metaEl.classList.toggle("hidden", chips.length === 0);
+    metaEl.innerHTML = chips.join("");
+
+    // Classification reason banner
+    const reasonEl = document.getElementById("act-reason");
+    if (actState.reason) {
+      reasonEl.classList.remove("hidden");
+      reasonEl.innerHTML = `<strong>Cotejo con PDFs:</strong> ${escapeHtml(actState.reason)}`;
+    } else {
+      reasonEl.classList.add("hidden");
+    }
+
+    // Markdown live canvas
+    const mdSec = document.getElementById("act-md-section");
+    const showMd = actState.isRedact || Boolean(actState.mdText);
+    mdSec.classList.toggle("hidden", !showMd);
+    if (showMd) {
+      const words = actState.mdText.trim() ? actState.mdText.trim().split(/\s+/).length : 0;
+      document.getElementById("act-md-counter").textContent = `${words} palabras · ${actState.mdText.length} chars`;
+      document.getElementById("act-md-label").textContent = actState.savedFileName
+        ? `Documento generado · ${actState.savedFileName}`
+        : actState.topic
+        ? `Construyendo · ${actState.topic}`
+        : "Documento Markdown en construcción";
+
+      document.querySelectorAll("#act-md-mode .mini-seg").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mdmode === actState.mdMode);
+      });
+
+      const canvas = document.getElementById("act-md-canvas");
+      const nearBottom = canvas.scrollHeight - canvas.scrollTop - canvas.clientHeight < 90;
+      const isStreaming = actState.status === "running" && actState.step === "gemini";
+
+      if (actState.mdMode === "raw") {
+        canvas.innerHTML = `<pre class="act-md-raw">${escapeHtml(actState.mdText || "Esperando respuesta de Gemini…")}${isStreaming ? '<span class="act-typing-cursor"></span>' : ""}</pre>`;
+      } else {
+        canvas.innerHTML = renderMarkdownLive(actState.mdText, isStreaming);
+      }
+      if (nearBottom) {
+        canvas.scrollTop = canvas.scrollHeight;
+      }
+    }
+
+    // Live console log
+    const logPre = document.getElementById("act-log-pre");
+    const logNearBottom = logPre.scrollHeight - logPre.scrollTop - logPre.clientHeight < 60;
+    logPre.textContent = actState.logLines.join("\n") || "Iniciando proceso...";
+    if (logNearBottom) logPre.scrollTop = logPre.scrollHeight;
+
+    // Footer
+    const savedPill = document.getElementById("act-saved-pill");
+    const obsBtn = document.getElementById("act-open-obsidian");
+    const closeBtn = document.getElementById("act-close-btn");
+
+    if (actState.savedDocPath) {
+      savedPill.textContent = `✅ Guardado en ${actState.savedDocPath}`;
+      obsBtn.href = obsidianOpenUrl(actState.savedDocPath);
+      obsBtn.classList.remove("hidden");
+    } else {
+      savedPill.textContent =
+        actState.status === "running"
+          ? "Trabajando en tu PC local..."
+          : actState.status === "ok"
+          ? "Proceso finalizado correctamente."
+          : "Revisa el registro de ejecución.";
+      obsBtn.classList.add("hidden");
+    }
+
+    closeBtn.textContent =
+      actState.status === "running"
+        ? "Minimizar"
+        : actState.needsReloadOnClose
+        ? "Cerrar y actualizar"
+        : "Cerrar";
+  }
+
+  async function runStreamingAction(action, bodyObj, title, isRedact = false) {
     await probeLocalBridge();
     if (!localBridgeAvailable) {
       ctx.showToast("ℹ Abre http://127.0.0.1:4173 para ejecutar con 1 clic");
@@ -142,89 +453,224 @@
     }
     if (runningNow) {
       ctx.showToast("⏳ Ya hay una tarea en ejecución...");
+      document.getElementById("modal-activity")?.classList.remove("hidden");
       return false;
     }
+
+    bindActivityModalEvents();
     runningNow = true;
-    liveLogs = startMsg + "\n";
+
+    // Close Prometeo config modal so the Live Activity Modal takes full focus cleanly
+    document.getElementById("modal-prometeo")?.classList.add("hidden");
+
+    // Reset state
+    clearInterval(actState.timerId);
+    actState = {
+      open: true,
+      title,
+      subtitle: "Iniciando proceso en el motor local...",
+      isRedact,
+      status: "running",
+      step: isRedact ? "drive" : "",
+      completedSteps: new Set(),
+      model: "",
+      pdfUnits: [],
+      unit: "",
+      reason: "",
+      topic: "",
+      driveChars: 0,
+      mdText: "",
+      mdMode: "preview",
+      logLines: [],
+      savedDocPath: "",
+      savedFileName: "",
+      needsReloadOnClose: false,
+      startedAt: Date.now(),
+      timerId: setInterval(updateActivityTimer, 500),
+      renderScheduled: false,
+    };
+
+    // Collapse console log during redaction so the live Markdown builder takes center stage
+    const logWrap = document.getElementById("act-log-wrap");
+    if (logWrap) logWrap.open = !isRedact;
+
+    document.getElementById("modal-activity")?.classList.remove("hidden");
+    updateActivityTimer();
+    renderActivityModal();
     render();
+
     try {
-      const resp = await fetch(`${bridgeBaseUrl}${endpoint}`, {
+      const resp = await fetch(`${bridgeBaseUrl}/api/auto-stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyObj || {}),
+        body: JSON.stringify({ action, ...(bodyObj || {}) }),
       });
-      const res = await resp.json();
-      liveLogs = res.logs || (res.ok ? "Completado." : res.error || "Error.");
-      if (res.ok) {
-        if (endpoint === "/api/auto-watch") {
-          const mNew = String(res.logs || "").match(/(\d+)\s+nueva\(s\)\s+detectada\(s\)/);
-          const nNew = mNew ? Number(mNew[1]) : 0;
-          const data = getAutoData();
-          data.lastScanAt = new Date().toISOString();
-          if (nNew > 0) {
-            ctx.showToast(`🆕 ¡${nNew} vídeo(s) nuevo(s) encontrado(s)! Recargando...`);
-            setTimeout(() => window.location.reload(), 1300);
-          } else {
-            ctx.showToast("✓ Todo al día — no hay vídeos nuevos en Prometeo");
-          }
-        } else if (endpoint === "/api/auto-discover") {
-          ctx.showToast(okMsg);
+
+      if (!resp.ok || !resp.body) {
+        const errJson = await resp.json().catch(() => ({}));
+        throw new Error(errJson.error || `HTTP ${resp.status}`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "";
+      let finalOk = false;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const parts = buf.split("\n\n");
+        buf = parts.pop() || "";
+
+        for (const chunk of parts) {
+          const dataLine = chunk.split("\n").find((l) => l.startsWith("data:"));
+          if (!dataLine) continue;
+          let evt;
           try {
-            const stResp = await fetch(`${bridgeBaseUrl}/api/auto-status`, { cache: "no-store" });
-            const st = await stResp.json();
-            syncConfigIntoMemory(st);
-          } catch {}
-        } else {
-          ctx.showToast(okMsg);
-          if (endpoint !== "/api/auto-test-notify") {
-            setTimeout(() => window.location.reload(), 1200);
+            evt = JSON.parse(dataLine.slice(5).trim());
+          } catch {
+            continue;
+          }
+
+          if (evt.type === "stage") {
+            if (actState.step && actState.step !== evt.step) {
+              actState.completedSteps.add(actState.step);
+            }
+            actState.step = evt.step || actState.step;
+            if (evt.model) actState.model = evt.model;
+            if (evt.label) actState.subtitle = evt.label;
+            scheduleActivityRender();
+          } else if (evt.type === "drive_done") {
+            actState.driveChars = evt.chars || 0;
+            actState.completedSteps.add("drive");
+            scheduleActivityRender();
+          } else if (evt.type === "pdfs_ready") {
+            actState.pdfUnits = evt.units || [];
+            actState.completedSteps.add("drive");
+            actState.completedSteps.add("pdfs");
+            scheduleActivityRender();
+          } else if (evt.type === "meta") {
+            if (evt.unit) actState.unit = evt.unit;
+            if (evt.reason) actState.reason = evt.reason;
+            if (evt.topic) actState.topic = evt.topic;
+            scheduleActivityRender();
+          } else if (evt.type === "md_chunk") {
+            actState.mdText += evt.text || "";
+            scheduleActivityRender();
+          } else if (evt.type === "saved") {
+            actState.completedSteps.add("drive");
+            actState.completedSteps.add("pdfs");
+            actState.completedSteps.add("gemini");
+            actState.completedSteps.add("saved");
+            actState.step = "saved";
+            actState.savedDocPath = evt.docPath || "";
+            actState.savedFileName = evt.fileName || "";
+            if (evt.unit) actState.unit = evt.unit;
+            if (evt.finalMd) actState.mdText = evt.finalMd;
+            actState.subtitle = `Apunte guardado en ${evt.docPath}`;
+            actState.needsReloadOnClose = true;
+            scheduleActivityRender();
+          } else if (evt.type === "log" || evt.type === "err") {
+            actState.logLines.push(evt.line || "");
+            if (!actState.isRedact && evt.line) {
+              actState.subtitle = evt.line.trim().slice(0, 90);
+            }
+            scheduleActivityRender();
+          } else if (evt.type === "done") {
+            finalOk = Boolean(evt.ok);
+            actState.status = finalOk ? "ok" : "error";
+            if (!finalOk && logWrap) logWrap.open = true;
+            if (finalOk) {
+              if (action === "watch") {
+                const fullLog = actState.logLines.join("\n");
+                const mNew = fullLog.match(/(\d+)\s+nueva\(s\)\s+detectada\(s\)/);
+                const nNew = mNew ? Number(mNew[1]) : 0;
+                actState.subtitle =
+                  nNew > 0
+                    ? `¡${nNew} vídeo(s) nuevo(s) detectado(s) en Prometeo!`
+                    : "Todo al día — no hay vídeos nuevos en Prometeo.";
+                actState.needsReloadOnClose = nNew > 0 || fullLog.includes("Reconciliado");
+              } else if (action === "discover") {
+                actState.subtitle = "Asignaturas de Curso 2 detectadas y guardadas.";
+                actState.needsReloadOnClose = true;
+              } else if (action === "pdfs") {
+                actState.subtitle = "Descarga de PDFs oficiales completada.";
+                actState.needsReloadOnClose = true;
+              } else if (!actState.savedDocPath) {
+                actState.subtitle = "Proceso completado.";
+                actState.needsReloadOnClose = true;
+              }
+            } else {
+              actState.subtitle = "El proceso terminó con un error — revisa el registro abajo.";
+            }
+            renderActivityModal();
           }
         }
-        return true;
-      } else {
-        ctx.showToast("⚠ Revisa el registro de ejecución");
-        return false;
       }
+
+      if (actState.status === "running") {
+        actState.status = finalOk ? "ok" : "error";
+      }
+      return finalOk;
     } catch (err) {
-      liveLogs = `Error conectando con el puente local: ${err.message}`;
-      ctx.showToast("✗ Error de conexión local");
+      actState.status = "error";
+      actState.subtitle = `Error de conexión: ${err.message}`;
+      actState.logLines.push(`✗ ${err.message}`);
+      if (logWrap) logWrap.open = true;
       return false;
     } finally {
+      clearInterval(actState.timerId);
       runningNow = false;
+      renderActivityModal();
       render();
     }
   }
 
   async function transcribeSingleClass(fileId, label = "") {
-    await probeLocalBridge();
-    if (!localBridgeAvailable) {
-      ctx.showToast("ℹ Abre http://127.0.0.1:4173 para transcribir con 1 clic");
-      return false;
-    }
-    return callBridgeEndpoint(
-      "/api/auto-transcribe-one",
+    return runStreamingAction(
+      "transcribe-one",
       { fileId },
-      `Transcribiendo y redactando ${label || fileId}...`,
-      "✓ Clase transcrita y redactada — actualizando..."
+      `✍ Redactando ${label || "clase"}`,
+      true
     );
   }
 
   async function triggerWatch(subjectKey = "ALL") {
-    return callBridgeEndpoint(
-      "/api/auto-watch",
-      { subject: subjectKey },
-      `Buscando vídeos nuevos en Prometeo (${subjectKey === "ALL" ? "todas las activas" : subjectKey})...`,
-      "✓ Comprobación finalizada"
-    );
+    const data = getAutoData();
+    const sLabel = subjectKey === "ALL" ? "todas las activas" : data.subjects?.[subjectKey]?.name || subjectKey;
+    return runStreamingAction("watch", { subject: subjectKey }, `🔍 Buscando vídeos (${sLabel})`, false);
+  }
+
+  async function triggerPdfs(subjectKey = "ALL") {
+    const data = getAutoData();
+    const sLabel = subjectKey === "ALL" ? "todas las asignaturas" : data.subjects?.[subjectKey]?.name || subjectKey;
+    return runStreamingAction("pdfs", { subject: subjectKey }, `📥 Descargando PDFs (${sLabel})`, false);
   }
 
   async function triggerRun(subjectKey = "ALL") {
-    return callBridgeEndpoint(
-      "/api/auto-run",
-      { subject: subjectKey },
-      `Transcribiendo y redactando (${subjectKey === "ALL" ? "todas las activas" : subjectKey})...`,
-      "✓ Transcripción completada — recargando..."
-    );
+    const data = getAutoData();
+    const sLabel = subjectKey === "ALL" ? "todas las activas" : data.subjects?.[subjectKey]?.name || subjectKey;
+    return runStreamingAction("run", { subject: subjectKey }, `▶ Transcribiendo y redactando (${sLabel})`, true);
+  }
+
+  async function triggerDiscover() {
+    return runStreamingAction("discover", {}, "🧭 Detectando asignaturas en Prometeo", false);
+  }
+
+  async function triggerTestNotify() {
+    await probeLocalBridge();
+    if (!localBridgeAvailable) {
+      ctx.showToast("ℹ Abre http://127.0.0.1:4173 para probar avisos");
+      return;
+    }
+    try {
+      const r = await fetch(`${bridgeBaseUrl}/api/auto-test-notify`, { method: "POST" });
+      const d = await r.json();
+      ctx.showToast(d.ok ? "🔔 Notificación de prueba enviada" : "✗ Error enviando aviso");
+    } catch (err) {
+      ctx.showToast(`✗ ${err.message}`);
+    }
   }
 
   async function markAlreadyDone(payload, label) {
@@ -275,7 +721,7 @@
     const qWatch = document.getElementById("btn-quick-watch");
     if (qWatch) {
       qWatch.disabled = runningNow;
-      qWatch.textContent = runningNow ? "⏳ Comprobando..." : "🔍 Prometeo";
+      qWatch.textContent = runningNow ? "⏳ En curso..." : "🔍 Prometeo";
     }
   }
 
@@ -319,10 +765,7 @@
       (i) => activeChip === "ALL" || i.subject === activeChip
     );
 
-    const modalOpen = !document.getElementById("modal-prometeo")?.classList.contains("hidden");
-    const showInlineLog = Boolean(liveLogs && !modalOpen);
-
-    if (!visibleActionable.length && !showInlineLog) {
+    if (!visibleActionable.length) {
       root.innerHTML = "";
       return;
     }
@@ -406,30 +849,7 @@
       })
       .join("");
 
-    const logHtml = showInlineLog
-      ? `
-        <div class="inline-log-wrap">
-          <div class="inline-log-head">
-            <span>Registro de Prometeo</span>
-            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-inline-log">Ocultar</button>
-          </div>
-          <pre class="auto-live-log">${escapeHtml(liveLogs)}</pre>
-        </div>
-      `
-      : "";
-
-    root.innerHTML = `
-      ${groupsHtml ? `<div class="auto-queue-banner">${groupsHtml}</div>` : ""}
-      ${logHtml}
-    `;
-
-    const clearBtn = document.getElementById("btn-clear-inline-log");
-    if (clearBtn) {
-      clearBtn.addEventListener("click", () => {
-        liveLogs = "";
-        render();
-      });
-    }
+    root.innerHTML = `<div class="auto-queue-banner">${groupsHtml}</div>`;
 
     root.querySelectorAll(".auto-run-subj").forEach((btn) => {
       btn.addEventListener("click", () => triggerRun(btn.dataset.subj));
@@ -479,7 +899,7 @@
             </div>
             <div class="auto-admin-path">
               <code>${escapeHtml(s.folder)}/U*/U*C*${escapeHtml(s.code)}.md</code>
-              <span>📄 ${s.localMdCount ?? 0} · ${s.done} ✅ · ${s.detected || 0} 🆕</span>
+              <span>📄 ${s.localMdCount ?? 0} · 📕 ${s.localPdfCount ?? 0} PDF · ${s.done} ✅ · ${s.detected || 0} 🆕</span>
             </div>
             <div class="auto-admin-controls">
               <input
@@ -496,6 +916,7 @@
                   : ""
               }
               <button type="button" class="btn btn-sm ${ready ? "btn-cyan" : "btn-ghost"} auto-watch-subj" data-subj="${escapeHtml(k)}" ${ready && localBridgeAvailable ? "" : "disabled"} title="Buscar vídeos nuevos en ${escapeHtml(s.name)}">🔍</button>
+              <button type="button" class="btn btn-sm btn-ghost auto-pdfs-subj" data-subj="${escapeHtml(k)}" ${s.promotionId && localBridgeAvailable ? "" : "disabled"} title="Descargar PDFs oficiales (U*/pdfPROM.pdf) de ${escapeHtml(s.name)}">📥</button>
             </div>
           </div>
         `;
@@ -555,8 +976,9 @@
           ${
             localBridgeAvailable
               ? `
-                <button type="button" class="btn btn-sm btn-cyan" id="pm-watch-all" ${runningNow ? "disabled" : ""}>${runningNow ? "⏳ Trabajando..." : "🔍 Buscar vídeos"}</button>
+                <button type="button" class="btn btn-sm btn-cyan" id="pm-watch-all" ${runningNow ? "disabled" : ""}>${runningNow ? "⏳ En curso..." : "🔍 Buscar vídeos"}</button>
                 <button type="button" class="btn btn-sm btn-emerald" id="pm-run-all" ${runningNow ? "disabled" : ""}>▶ Transcribir nuevas</button>
+                <button type="button" class="btn btn-sm btn-violet" id="pm-pdfs-all" ${runningNow ? "disabled" : ""}>📥 Descargar PDFs</button>
                 <button type="button" class="btn btn-sm btn-ghost" id="pm-discover" ${runningNow ? "disabled" : ""}>🧭 Detectar asignaturas</button>
                 <button type="button" class="btn btn-sm btn-ghost" id="pm-notify">🔔 Probar aviso</button>
               `
@@ -564,8 +986,6 @@
           }
         </div>
       </div>
-
-      ${liveLogs ? `<pre class="auto-live-log">${escapeHtml(liveLogs)}</pre>` : ""}
 
       <div class="auto-admin-grid">${subjCardsHtml}</div>
 
@@ -575,7 +995,7 @@
           <div class="auto-upcoming-list" style="margin-top:8px;">${upcomingHtml}</div>
         </details>
         <details class="auto-details">
-          <summary>✅ Historial de clases auto-redactadas (${doneItems.length})</summary>
+          <summary>✅ Historial de clases redactadas (${doneItems.length})</summary>
           <div class="auto-upcoming-list" style="margin-top:8px;">${doneHtml}</div>
         </details>
       </div>
@@ -584,12 +1004,9 @@
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     bind("pm-watch-all", () => triggerWatch("ALL"));
     bind("pm-run-all", () => triggerRun("ALL"));
-    bind("pm-notify", () =>
-      callBridgeEndpoint("/api/auto-test-notify", {}, "Enviando notificación de prueba...", "🔔 Notificación enviada")
-    );
-    bind("pm-discover", () =>
-      callBridgeEndpoint("/api/auto-discover", {}, "Consultando tus asignaturas de Curso 2 en Prometeo...", "✓ Asignaturas detectadas y guardadas")
-    );
+    bind("pm-pdfs-all", () => triggerPdfs("ALL"));
+    bind("pm-notify", () => triggerTestNotify());
+    bind("pm-discover", () => triggerDiscover());
 
     const handleSaveSubj = (subj) => {
       const chk = body.querySelector(`.auto-toggle-subj[data-subj="${subj}"]`);
@@ -620,6 +1037,9 @@
     });
     body.querySelectorAll(".auto-watch-subj").forEach((btn) => {
       btn.addEventListener("click", () => triggerWatch(btn.dataset.subj));
+    });
+    body.querySelectorAll(".auto-pdfs-subj").forEach((btn) => {
+      btn.addEventListener("click", () => triggerPdfs(btn.dataset.subj));
     });
   }
 
@@ -656,6 +1076,7 @@
     openPanel: openModal,
     togglePanel: openModal,
     triggerWatch,
+    triggerPdfs,
     transcribeSingleClass,
     isLocalBridge: () => localBridgeAvailable,
   };

@@ -399,6 +399,71 @@
     </div>
   </div>
 
+  <!-- MODAL: Live Activity & Real-Time Markdown Builder -->
+  <div class="modal-backdrop hidden" id="modal-activity">
+    <div class="modal modal-activity">
+      <div class="act-header">
+        <div class="act-header-left">
+          <div class="act-title-row">
+            <h2 id="act-title">Proceso en marcha</h2>
+            <span class="act-status-pill is-running" id="act-status">⏳ En curso</span>
+            <span class="act-timer" id="act-timer">00:00</span>
+          </div>
+          <p class="act-subtitle" id="act-subtitle">Conectando con el motor local...</p>
+        </div>
+        <button type="button" class="icon-btn" id="act-x-btn" aria-label="Cerrar">×</button>
+      </div>
+
+      <!-- 4-step pipeline stepper (shown during transcription/redaction) -->
+      <div class="act-stepper hidden" id="act-stepper">
+        <div class="act-step" data-step="drive"><span class="step-num">1</span><span>Drive</span></div>
+        <div class="act-step-line"></div>
+        <div class="act-step" data-step="pdfs"><span class="step-num">2</span><span>PDFs</span></div>
+        <div class="act-step-line"></div>
+        <div class="act-step" data-step="gemini"><span class="step-num">3</span><span>Redacción IA</span></div>
+        <div class="act-step-line"></div>
+        <div class="act-step" data-step="saved"><span class="step-num">4</span><span>Obsidian</span></div>
+      </div>
+
+      <!-- Live metadata badges (model, PDFs reviewed, unit chosen + reason, word count) -->
+      <div class="act-meta hidden" id="act-meta"></div>
+      <div class="act-reason hidden" id="act-reason"></div>
+
+      <!-- Live Markdown Document Builder -->
+      <div class="act-md-section hidden" id="act-md-section">
+        <div class="act-md-bar">
+          <div class="act-md-bar-left">
+            <span class="act-md-label" id="act-md-label">Documento Markdown en directo</span>
+            <span class="act-md-counter" id="act-md-counter">0 palabras</span>
+          </div>
+          <div class="act-md-bar-right">
+            <div class="mini-segmented" id="act-md-mode">
+              <button type="button" class="mini-seg active" data-mdmode="preview">Vista previa</button>
+              <button type="button" class="mini-seg" data-mdmode="raw">Markdown</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" id="act-copy-md">📋 Copiar</button>
+          </div>
+        </div>
+        <div class="act-md-canvas" id="act-md-canvas"></div>
+      </div>
+
+      <!-- Live Console Log -->
+      <details class="act-log-wrap" id="act-log-wrap" open>
+        <summary class="act-log-summary">Registro en directo</summary>
+        <pre class="act-log-pre" id="act-log-pre"></pre>
+      </details>
+
+      <!-- Footer -->
+      <div class="act-footer">
+        <span class="act-saved-pill" id="act-saved-pill"></span>
+        <div class="act-footer-actions">
+          <a class="btn btn-sm btn-violet hidden" id="act-open-obsidian" href="#">🟣 Abrir en Obsidian</a>
+          <button type="button" class="btn btn-sm btn-primary" id="act-close-btn">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Mobile Quick-Add / Tools Sheet -->
   <div class="modal-backdrop hidden" id="modal-mobile-sheet">
     <div class="modal modal-sheet">

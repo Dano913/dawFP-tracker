@@ -99,6 +99,33 @@ function shouldKeepRecording(title, config) {
   return { keep: true, campus: config.campusFilter || "General" };
 }
 
+function scanLocalClassNotes(config, subj) {
+  const subjDir = path.join(config.vaultRoot, subj.folder);
+  const files = [];
+  const byDate = new Map();
+  if (!fs.existsSync(subjDir)) return { count: 0, files, byDate };
+  const noteRe = new RegExp(`^(U\\d+)C(\\d+)${subj.code}\\.md$`, "i");
+  for (const entry of fs.readdirSync(subjDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^U\d+$/i.test(entry.name)) continue;
+    const unitDir = path.join(subjDir, entry.name);
+    for (const f of fs.readdirSync(unitDir)) {
+      const m = f.match(noteRe);
+      if (!m) continue;
+      const rel = `${subj.folder}/${entry.name}/${f}`;
+      const info = { unit: m[1].toUpperCase(), seq: Number(m[2]), rel };
+      files.push(info);
+      try {
+        const head = fs.readFileSync(path.join(unitDir, f), "utf8").slice(0, 1200);
+        const d1 = head.match(/\b(\d{2})[\/\-](\d{2})[\/\-](20\d{2})\b/);
+        const d2 = head.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+        const ymd = d1 ? `${d1[3]}-${d1[2]}-${d1[1]}` : d2 ? `${d2[1]}-${d2[2]}-${d2[3]}` : null;
+        if (ymd && !byDate.has(ymd)) byDate.set(ymd, info);
+      } catch {}
+    }
+  }
+  return { count: files.length, files, byDate };
+}
+
 // ---------- Notifications (Desktop notify-send + Optional Mobile ntfy.sh) ----------
 
 async function sendNotification(title, body, clickUrl = LOCAL_URL) {
@@ -289,31 +316,190 @@ async function openPrometeoSession(cdp, origin) {
 
 // ---------- Prometeo & Google Drive Operations ----------
 
+const PROMETEO_API_BASE = "https://api.thepowermba.com";
+
+async function getPrometeoFirebaseToken(cdp, sessionId, allowReload = true) {
+  const readToken = () =>
+    evalInSession(
+      cdp,
+      sessionId,
+      `(async () => {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('firebaseLocalStorageDb');
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('firebaseLocalStorage')) return resolve(null);
+            const tx = db.transaction('firebaseLocalStorage', 'readonly');
+            const store = tx.objectStore('firebaseLocalStorage');
+            const getAll = store.getAll();
+            getAll.onsuccess = () => {
+              const entry = (getAll.result || []).find(x => x && x.value && x.value.stsTokenManager);
+              if (!entry) return resolve(null);
+              resolve({
+                accessToken: entry.value.stsTokenManager.accessToken || null,
+                expirationTime: entry.value.stsTokenManager.expirationTime || 0,
+              });
+            };
+            getAll.onerror = () => reject(getAll.error);
+          };
+        });
+      })()`
+    );
+
+  let tok = await readToken();
+  const isExpired = !tok || !tok.accessToken || (tok.expirationTime && Date.now() > tok.expirationTime - 60_000);
+  if (isExpired && allowReload) {
+    await cdp.send("Page.enable", {}, sessionId);
+    await cdp.send("Page.reload", {}, sessionId);
+    await new Promise((r) => setTimeout(r, 3000));
+    tok = await readToken();
+  }
+  if (!tok || !tok.accessToken) {
+    throw new Error("No se encontró sesión activa de Prometeo (Firebase token). Inicia sesión en app.thepowermba.com en Brave.");
+  }
+  return tok.accessToken;
+}
+
+const SUBJECT_MATCHERS = [
+  { key: "nube", re: /optativo|computaci[oó]n.*nube|arquitectura.*nube|estrategias\s+de\s+nube|\bcloud\b|\bmpo\b/i },
+  { key: "servidor", re: /entorno\s+servidor|\bdwes\b|servidores\s+de\s+aplicaciones|desarrollo\s+web.*servidor/i },
+  { key: "cliente", re: /entorno\s+cliente|\bdwec\b|arquitecturas.*cliente\s+web|desarrollo\s+web.*cliente/i },
+  { key: "despliegue", re: /despliegue\s+de\s+aplicaciones|\bdespliegue\b/i },
+  { key: "interfaces", re: /dise[ñn]o.*interfaces|interfaces\s+web|\bdiw\b|planificaci[oó]n\s+de\s+interfaces/i },
+  { key: "sostenib", re: /sostenibilidad|econom[ií]a\s+circular|\bods\b/i },
+  { key: "ipe", re: /itinerario\s+personal.*(ii|2)|empleabilidad.*(ii|2)|\bipe\s*(ii|2)\b|orientaci[oó]n\s+laboral.*ii/i },
+];
+
+function matchSubjectKey(name) {
+  const s = String(name || "");
+  for (const m of SUBJECT_MATCHERS) {
+    if (m.re.test(s)) return m.key;
+  }
+  return null;
+}
+
 async function discoverPrometeoPrograms(config) {
   const cdp = await connectBraveCDP(config);
   try {
     const { targetId, sessionId, created } = await openPrometeoSession(cdp, config.prometeoOrigin);
     try {
+      const token = await getPrometeoFirebaseToken(cdp, sessionId);
       const data = await evalInSession(
         cdp,
         sessionId,
         `(async () => {
-          const urls = ['/api/promotions', '/api/programs', '/api/me/programs', '/api/users/me'];
-          const out = {};
-          for (const u of urls) {
+          const headers = { Authorization: 'Bearer ' + ${JSON.stringify(token)}, Accept: 'application/json' };
+          const getJson = async (u) => {
             try {
-              const r = await fetch(u, { credentials: 'include' });
-              if (r.ok) out[u] = await r.json();
-            } catch {}
+              const r = await fetch(u, { headers });
+              return r.ok ? await r.json() : null;
+            } catch { return null; }
+          };
+
+          const me = await getJson('${PROMETEO_API_BASE}/api/users/me?active=true');
+          if (!me) throw new Error('No se pudo leer /api/users/me');
+
+          const rawPromos = me.promotions || me.user?.promotions || me.data?.promotions || [];
+          const results = [];
+
+          for (const p of rawPromos) {
+            const cohort = p.name || p.title || '';
+            const promoId = p._id || p.id || p.promotionId || '';
+            // Inspect nested objects for the actual subject/program title & id
+            const progObj = (p.program && typeof p.program === 'object') ? p.program
+                          : (p.course && typeof p.course === 'object') ? p.course
+                          : (p.product && typeof p.product === 'object') ? p.product
+                          : null;
+            let programId = (progObj && (progObj._id || progObj.id))
+                         || (typeof p.program === 'string' ? p.program : '')
+                         || p.programId || p.courseId || '';
+            let subjectName = (progObj && (progObj.name || progObj.title || progObj.shortName))
+                           || p.programName || p.courseName || p.displayName || '';
+
+            const isCurso2 = /2026|curso\s*2/i.test(cohort) || /2026|curso\s*2/i.test(subjectName);
+            let workingId = '';
+
+            // For Curso 2 (2026) entries, fetch promotion detail if subject name is missing or generic
+            if (isCurso2 && (!subjectName || subjectName === cohort)) {
+              const det = promoId ? await getJson('${PROMETEO_API_BASE}/api/promotions/' + promoId) : null;
+              if (det) {
+                const dp = (det.program && typeof det.program === 'object') ? det.program : null;
+                subjectName = (dp && (dp.name || dp.title)) || det.programName || det.title || det.courseName || det.name || subjectName;
+                if (!programId) {
+                  programId = (dp && (dp._id || dp.id)) || (typeof det.program === 'string' ? det.program : '') || det.programId || '';
+                }
+              }
+            }
+
+            // Also check /api/promotions/<id>/modules for Curso 2 to find the exact working ID AND read module titles
+            let modTitles = [];
+            if (isCurso2) {
+              for (const cand of [programId, promoId].filter(Boolean)) {
+                const mods = await getJson('${PROMETEO_API_BASE}/api/promotions/' + cand + '/modules');
+                const mArr = Array.isArray(mods) ? mods : (mods && (mods.data || mods.modules));
+                if (Array.isArray(mArr) && mArr.length > 0) {
+                  workingId = cand;
+                  modTitles = mArr.slice(0, 6).map(m => m.name || m.title || '').filter(Boolean);
+                  break;
+                }
+              }
+            }
+
+            results.push({
+              cohort,
+              subjectName: subjectName || cohort,
+              modTitles,
+              promoId,
+              programId,
+              workingId: workingId || programId || promoId,
+              isCurso2,
+            });
           }
-          const links = Array.from(document.querySelectorAll('a[href*="/programs/"]')).map(a => ({
-            href: a.getAttribute('href'),
-            text: (a.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 120)
-          }));
-          return { origin: location.href, domLinks: links, api: out };
+          // Also inspect top-level me.programs if present
+          const topPrograms = Array.isArray(me.programs) ? me.programs.map(pr => ({
+            id: pr._id || pr.id || '',
+            name: pr.name || pr.title || '',
+          })) : [];
+          return { total: results.length, results, topPrograms };
         })()`
       );
-      console.log(JSON.stringify(data, null, 2));
+
+      const curso2 = (data.results || []).filter((r) => r.isCurso2);
+      console.log(`🎓 Promociones Curso 2 (2026) encontradas: ${curso2.length} (de ${data.total} totales)\n`);
+
+      let assigned = 0;
+      const unmatched = [];
+      for (const r of curso2) {
+        const searchBlob = `${r.subjectName} | ${(r.modTitles || []).join(" | ")}`;
+        const key = matchSubjectKey(searchBlob);
+        const idToUse = r.workingId || r.programId || r.promoId;
+        if (key && config.subjects[key] && idToUse) {
+          config.subjects[key].promotionId = idToUse;
+          assigned++;
+          const hint = r.modTitles?.[0] ? ` · ${r.modTitles[0]}` : "";
+          console.log(`  ✓ ${config.subjects[key].name} ← "${r.subjectName}"${hint}`);
+          console.log(`    ID guardado: ${idToUse}`);
+        } else {
+          unmatched.push(r);
+        }
+      }
+
+      if (assigned > 0) {
+        writeJson(CONFIG_PATH, config);
+        const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
+        runSync(config, state, false);
+        console.log(`\n✅ ${assigned} asignatura(s) colocadas automáticamente en sus casillas.`);
+      } else {
+        console.log("\n⚠ No se pudo emparejar automáticamente ningún nombre.");
+      }
+
+      if (unmatched.length) {
+        console.log("\nOtras promociones 2026 detectadas (sin asignar):");
+        for (const u of unmatched) {
+          console.log(`  • ${u.subjectName} [${(u.modTitles || []).slice(0, 2).join(" / ") || u.cohort}] → id=${u.workingId}`);
+        }
+      }
     } finally {
       if (created) await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
     }
@@ -323,18 +509,23 @@ async function discoverPrometeoPrograms(config) {
 }
 
 async function fetchPrometeoRecordings(cdp, sessionId, promotionId, moduleMatch) {
+  const token = await getPrometeoFirebaseToken(cdp, sessionId);
   const script = `(async () => {
-    const getJson = async (u) => {
-      const r = await fetch(u, { credentials: 'include' });
-      if (!r.ok) throw new Error('HTTP ' + r.status + ' en ' + u);
+    const headers = { Authorization: 'Bearer ' + ${JSON.stringify(token)}, Accept: 'application/json' };
+    const getJson = async (path) => {
+      const url = '${PROMETEO_API_BASE}' + path;
+      const r = await fetch(url, { headers });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' en ' + url);
       return r.json();
     };
     const mods = await getJson('/api/promotions/${promotionId}/modules');
     const modList = Array.isArray(mods) ? mods : (mods.data || mods.modules || []);
-    const targetMod = modList.find(m => (m.title || m.name || '').toLowerCase().includes(${JSON.stringify(
-      (moduleMatch || "Clases Grabadas").toLowerCase()
-    )}));
-    if (!targetMod) return { error: 'Módulo no encontrado', modules: modList.map(m => m.title || m.name) };
+    const matchLower = ${JSON.stringify((moduleMatch || "Clases Grabadas").toLowerCase())};
+    let targetMod = modList.find(m => (m.title || m.name || '').toLowerCase().includes(matchLower));
+    if (!targetMod) {
+      targetMod = modList.find(m => /clases?\\s+grabadas?|grabaciones/i.test(m.title || m.name || ''));
+    }
+    if (!targetMod) return { error: 'Módulo de Clases Grabadas no encontrado', modules: modList.map(m => m.title || m.name) };
     const modId = targetMod._id || targetMod.id;
     const lessonsRes = await getJson('/api/promotions/${promotionId}/modules/' + modId + '/lessons');
     const lessons = Array.isArray(lessonsRes) ? lessonsRes : (lessonsRes.data || lessonsRes.lessons || []);
@@ -396,14 +587,6 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
       if (m) {
         timedTextBaseUrl = m[1].replace(/\\u0026/g, "&").replace(/\\\//g, "/");
       }
-      if (timedTextBaseUrl && !timedTextBaseUrl.includes("lang=")) {
-        const langM = rawBody.match(/"languageCode"\s*:\s*"(es[^"]*)"/);
-        const lang = langM ? langM[1] : "es";
-        const sep = timedTextBaseUrl.includes("?") ? "&" : "?";
-        timedTextBaseUrl += `${sep}lang=${encodeURIComponent(lang)}&kind=asr&fmt=json3`;
-      } else if (timedTextBaseUrl && !timedTextBaseUrl.includes("fmt=")) {
-        timedTextBaseUrl += "&fmt=json3";
-      }
     }
 
     if (!timedTextBaseUrl) {
@@ -414,9 +597,30 @@ async function extractDriveTranscriptViaCDP(cdp, fileId) {
       cdp,
       sessionId,
       `(async () => {
-        const r = await fetch(${JSON.stringify(timedTextBaseUrl)}, { credentials: 'include' });
-        if (!r.ok) throw new Error('HTTP ' + r.status + ' obteniendo timedtext');
-        return r.json();
+        const base = ${JSON.stringify(timedTextBaseUrl)};
+        const sep = base.includes('?') ? '&' : '?';
+        let lang = 'es';
+        let isAsr = true;
+        try {
+          const listResp = await fetch(base + sep + 'type=list&tlangs=1&asrs=1&v=${fileId}', { credentials: 'include' });
+          if (listResp.ok) {
+            const listXml = await listResp.text();
+            const esMatch = listXml.match(/<track[^>]+lang_code="(es[^"]*)"[^>]*>/) ||
+                            listXml.match(/<track[^>]+lang_code="([^"]+)"[^>]*>/);
+            if (esMatch) {
+              lang = esMatch[1];
+              isAsr = /kind="asr"/.test(esMatch[0]);
+            }
+          }
+        } catch {}
+        const trackUrl = base + sep + 'type=track&lang=' + encodeURIComponent(lang) + (isAsr ? '&kind=asr' : '') + '&fmt=json3';
+        const r = await fetch(trackUrl, { credentials: 'include' });
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' obteniendo timedtext (' + lang + ')');
+        const raw = await r.text();
+        if (!raw || !raw.trim()) {
+          throw new Error('Google Drive todavía no ha generado los subtítulos automáticos de este vídeo; inténtalo de nuevo en unos minutos.');
+        }
+        return JSON.parse(raw);
       })()`
     );
 
@@ -507,6 +711,25 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
               updatedAt: nowISO(),
             };
             console.log(`  ⊘ Ignorada (${filterRes.campus}): ${title}`);
+            continue;
+          }
+
+          // Check if a local .md note for this exact date already exists in Obsidian
+          const localNotes = scanLocalClassNotes(config, subj);
+          const matchedLocal = date ? localNotes.byDate.get(date) : null;
+          if (matchedLocal) {
+            state.records[fileId] = {
+              subject: subjKey,
+              date: date || "",
+              campus: filterRes.campus,
+              title,
+              driveUrl,
+              status: "done",
+              unit: matchedLocal.unit,
+              docPath: matchedLocal.rel,
+              updatedAt: nowISO(),
+            };
+            console.log(`  ✓ Ya redactada en disco (${matchedLocal.rel}): ${title}`);
             continue;
           }
 
@@ -640,8 +863,17 @@ async function redactWithGemini(config, subj, rec, transcriptText, pdfSummaries)
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY no configurada en tracker_clases/.env");
   }
-  const model = process.env.GEMINI_MODEL || config.geminiModel || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "gemini-3.6-flash";
+  const candidateModels = [...new Set([
+    primaryModel,
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-flash-latest",
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash-lite",
+  ])];
 
   const prompt = `Eres un redactor técnico experto en apuntes de FP DAW 2.º para Obsidian.
 Tu tarea tiene dos partes a partir de la transcripción real de una clase grabada de "${subj.name}" (grupo Caja Mágica, fecha ${rec.date || "desconocida"}):
@@ -667,41 +899,63 @@ ${rec.title}
 TRANSCRIPCIÓN REAL DE LA CLASE:
 ${transcriptText}
 
-Devuelve EXCLUSIVAMENTE un JSON válido con esta forma exacta:
-{
-  "unit": "U1",
-  "topicTitle": "Título corto de la sesión",
-  "markdown": "# ..."
-}`;
+FORMATO DE SALIDA OBLIGATORIO (texto plano Markdown, SIN envolver en bloque de código \`\`\` ni JSON):
+Empieza EXACTAMENTE con estas 3 líneas de cabecera y luego el documento Markdown completo:
+UNIT: U<N>
+TOPIC: <Título corto de la sesión>
+===MARKDOWN===
+# ${subj.name}
+...`;
 
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.25,
-        responseMimeType: "application/json",
-      },
-    }),
+  const bodyStr = JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.25,
+    },
   });
 
-  if (!resp.ok) {
+  let data = null;
+  let lastErr = null;
+  for (const model of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: bodyStr,
+    });
+    if (resp.ok) {
+      data = await resp.json();
+      console.log(`  🤖 Modelo usado: ${model}`);
+      break;
+    }
     const errText = await resp.text();
-    throw new Error(`Gemini API HTTP ${resp.status}: ${errText.slice(0, 300)}`);
+    lastErr = `Gemini API HTTP ${resp.status} (${model}): ${errText.slice(0, 220)}`;
+    if ([404, 429, 500, 502, 503, 504].includes(resp.status)) {
+      console.log(`  ↻ ${model} devolvió HTTP ${resp.status}, probando siguiente modelo...`);
+      continue;
+    }
+    throw new Error(lastErr);
   }
-
-  const data = await resp.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!data) throw new Error(lastErr || "No se pudo obtener respuesta de Gemini API");
+  const rawText = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
   if (!rawText) throw new Error("Respuesta vacía de Gemini API");
-  const parsed = JSON.parse(rawText);
-  if (!parsed.unit || !/^U\d+$/i.test(parsed.unit) || !parsed.markdown) {
-    throw new Error("JSON devuelto por Gemini incompleto o unidad inválida");
+
+  const unitMatch = rawText.match(/^UNIT:\s*(U\d+)\b/im);
+  const topicMatch = rawText.match(/^TOPIC:\s*(.+)$/im);
+  const sepIdx = rawText.indexOf("===MARKDOWN===");
+  let markdown = sepIdx !== -1 ? rawText.slice(sepIdx + "===MARKDOWN===".length).trim() : rawText;
+  markdown = markdown.replace(/^```(?:markdown|md)?\s*\n/i, "").replace(/\n```\s*$/, "").trim();
+
+  const unit = unitMatch ? unitMatch[1].toUpperCase() : null;
+  const fallbackUnit = markdown.match(/##\s+Unidad\s+(\d+)/i);
+  const finalUnit = unit || (fallbackUnit ? `U${fallbackUnit[1]}` : null);
+  if (!finalUnit || !markdown || markdown.length < 200) {
+    throw new Error("Respuesta de Gemini incompleta o sin unidad identificable");
   }
   return {
-    unit: parsed.unit.toUpperCase(),
-    topicTitle: parsed.topicTitle || rec.title,
-    markdown: parsed.markdown,
+    unit: finalUnit,
+    topicTitle: (topicMatch ? topicMatch[1].trim() : "") || rec.title,
+    markdown,
   };
 }
 
@@ -827,6 +1081,7 @@ function runSync(config, state, doPublish = false) {
   const subjectsSummary = {};
   for (const [k, s] of Object.entries(config.subjects || {})) {
     const subjItems = items.filter((i) => i.subject === k);
+    const localNotes = scanLocalClassNotes(config, s);
     subjectsSummary[k] = {
       name: s.name,
       folder: s.folder,
@@ -834,6 +1089,7 @@ function runSync(config, state, doPublish = false) {
       promotionId: s.promotionId || "",
       enabled: Boolean(s.enabled && s.promotionId),
       rawEnabled: Boolean(s.enabled),
+      localMdCount: localNotes.count,
       done: subjItems.filter((i) => i.status === "done").length,
       detected: subjItems.filter((i) => i.status === "detected").length,
       pending: subjItems.filter((i) => i.status === "pending_redaction").length,
@@ -1030,6 +1286,44 @@ function startLocalServer(port = 4173) {
         return;
       }
       spawnSelf(["--discover"], res, setRunning);
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-mark-done" && req.method === "POST") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      try {
+        const parsed = JSON.parse(body || "{}");
+        const config = readJson(CONFIG_PATH, null);
+        const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
+        let marked = 0;
+        if (parsed.fileId) {
+          const rec = state.records[String(parsed.fileId)];
+          if (!rec) throw new Error("Grabación no encontrada");
+          rec.status = "done";
+          rec.manualBaseline = true;
+          rec.updatedAt = nowISO();
+          marked = 1;
+        } else {
+          const targetSubj = parsed.subject && parsed.subject !== "ALL" ? String(parsed.subject) : null;
+          for (const rec of Object.values(state.records || {})) {
+            if (targetSubj && rec.subject !== targetSubj) continue;
+            if (rec.status === "detected" || rec.status === "pending_redaction" || rec.status === "error") {
+              rec.status = "done";
+              rec.manualBaseline = true;
+              rec.updatedAt = nowISO();
+              marked++;
+            }
+          }
+        }
+        writeJson(STATE_PATH, state);
+        if (config) runSync(config, state, false);
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, marked }));
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
       return;
     }
 

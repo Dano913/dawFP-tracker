@@ -9,7 +9,7 @@
     "/home/dano/.config/google-chrome/DevToolsActivePort"
   ],
   "prometeoOrigin": "https://app.thepowermba.com",
-  "geminiModel": "gemini-2.5-flash",
+  "geminiModel": "gemini-3.6-flash",
   "subjects": {
     "nube": {
       "enabled": true,
@@ -20,19 +20,19 @@
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "servidor": {
-      "enabled": true,
+      "enabled": false,
       "name": "Entorno Servidor",
       "folder": "entornoServidor",
       "code": "ES",
-      "promotionId": "67bd8e102ecfe90be9bfae31",
+      "promotionId": "",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "cliente": {
-      "enabled": false,
+      "enabled": true,
       "name": "Entorno Cliente",
       "folder": "entornoCliente",
       "code": "EC",
-      "promotionId": "",
+      "promotionId": "67bd8e102ecfe90be9bfae31",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "despliegue": {

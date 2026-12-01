@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-11-30T23:13:54",
+  "generatedAt": "2026-12-01T01:08:53",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -39,6 +39,7 @@ window.TRACKER_FILES = {
     "computacionNube/U3/U3C1CN.md",
     "computacionNube/U3/pdfPROM.pdf",
     "computacionNube/U4/pdfPROM.pdf",
+    "computacionNube/U5/U5C1CN.md",
     "computacionNube/U5/pdfPROM.pdf",
     "computacionNube/U6/U6C1CN.md",
     "computacionNube/U6/U6C2CN.md",
@@ -84,6 +85,7 @@ window.TRACKER_FILES = {
     "entornoCliente/U6/U6C6EC.md",
     "entornoCliente/U6/U6C7EC.md",
     "entornoCliente/U6/U6C8EC.md",
+    "entornoCliente/U6/U6C9EC.md",
     "entornoCliente/U6/pdfPROM.pdf",
     "entornoCliente/U7/U7C1EC.md",
     "entornoCliente/U7/U7C2EC.md",

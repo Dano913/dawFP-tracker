@@ -233,12 +233,13 @@
 
   function resolveSessionDoc(s) {
     const autoPath = computeAutoDocPath(s);
+    const autoRecDoc = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`)?.docPath || "";
     const customPath = (s.rec?.doc || "").trim();
-    const path = customPath || autoPath;
-    if (!path) return { path: "", autoPath: "", exists: false, isCustom: false, mode: "unset" };
+    const path = customPath || autoRecDoc || autoPath;
+    if (!path) return { path: "", autoPath: autoRecDoc || autoPath, exists: false, isCustom: false, mode: "unset" };
     const exists = KNOWN_FILES.has(path);
     const mode = exists || !/\.md$/i.test(path) ? "open" : "new";
-    return { path, autoPath, exists, isCustom: Boolean(customPath), mode };
+    return { path, autoPath: autoRecDoc || autoPath, exists, isCustom: Boolean(customPath), mode };
   }
 
   let docModalSession = null;
@@ -443,6 +444,10 @@
       } else {
         if (skipped) return false;
         if (ui.status === "PENDING" && isDone) return false;
+        if (ui.status === "AUTO_NEW") {
+          const ar = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
+          if (!ar || (ar.status !== "detected" && ar.status !== "pending_redaction" && ar.status !== "error")) return false;
+        }
         if (ui.status === "NO_R" && r) return false;
         if (ui.status === "R_NO_P" && (!r || p)) return false;
         if (ui.status === "NO_P" && p) return false;
@@ -709,7 +714,16 @@
     const wrap = document.getElementById(containerId);
     wrap.replaceChildren();
 
-    const mkChip = (key, label, dotColor) => {
+    const newBySubj = {};
+    if (containerId === "subject-chips") {
+      for (const it of AUTO_DATA.items || []) {
+        if (it.status === "detected" || it.status === "pending_redaction") {
+          newBySubj[it.subject] = (newBySubj[it.subject] || 0) + 1;
+        }
+      }
+    }
+
+    const mkChip = (key, label, dotColor, newCount = 0) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "subj-chip" + (activeKey === key ? " active" : "");
@@ -720,13 +734,21 @@
         btn.appendChild(dot);
       }
       btn.appendChild(document.createTextNode(label));
+      if (newCount > 0) {
+        const badge = document.createElement("span");
+        badge.className = "chip-new-badge";
+        badge.textContent = `${newCount} 🆕`;
+        badge.title = `${newCount} vídeo(s) nuevo(s) en Prometeo`;
+        btn.appendChild(badge);
+      }
       btn.addEventListener("click", () => onPick(key));
       return btn;
     };
 
-    wrap.appendChild(mkChip("ALL", "Todas las asignaturas", null));
+    const totalNew = Object.values(newBySubj).reduce((a, b) => a + b, 0);
+    wrap.appendChild(mkChip("ALL", "Todas las asignaturas", null, totalNew));
     for (const [key, subj] of Object.entries(DATA.subjects)) {
-      wrap.appendChild(mkChip(key, subj.short, subj.bar));
+      wrap.appendChild(mkChip(key, subj.short, subj.bar, newBySubj[key] || 0));
     }
   }
 
@@ -967,21 +989,21 @@
     return n;
   }
 
-  function applyAutoTranscribedToSessions(allSessions) {
+  function applyAutoTranscribedToSessions(allSessions, silent = false) {
     let applied = 0;
     for (const s of allSessions) {
       if (s.rec.skipped) continue;
       const autoRec = AUTO_BY_SUBJ_DATE.get(`${s.subject}__${s.date}`);
-      if (!autoRec || autoRec.status !== "done") continue;
+      if (!autoRec || autoRec.status !== "done" || !autoRec.docPath) continue;
       const needs = !s.rec.r || (autoRec.unit && !s.rec.unit) || (autoRec.docPath && !s.rec.doc);
       if (!needs) continue;
       const patch = { r: true };
       if (autoRec.unit && !s.rec.unit) patch.unit = autoRec.unit;
-      if (autoRec.docPath) patch.doc = autoRec.docPath;
+      if (autoRec.docPath && !s.rec.doc) patch.doc = autoRec.docPath;
       updateRecord(s.id, patch);
       applied++;
     }
-    if (applied > 0) renderAll();
+    if (applied > 0 && !silent) renderAll();
     return applied;
   }
 
@@ -2628,6 +2650,8 @@
       },
     });
   }
+  // Automatically link & mark completed auto-transcribed notes on load
+  applyAutoTranscribedToSessions(generateSessions(new Date()), true);
   renderAll();
   setInterval(() => renderAll(true), 60000);
 })();

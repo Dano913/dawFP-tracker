@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-11-30T21:15:51.255Z",
-  "lastScanAt": "2026-11-30T19:06:00+01:00",
-  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
+  "lastRunAt": "2026-12-01T00:07:14.000Z",
+  "lastScanAt": "2026-11-30T23:46:06.465Z",
+  "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -107,53 +107,428 @@
       "unit": "U6",
       "docPath": "computacionNube/U6/U6C2CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
+    },
+    "1SXPSM2ZgLPUfQK1GMFDSocFjqNJifNtB": {
+      "subject": "cliente",
+      "date": "2026-09-10",
+      "campus": "Arturo Soria",
+      "title": "1. Clase 10/09/2026. Arturo Soria. Sesión 0: Presentación.",
+      "driveUrl": "https://drive.google.com/file/d/1SXPSM2ZgLPUfQK1GMFDSocFjqNJifNtB/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T23:08:13.811Z"
+    },
+    "1nxsyIopdO22GkXObDpKpQRD8aWf779Ft": {
+      "subject": "cliente",
+      "date": "2026-09-11",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 11/09/2026. Caja Mágica. Sesión 0. Introducción.",
+      "driveUrl": "https://drive.google.com/file/d/1nxsyIopdO22GkXObDpKpQRD8aWf779Ft/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.814Z",
+      "updatedAt": "2026-11-30T23:08:13.814Z"
+    },
+    "1qwS_rTNUJTZCq65Usz0diB9s0Pq1L6mV": {
+      "subject": "cliente",
+      "date": "2026-09-14",
+      "campus": "Arturo Soria",
+      "title": "3. Clase 14/09/2026. Arturo Soria. Sesión 1- Tema 1. Desarrollo servidos vs desarrollo cliente.",
+      "driveUrl": "https://drive.google.com/file/d/1qwS_rTNUJTZCq65Usz0diB9s0Pq1L6mV/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T23:08:13.814Z"
+    },
+    "19OYJy54MoLttjmGbzYi3MZCDT5HGI6OE": {
+      "subject": "cliente",
+      "date": "2026-09-15",
+      "campus": "Caja Mágica",
+      "title": "4. Clase 15/09/2026. Caja Mágica. Arquitecturas y tecnologías del cliente web Sesión 1. Comprendiendo el tratamiento del DOM desde JS. Web1(I)",
+      "driveUrl": "https://drive.google.com/file/d/19OYJy54MoLttjmGbzYi3MZCDT5HGI6OE/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.816Z",
+      "updatedAt": "2026-11-30T23:08:13.816Z"
+    },
+    "1Ljh7m2fLxm_FpYFuVcJZWorAebXpEW9-": {
+      "subject": "cliente",
+      "date": "2026-09-17",
+      "campus": "Arturo Soria",
+      "title": "5. Clase 17/09/2026. Arturo Soria. Sesión 3 FastCGI y PHP-fpm.",
+      "driveUrl": "https://drive.google.com/file/d/1Ljh7m2fLxm_FpYFuVcJZWorAebXpEW9-/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T23:08:13.816Z"
+    },
+    "1K_6EOdwPt5icjn7RwzQKPraxy-Vmhig4": {
+      "subject": "cliente",
+      "date": "2026-09-21",
+      "campus": "Arturo Soria",
+      "title": "6. Clase 21/09/2026. Arturo Soria. Tema 1 Arquitecturas web y el servidor web.",
+      "driveUrl": "https://drive.google.com/file/d/1K_6EOdwPt5icjn7RwzQKPraxy-Vmhig4/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T23:08:13.816Z"
+    },
+    "1awtMx5BuI2I_zPg22L6BQ228vklZKAes": {
+      "subject": "cliente",
+      "date": "2026-09-24",
+      "campus": "Arturo Soria",
+      "title": "7. Clase 24/09/2026. Arturo Soria.  Introducción a JS.",
+      "driveUrl": "https://drive.google.com/file/d/1awtMx5BuI2I_zPg22L6BQ228vklZKAes/view",
+      "status": "ignored_campus",
+      "updatedAt": "2026-11-30T23:08:13.816Z"
+    },
+    "19X8SwIKCAniy7Nq1pMtpvb1cPwultR3d": {
+      "subject": "cliente",
+      "date": "2026-09-22",
+      "campus": "Caja Mágica",
+      "title": "1. Clase 22/09/2026. Caja Mágica. Fundamentos del lenguaje: sintaxis y sentencias Sesión 2. Constantes y Variables. Tipos. (Peladillos Eladio I).",
+      "driveUrl": "https://drive.google.com/file/d/19X8SwIKCAniy7Nq1pMtpvb1cPwultR3d/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.817Z",
+      "updatedAt": "2026-11-30T23:08:13.817Z"
+    },
+    "1bc2Gx5fGggponehVDjP0RQ-3C04LIVqm": {
+      "subject": "cliente",
+      "date": "2026-09-25",
+      "campus": "Caja Mágica",
+      "title": "2. Clase 25/09/2026. Caja Mágica. Fundamentos del lenguaje: sintaxis y sentencias Sesión 2. Operaciones. Concatenaciones. Comparaciones. (Peladillos Eladio II).",
+      "driveUrl": "https://drive.google.com/file/d/1bc2Gx5fGggponehVDjP0RQ-3C04LIVqm/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.818Z",
+      "updatedAt": "2026-11-30T23:08:13.818Z"
+    },
+    "1kPJhnEvt6idZtd-c6m8abZzQq73XwmiA": {
+      "subject": "cliente",
+      "date": "2026-09-29",
+      "campus": "Caja Mágica",
+      "title": "1. [29-09-2026]  DAW 2.º Caja Mágica - 0612 DWEC Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1kPJhnEvt6idZtd-c6m8abZzQq73XwmiA/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.819Z",
+      "updatedAt": "2026-11-30T23:08:13.819Z"
+    },
+    "1nlbuzAzhPgi3rtYk6ITuh5Sc4sotsZ4o": {
+      "subject": "cliente",
+      "date": "2026-10-02",
+      "campus": "Caja Mágica",
+      "title": "1. [02-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1nlbuzAzhPgi3rtYk6ITuh5Sc4sotsZ4o/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.820Z",
+      "updatedAt": "2026-11-30T23:08:13.820Z"
+    },
+    "1nRbGcJIUFDbPIYyUo090vF0jVI5US6Hw": {
+      "subject": "cliente",
+      "date": "2026-10-06",
+      "campus": "Caja Mágica",
+      "title": "1. [06-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1nRbGcJIUFDbPIYyUo090vF0jVI5US6Hw/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.821Z",
+      "updatedAt": "2026-11-30T23:08:13.821Z"
+    },
+    "19EdIwn7G1Kv-2zQOMpexIv-xBnUVYkGq": {
+      "subject": "cliente",
+      "date": "2026-10-09",
+      "campus": "Caja Mágica",
+      "title": "1. [09-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/19EdIwn7G1Kv-2zQOMpexIv-xBnUVYkGq/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.822Z",
+      "updatedAt": "2026-11-30T23:08:13.822Z"
+    },
+    "1TnDEVD5oJNC-SFzYP-rMWSU7wvrsKmHw": {
+      "subject": "cliente",
+      "date": "2026-10-13",
+      "campus": "Caja Mágica",
+      "title": "1. [13-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1TnDEVD5oJNC-SFzYP-rMWSU7wvrsKmHw/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.823Z",
+      "updatedAt": "2026-11-30T23:08:13.823Z"
+    },
+    "1fGMJkgQJUZ2r0PGjRhtqOE9oUJdsIbLA": {
+      "subject": "cliente",
+      "date": "2026-10-16",
+      "campus": "Caja Mágica",
+      "title": "1. [16-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1fGMJkgQJUZ2r0PGjRhtqOE9oUJdsIbLA/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.824Z",
+      "updatedAt": "2026-11-30T23:08:13.824Z"
+    },
+    "1YhnJ1gI5jFRl68F_Ox597vBMg6jOFskN": {
+      "subject": "cliente",
+      "date": "2026-10-20",
+      "campus": "Caja Mágica",
+      "title": "1. [20-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1YhnJ1gI5jFRl68F_Ox597vBMg6jOFskN/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.825Z",
+      "updatedAt": "2026-11-30T23:08:13.825Z"
+    },
+    "1UT-8Sjc0ocFntLOntlQk3YhxnLpbcJr2": {
+      "subject": "cliente",
+      "date": "2026-10-23",
+      "campus": "Caja Mágica",
+      "title": "1. [23-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1UT-8Sjc0ocFntLOntlQk3YhxnLpbcJr2/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.826Z",
+      "updatedAt": "2026-11-30T23:08:13.826Z"
+    },
+    "1ITg6srF3UO6PJkG_atN-8Atu8hxuW54V": {
+      "subject": "cliente",
+      "date": "2026-10-27",
+      "campus": "Caja Mágica",
+      "title": "1. [27-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1ITg6srF3UO6PJkG_atN-8Atu8hxuW54V/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.827Z",
+      "updatedAt": "2026-11-30T23:08:13.827Z"
+    },
+    "1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK": {
+      "subject": "cliente",
+      "date": "2026-10-30",
+      "campus": "Caja Mágica",
+      "title": "1. [30-10-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.829Z",
+      "updatedAt": "2026-11-30T23:08:13.829Z"
+    },
+    "1j86e3N1N2-amIRIsgziHoMRFXw0nKIaq": {
+      "subject": "cliente",
+      "date": "2026-11-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1j86e3N1N2-amIRIsgziHoMRFXw0nKIaq/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.829Z",
+      "updatedAt": "2026-11-30T23:08:13.829Z"
+    },
+    "1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX": {
+      "subject": "cliente",
+      "date": "2026-11-06",
+      "campus": "Caja Mágica",
+      "title": "1. [06-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.830Z",
+      "updatedAt": "2026-11-30T23:08:13.830Z"
+    },
+    "1bJWupp342TAwqTem3yCI-A7W9QV6AIDW": {
+      "subject": "cliente",
+      "date": "2026-11-10",
+      "campus": "Caja Mágica",
+      "title": "1. [10-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1bJWupp342TAwqTem3yCI-A7W9QV6AIDW/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.832Z",
+      "updatedAt": "2026-11-30T23:08:13.832Z"
+    },
+    "1h4mW7WY-ZRkC984Oz_3_m8myBlRGTLIr": {
+      "subject": "cliente",
+      "date": "2026-11-13",
+      "campus": "Caja Mágica",
+      "title": "1. [13-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1h4mW7WY-ZRkC984Oz_3_m8myBlRGTLIr/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.833Z",
+      "updatedAt": "2026-11-30T23:08:13.833Z"
+    },
+    "1j-3bIUdQ91ljYO7DCf_FDZ6FhqtUBCkn": {
+      "subject": "cliente",
+      "date": "2026-11-17",
+      "campus": "Caja Mágica",
+      "title": "1. [17-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1j-3bIUdQ91ljYO7DCf_FDZ6FhqtUBCkn/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.834Z",
+      "updatedAt": "2026-11-30T23:08:13.834Z"
+    },
+    "1HWfTbg7_twP1KJt5BwTc3J2j4uqbCRzx": {
+      "subject": "cliente",
+      "date": "2026-11-20",
+      "campus": "Caja Mágica",
+      "title": "1. [20-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1HWfTbg7_twP1KJt5BwTc3J2j4uqbCRzx/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.835Z",
+      "updatedAt": "2026-11-30T23:08:13.835Z"
+    },
+    "1spBK0rPPTql5Wm6A961_xh7KcHlaZBPh": {
+      "subject": "cliente",
+      "date": "2026-11-24",
+      "campus": "Caja Mágica",
+      "title": "1. [24-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1spBK0rPPTql5Wm6A961_xh7KcHlaZBPh/view",
+      "status": "detected",
+      "detectedAt": "2026-11-30T23:08:13.835Z",
+      "updatedAt": "2026-11-30T23:08:13.835Z"
+    },
+    "1P1TICzb96MVZpTl5_P1VE_3s08ymey5T": {
+      "subject": "cliente",
+      "date": "2026-11-27",
+      "campus": "Caja Mágica",
+      "title": "1. [27-11-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1P1TICzb96MVZpTl5_P1VE_3s08ymey5T/view",
+      "status": "done",
+      "detectedAt": "2026-11-30T23:08:13.836Z",
+      "updatedAt": "2026-12-01T00:07:44.821Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-11-27_1P1TICzb96MVZpTl5_P1VE_3s08ymey5T.txt",
+      "transcriptChars": 52370,
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C9EC.md",
+      "topicTitle": "Eventos de formulario, API de validación nativa HTML5 y accesibilidad con ARIA"
+    },
+    "1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx": {
+      "subject": "nube",
+      "date": "2026-11-30",
+      "campus": "Caja Mágica",
+      "title": "1. [30-11-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx/view",
+      "status": "done",
+      "detectedAt": "2026-11-30T23:09:50.781Z",
+      "updatedAt": "2026-11-30T23:41:01.439Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/nube_2026-11-30_1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx.txt",
+      "transcriptChars": 56248,
+      "unit": "U5",
+      "docPath": "computacionNube/U5/U5C1CN.md",
+      "topicTitle": "Cómputo en AWS: Instancias EC2, AMIs, Tipos de Instancia y Almacenamiento Persistente (EBS y EFS)"
     }
   },
   "upcoming": [
     {
-      "subject": "nube",
-      "date": "2026-11-30",
-      "title": "7. [30-11-2026] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "subject": "cliente",
+      "date": "2026-12-01",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2026-12-04",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2026-12-11",
+      "title": "1. [11-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2026-12-15",
+      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2026-12-18",
+      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2026-12-22",
+      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-12",
+      "title": "1. [12-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-15",
+      "title": "1. [15-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-19",
+      "title": "1. [19-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-22",
+      "title": "1. [22-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-26",
+      "title": "1. [26-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-01-29",
+      "title": "1. [29-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-02",
+      "title": "1. [02-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-05",
+      "title": "1. [05-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-09",
+      "title": "1. [09-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-16",
+      "title": "1. [16-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-19",
+      "title": "1. [19-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-23",
+      "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
+    },
+    {
+      "subject": "cliente",
+      "date": "2027-02-26",
+      "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
     {
       "subject": "nube",
       "date": "2026-12-14",
-      "title": "8. [14-12-2026] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [14-12-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2026-12-21",
-      "title": "9. [21-12-2026] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-01-11",
-      "title": "10. [11-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [11-01-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-01-18",
-      "title": "11. [18-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [18-01-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-01-25",
-      "title": "12. [25-01-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [25-01-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-02-01",
-      "title": "13. [01-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [01-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-02-08",
-      "title": "14. [08-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [08-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
     {
       "subject": "nube",
       "date": "2027-02-22",
-      "title": "15. [22-02-2027] DAW 2.º Caja Mágica - Módulo profesional optativo"
+      "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     }
   ]
 }

@@ -152,9 +152,39 @@
       const res = await resp.json();
       liveLogs = res.logs || (res.ok ? "Completado." : res.error || "Error.");
       if (res.ok) {
-        ctx.showToast(okMsg);
-        if (endpoint !== "/api/auto-discover" && endpoint !== "/api/auto-test-notify") {
-          setTimeout(() => window.location.reload(), 1200);
+        if (endpoint === "/api/auto-watch") {
+          const mNew = String(res.logs || "").match(/(\d+)\s+nueva\(s\)\s+detectada\(s\)/);
+          const nNew = mNew ? Number(mNew[1]) : 0;
+          const data = getAutoData();
+          data.lastScanAt = new Date().toISOString();
+          if (nNew > 0) {
+            ctx.showToast(`🆕 ¡${nNew} vídeo(s) nuevo(s) encontrado(s)! Recargando...`);
+            setTimeout(() => window.location.reload(), 1400);
+          } else {
+            ctx.showToast("✓ Todo al día — no hay vídeos nuevos en Prometeo");
+          }
+        } else if (endpoint === "/api/auto-discover") {
+          ctx.showToast(okMsg);
+          // Refresh subject cards in-place so auto-assigned IDs appear immediately while keeping logs visible
+          try {
+            const stResp = await fetch(`${bridgeBaseUrl}/api/auto-status`, { cache: "no-store" });
+            const st = await stResp.json();
+            const data = getAutoData();
+            if (st?.config?.subjects && data.subjects) {
+              for (const [k, cfg] of Object.entries(st.config.subjects)) {
+                if (data.subjects[k]) {
+                  data.subjects[k].promotionId = cfg.promotionId || "";
+                  data.subjects[k].rawEnabled = Boolean(cfg.enabled);
+                  data.subjects[k].enabled = Boolean(cfg.enabled && cfg.promotionId);
+                }
+              }
+            }
+          } catch {}
+        } else {
+          ctx.showToast(okMsg);
+          if (endpoint !== "/api/auto-test-notify") {
+            setTimeout(() => window.location.reload(), 1200);
+          }
         }
         return true;
       } else {
@@ -203,6 +233,29 @@
     );
   }
 
+  async function markAlreadyDone(payload, label) {
+    await probeLocalBridge();
+    if (!localBridgeAvailable) {
+      ctx.showToast("ℹ Abre http://127.0.0.1:4173 para marcar clases");
+      return false;
+    }
+    try {
+      const resp = await fetch(`${bridgeBaseUrl}/api/auto-mark-done`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload || {}),
+      });
+      const res = await resp.json();
+      if (!res.ok) throw new Error(res.error || "Error");
+      ctx.showToast(`✓ ${label || `${res.marked} clase(s) marcada(s) como ya redactadas`} — recargando...`);
+      setTimeout(() => window.location.reload(), 600);
+      return true;
+    } catch (err) {
+      ctx.showToast(`✗ ${err.message}`);
+      return false;
+    }
+  }
+
   async function render() {
     const root = document.getElementById("sessions-auto-bar");
     if (!root) return;
@@ -226,50 +279,93 @@
     const quickTarget = chipIsEnabled ? activeChip : "ALL";
     const quickTargetLabel = chipIsEnabled ? data.subjects[activeChip].name : "todas";
 
-    // Queue cards for newly detected / pending videos (shown whenever any exist, even if drawer is collapsed!)
-    const queueHtml = actionableItems.length
+    // Filter actionable items by the currently selected subject chip
+    const visibleActionable = actionableItems.filter(
+      (i) => activeChip === "ALL" || i.subject === activeChip
+    );
+
+    // Group actionable items by subject so subjects with many historical videos don't flood the screen
+    const renderActionItemRow = (it) => {
+      const sName = data.subjects?.[it.subject]?.name || it.subject;
+      const badge =
+        it.status === "detected"
+          ? `<span class="auto-badge badge-new">🆕 Vídeo nuevo</span>`
+          : it.status === "pending_redaction"
+          ? `<span class="auto-badge badge-warn">Pendiente IA</span>`
+          : `<span class="auto-badge badge-err">Error</span>`;
+      const drv = it.driveUrl
+        ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(it.driveUrl)}" target="_blank" rel="noopener">▶ Vídeo</a>`
+        : "";
+      const btn = localBridgeAvailable
+        ? `<button type="button" class="btn btn-sm btn-emerald auto-transcribe-one" data-fileid="${escapeHtml(it.fileId)}" data-label="${escapeHtml(sName + " " + (it.date || ""))}" ${runningNow ? "disabled" : ""}>▶ Transcribir y redactar</button><button type="button" class="btn btn-sm btn-ghost auto-mark-done-one" data-fileid="${escapeHtml(it.fileId)}" ${runningNow ? "disabled" : ""} title="Ya la tengo redactada en Obsidian (no transcribir)">✓ Ya la tengo</button>`
+        : `<a class="btn btn-sm btn-emerald" href="http://127.0.0.1:4173" target="_blank" rel="noopener">🚀 Abrir en local</a>`;
+      return `
+        <div class="auto-item">
+          <div class="auto-item-info">
+            <div class="auto-item-top">
+              <span class="auto-date">${escapeHtml(it.date || "—")}</span>
+              <span class="auto-badge badge-dim">${escapeHtml(sName)}</span>
+              ${badge}
+            </div>
+            <div class="auto-item-title">${escapeHtml(it.title)}</div>
+          </div>
+          <div class="auto-item-actions">${btn}${drv}</div>
+        </div>
+      `;
+    };
+
+    const bySubjMap = new Map();
+    for (const it of visibleActionable) {
+      if (!bySubjMap.has(it.subject)) bySubjMap.set(it.subject, []);
+      bySubjMap.get(it.subject).push(it);
+    }
+
+    const queueHtml = bySubjMap.size
       ? `
         <div class="auto-queue-banner">
-          <div class="auto-queue-head">
-            <strong>🆕 ${actionableItems.length} clase${actionableItems.length === 1 ? "" : "s"} lista${actionableItems.length === 1 ? "" : "s"} para transcribir y redactar</strong>
-            ${
-              localBridgeAvailable && actionableItems.length > 1
-                ? `<button type="button" class="btn btn-sm btn-emerald" id="auto-inline-run-all" ${runningNow ? "disabled" : ""}>▶ Transcribir todas (${actionableItems.length})</button>`
-                : ""
-            }
-          </div>
-          <div class="auto-items-list">
-            ${actionableItems
-              .map((it) => {
-                const sName = data.subjects?.[it.subject]?.name || it.subject;
-                const badge =
-                  it.status === "detected"
-                    ? `<span class="auto-badge badge-new">🆕 Vídeo nuevo</span>`
-                    : it.status === "pending_redaction"
-                    ? `<span class="auto-badge badge-warn">Pendiente IA</span>`
-                    : `<span class="auto-badge badge-err">Error</span>`;
-                const drv = it.driveUrl
-                  ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(it.driveUrl)}" target="_blank" rel="noopener">▶ Vídeo</a>`
-                  : "";
-                const btn = localBridgeAvailable
-                  ? `<button type="button" class="btn btn-sm btn-emerald auto-transcribe-one" data-fileid="${escapeHtml(it.fileId)}" data-label="${escapeHtml(sName + " " + (it.date || ""))}" ${runningNow ? "disabled" : ""}>▶ Transcribir y redactar</button>`
-                  : `<a class="btn btn-sm btn-emerald" href="http://127.0.0.1:4173" target="_blank" rel="noopener">🚀 Abrir en local</a>`;
+          ${[...bySubjMap.entries()]
+            .map(([subjKey, list]) => {
+              const sObj = data.subjects?.[subjKey] || {};
+              const sName = sObj.name || subjKey;
+              const localMd = sObj.localMdCount ?? 0;
+              const compact = list.length > 3;
+              const subjActions = localBridgeAvailable
+                ? `
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${
+                      list.length <= 3 && list.length > 1
+                        ? `<button type="button" class="btn btn-sm btn-emerald auto-run-subj" data-subj="${escapeHtml(subjKey)}" ${runningNow ? "disabled" : ""}>▶ Transcribir (${list.length})</button>`
+                        : ""
+                    }
+                    <button type="button" class="btn btn-sm btn-ghost auto-mark-subj-done" data-subj="${escapeHtml(subjKey)}" data-name="${escapeHtml(sName)}" ${runningNow ? "disabled" : ""} title="Marca estas ${list.length} grabaciones de ${escapeHtml(sName)} como ya hechas para que solo te avise de las próximas">✓ Ya tengo estas ${list.length} redactadas</button>
+                  </div>
+                `
+                : "";
+              if (compact) {
                 return `
-                  <div class="auto-item">
-                    <div class="auto-item-info">
-                      <div class="auto-item-top">
-                        <span class="auto-date">${escapeHtml(it.date || "—")}</span>
-                        <span class="auto-badge badge-dim">${escapeHtml(sName)}</span>
-                        ${badge}
-                      </div>
-                      <div class="auto-item-title">${escapeHtml(it.title)}</div>
+                  <div class="auto-queue-group">
+                    <div class="auto-queue-head">
+                      <span><strong>🆕 ${escapeHtml(sName)}</strong>: ${list.length} grabaciones detectadas ${localMd ? `<span class="auto-strip-stat">(tienes 📄 ${localMd} .md en Obsidian)</span>` : ""}</span>
+                      ${subjActions}
                     </div>
-                    <div class="auto-item-actions">${btn}${drv}</div>
+                    <details class="auto-details" style="margin-top:6px;">
+                      <summary>Ver las ${list.length} grabaciones de ${escapeHtml(sName)} para elegir una concreta</summary>
+                      <div class="auto-items-list" style="margin-top:8px;">${list.map(renderActionItemRow).join("")}</div>
+                    </details>
                   </div>
                 `;
-              })
-              .join("")}
-          </div>
+              }
+              return `
+                <div class="auto-queue-group">
+                  <div class="auto-queue-head">
+                    <strong>🆕 ${escapeHtml(sName)} · ${list.length} vídeo${list.length === 1 ? "" : "s"} nuevo${list.length === 1 ? "" : "s"} listo${list.length === 1 ? "" : "s"}</strong>
+                    ${subjActions}
+                  </div>
+                  <div class="auto-items-list" style="margin-top:6px;">${list.map(renderActionItemRow).join("")}</div>
+                </div>
+              `;
+            })
+            .join("")}
         </div>
       `
       : "";
@@ -297,7 +393,7 @@
               </div>
               <div class="auto-admin-path">
                 <code>${escapeHtml(s.folder)}/U*/U*C*${escapeHtml(s.code)}.md</code>
-                <span>${s.done} ✅ · ${s.detected || 0} 🆕 · ${s.pending} ⏳ · ${s.upcoming} 📅</span>
+                <span>📄 ${s.localMdCount ?? 0} en Obsidian · ${s.done} ✅ · ${s.detected || 0} 🆕 · ${s.upcoming} 📅</span>
               </div>
               <div class="auto-admin-controls">
                 <input
@@ -442,8 +538,19 @@
       });
     }
 
-    const inlineRunAll = document.getElementById("auto-inline-run-all");
-    if (inlineRunAll) inlineRunAll.addEventListener("click", () => triggerRun("ALL"));
+    root.querySelectorAll(".auto-run-subj").forEach((btn) => {
+      btn.addEventListener("click", () => triggerRun(btn.dataset.subj));
+    });
+
+    root.querySelectorAll(".auto-mark-subj-done").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        markAlreadyDone({ subject: btn.dataset.subj }, `${btn.dataset.name || btn.dataset.subj}: marcadas como ya hechas`)
+      );
+    });
+
+    root.querySelectorAll(".auto-mark-done-one").forEach((btn) => {
+      btn.addEventListener("click", () => markAlreadyDone({ fileId: btn.dataset.fileid }, "Marcada como ya redactada"));
+    });
 
     const drawerRunAll = document.getElementById("auto-drawer-run-all");
     if (drawerRunAll) drawerRunAll.addEventListener("click", () => triggerRun("ALL"));

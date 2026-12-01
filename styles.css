@@ -3470,6 +3470,23 @@ body.compact .note-input {
   color: var(--cyan);
 }
 
+.chip-new-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.auto-queue-group + .auto-queue-group {
+  padding-top: 10px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+}
+
 @media (max-width: 720px) {
   .auto-strip-hide-sm {
     display: none;

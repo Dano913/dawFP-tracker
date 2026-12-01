@@ -1131,21 +1131,40 @@
 
       totalSessions += subjSessions.length;
       const assigned = new Map(); // sessionId -> note
-      const remainingNotes = [];
+      const usedPaths = new Set();
+      const noteByPath = new Map(notes.map((n) => [n.path, n]));
 
-      // Pass 1: exact date match for .md files that contain a literal date
-      for (const note of notes) {
-        const hit = note.date
-          ? subjSessions.find((s) => s.date === note.date && !assigned.has(s.id))
-          : null;
-        if (hit) assigned.set(hit.id, note);
-        else remainingNotes.push(note);
+      // Pass 1: exact Prometeo reconciled match (real video date -> .md on disk)
+      for (const s of subjSessions) {
+        const autoRec = AUTO_BY_SUBJ_DATE.get(`${subjKey}__${s.date}`);
+        if (autoRec && autoRec.status === "done" && autoRec.docPath && noteByPath.has(autoRec.docPath) && !usedPaths.has(autoRec.docPath)) {
+          assigned.set(s.id, noteByPath.get(autoRec.docPath));
+          usedPaths.add(autoRec.docPath);
+        }
       }
 
-      // Pass 2: chronological 1-to-1 pairing of remaining notes with oldest unassigned sessions
-      const freeSessions = subjSessions.filter((s) => !assigned.has(s.id));
+      // Pass 2: exact date written inside the .md file
+      for (const note of notes) {
+        if (usedPaths.has(note.path) || !note.date) continue;
+        const hit = subjSessions.find((s) => s.date === note.date && !assigned.has(s.id));
+        if (hit) {
+          assigned.set(hit.id, note);
+          usedPaths.add(note.path);
+        }
+      }
+
+      // Pass 3: chronological pairing of any remaining .md files ONLY onto sessions
+      // that do NOT have a pending/detected un-redacted video in Prometeo
+      const remainingNotes = notes.filter((n) => !usedPaths.has(n.path));
+      const freeSessions = subjSessions.filter((s) => {
+        if (assigned.has(s.id)) return false;
+        const autoRec = AUTO_BY_SUBJ_DATE.get(`${subjKey}__${s.date}`);
+        if (autoRec && (autoRec.status === "detected" || autoRec.status === "pending_redaction")) return false;
+        return true;
+      });
       for (let i = 0; i < Math.min(remainingNotes.length, freeSessions.length); i++) {
         assigned.set(freeSessions[i].id, remainingNotes[i]);
+        usedPaths.add(remainingNotes[i].path);
       }
 
       for (const s of subjSessions) {
@@ -3077,8 +3096,8 @@
       },
     });
   }
-  // One-time full clean registration of all DAW2 classes from vault folders (DAW2/<subject>/U*/*.md)
-  const VAULT_RESYNC_VERSION = "2026-12-01-full-v1";
+  // One-time full clean registration of all DAW2 classes from Prometeo + vault folders (DAW2/<subject>/U*/*.md)
+  const VAULT_RESYNC_VERSION = "2026-12-01-full-v2";
   if (FILES_INDEX.classNotes && state.prefs?.vaultResyncVersion !== VAULT_RESYNC_VERSION) {
     const res = reconcileAllSessionsFromVault(generateSessions(new Date()), {
       resetSkipped: true,

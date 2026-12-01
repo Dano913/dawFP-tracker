@@ -108,6 +108,10 @@ function shouldKeepRecording(title, config) {
   return { keep: true, campus: config.campusFilter || "General" };
 }
 
+function formatLocalYMD(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function scanLocalClassNotes(config, subj) {
   const subjDir = path.join(config.vaultRoot, subj.folder);
   const files = [];
@@ -120,12 +124,17 @@ function scanLocalClassNotes(config, subj) {
     for (const f of fs.readdirSync(unitDir)) {
       const m = f.match(noteRe);
       if (!m) continue;
+      const fullPath = path.join(unitDir, f);
       const rel = `${subj.folder}/${entry.name}/${f}`;
       const unit = m[1].toUpperCase();
-      const info = { unit, unitNum: Number(unit.slice(1)), seq: Number(m[2]), rel };
+      let mtimeYMD = null;
+      try {
+        mtimeYMD = formatLocalYMD(fs.statSync(fullPath).mtime);
+      } catch {}
+      const info = { unit, unitNum: Number(unit.slice(1)), seq: Number(m[2]), rel, mtimeYMD };
       files.push(info);
       try {
-        const head = fs.readFileSync(path.join(unitDir, f), "utf8").slice(0, 1500);
+        const head = fs.readFileSync(fullPath, "utf8").slice(0, 1500);
         const d1 = head.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
         const d2 = head.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
         const ymd = d1
@@ -143,21 +152,27 @@ function scanLocalClassNotes(config, subj) {
 
 /**
  * Reconcile "detected" Prometeo videos with already-written Obsidian .md notes in DAW2/<subjectFolder>/.
+ * 0) Downgrade stale/impossible "done" records (missing on disk or mtime strictly earlier than video date).
  * 1) Exact date match if the .md contains a literal date.
- * 2) Chronological 1-to-1 pairing of remaining local U*C*<CODE>.md notes against the oldest unmatched videos,
- *    leaving ONLY truly missing/newer recordings as "detected".
+ * 2) Chronological 1-to-1 pairing of remaining local U*C*<CODE>.md notes whose mtime >= video date
+ *    against the oldest unmatched videos, leaving truly missing/newer recordings as "detected".
  */
 function reconcileWithLocalNotes(config, state, targetSubjects = null) {
   let totalChanged = 0;
   for (const [subjKey, subj] of Object.entries(config.subjects || {})) {
     if (targetSubjects && !targetSubjects.has(subjKey)) continue;
     const localNotes = scanLocalClassNotes(config, subj);
+    const noteByRel = new Map(localNotes.files.map((n) => [n.rel, n]));
 
-    // Pass 0: verify existing "done" records actually point to an existing .md on disk
+    // Pass 0: verify existing "done" records actually point to an existing, chronologically valid .md on disk
     for (const rec of Object.values(state.records || {})) {
       if (rec.subject !== subjKey || rec.status !== "done") continue;
       const diskExists = Boolean(rec.docPath && fs.existsSync(path.join(config.vaultRoot, rec.docPath)));
-      if (!diskExists) {
+      const noteInfo = rec.docPath ? noteByRel.get(rec.docPath) : null;
+      const impossibleMtime = Boolean(
+        rec.reconciledFromDisk && rec.date && noteInfo?.mtimeYMD && noteInfo.mtimeYMD < rec.date
+      );
+      if (!diskExists || impossibleMtime) {
         rec.status = "detected";
         delete rec.docPath;
         delete rec.unit;
@@ -200,12 +215,15 @@ function reconcileWithLocalNotes(config, state, targetSubjects = null) {
       }
     }
 
-    // Pass 2: chronological pairing of unclaimed local notes with oldest unmatched videos
+    // Pass 2: chronological pairing of unclaimed local notes (only when mtime >= video date)
     const unclaimedNotes = localNotes.files.filter((n) => !claimedPaths.has(n.rel));
-    const pairCount = Math.min(unclaimedNotes.length, remainingDetected.length);
-    for (let i = 0; i < pairCount; i++) {
-      const note = unclaimedNotes[i];
-      const [, rec] = remainingDetected[i];
+    let matchedInPass2 = 0;
+    for (const [, rec] of remainingDetected) {
+      const idx = unclaimedNotes.findIndex(
+        (n) => !claimedPaths.has(n.rel) && (!rec.date || !n.mtimeYMD || n.mtimeYMD >= rec.date)
+      );
+      if (idx === -1) continue;
+      const note = unclaimedNotes[idx];
       rec.status = "done";
       rec.unit = note.unit;
       rec.docPath = note.rel;
@@ -213,11 +231,12 @@ function reconcileWithLocalNotes(config, state, targetSubjects = null) {
       rec.updatedAt = nowISO();
       claimedPaths.add(note.rel);
       subjReconciled++;
+      matchedInPass2++;
     }
 
     if (subjReconciled > 0) {
       totalChanged += subjReconciled;
-      const left = remainingDetected.length - pairCount;
+      const left = remainingDetected.length - matchedInPass2;
       console.log(
         `📂 Reconciliado con Obsidian (${subj.folder}): ${subjReconciled} clase(s) ya redactada(s) en disco → quedan ${left} pendiente(s)`
       );

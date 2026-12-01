@@ -197,7 +197,7 @@ def scan():
             unit_key = f"{rel.parts[0]}/{rel.parts[1]}"
             fname = rel.parts[2]
             lower = fname.lower()
-            if lower.endswith(".md") and "temario" in lower:
+            if lower.endswith(".md") and ("temario" in lower or re.match(r"^u\d+tema[a-z0-9]+\.md$", lower)):
                 unit_docs.setdefault(unit_key, {})["temario"] = rel_str
             elif lower == "pdfprom.pdf" or (lower.endswith(".pdf") and "pdf" not in unit_docs.get(unit_key, {})):
                 unit_docs.setdefault(unit_key, {})["pdf"] = rel_str

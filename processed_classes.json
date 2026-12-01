@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T19:52:06.038Z",
+  "lastRunAt": "2026-12-01T21:16:22.179Z",
   "lastScanAt": "2026-12-01T19:50:13.215Z",
-  "lastError": null,
+  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",

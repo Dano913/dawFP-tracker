@@ -1,18 +1,18 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-01T20:59:37",
+  "generatedAt": "2026-12-01T22:48:14",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
     "Despliegue/SVGS/U1_02_Virtualizacion_Docker_Contenedores_y_Persistencia.svg",
     "Despliegue/SVGS/U1_03_Dockerfile_DockerCompose_Seguridad_y_Documentacion.svg",
-    "Despliegue/U1/Temario_UT1_Implantacion_arquitecturas_web.md",
     "Despliegue/U1/U1C1DAW.md",
     "Despliegue/U1/U1C2DAW.md",
     "Despliegue/U1/U1C3DAW.md",
     "Despliegue/U1/U1C4DAW.md",
     "Despliegue/U1/U1C5DAW.md",
     "Despliegue/U1/U1C6DAW.md",
+    "Despliegue/U1/U1TemaDAW.md",
     "Despliegue/U1/pdfPROM.pdf",
     "Despliegue/U2/U2C1DAW.md",
     "Despliegue/U2/U2C2DAW.md",
@@ -27,12 +27,12 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C3DIG.md",
     "Digitalizacion/U2/U2C4DIG.md",
     "Digitalizacion/U3/U3C1DIG.md",
-    "IPE2/U1/IPE2_Unidad1_Temario.md",
     "IPE2/U1/U1C1IPE2.md",
     "IPE2/U1/U1C2IPE2.md",
     "IPE2/U1/U1C3IPE2.md",
     "IPE2/U1/U1C4IPE2.md",
     "IPE2/U1/U1C5IPE2.md",
+    "IPE2/U1/U1TemaIPE2.md",
     "IPE2/U1/pdfPROM.pdf",
     "IPE2/U2/U2C1IPE2.md",
     "IPE2/U2/U2C2IPE2.md",
@@ -69,25 +69,24 @@ window.TRACKER_FILES = {
     "entornoCliente/SVGS/U3_03_DOM_Dinamico_FormData_Validacion_y_Peladillos_Fase2.svg",
     "entornoCliente/SVGS/U6_01_Modelo_Eventos_Propagacion_Opciones_y_Tipos.svg",
     "entornoCliente/SVGS/U6_02_Delegacion_Rendimiento_CustomEvent_Accesibilidad_y_Kanban.svg",
-    "entornoCliente/U1/Temario_UT1_Arquitecturas_Cliente_Web.md",
     "entornoCliente/U1/U1C1EC.md",
     "entornoCliente/U1/U1C2EC.md",
     "entornoCliente/U1/U1C3EC.md",
+    "entornoCliente/U1/U1TemaEC.md",
     "entornoCliente/U1/pdfPROM.pdf",
-    "entornoCliente/U2/Temario_UT2_Fundamentos_lenguaje_JavaScript.md",
     "entornoCliente/U2/U2C1EC.md",
     "entornoCliente/U2/U2C2EC.md",
     "entornoCliente/U2/U2C3EC.md",
     "entornoCliente/U2/U2C4EC.md",
+    "entornoCliente/U2/U2TemaEC.md",
     "entornoCliente/U2/pdfPROM.pdf",
-    "entornoCliente/U3/Temario_UT3_Objetos_predefinidos_ENTORNO_CLIENTE.md",
     "entornoCliente/U3/U3C1EC.md",
     "entornoCliente/U3/U3C2EC.md",
     "entornoCliente/U3/U3C3EC.md",
     "entornoCliente/U3/U3C4EC.md",
     "entornoCliente/U3/U3C5EC.md",
+    "entornoCliente/U3/U3TemaEC.md",
     "entornoCliente/U3/pdfPROM.pdf",
-    "entornoCliente/U6/Temario_UT6_Eventos_e_interactividad.md",
     "entornoCliente/U6/U6C1EC.md",
     "entornoCliente/U6/U6C2EC.md",
     "entornoCliente/U6/U6C3EC.md",
@@ -97,6 +96,7 @@ window.TRACKER_FILES = {
     "entornoCliente/U6/U6C7EC.md",
     "entornoCliente/U6/U6C8EC.md",
     "entornoCliente/U6/U6C9EC.md",
+    "entornoCliente/U6/U6TemaEC.md",
     "entornoCliente/U6/pdfPROM.pdf",
     "entornoCliente/U7/U7C1EC.md",
     "entornoCliente/U7/U7C2EC.md",
@@ -115,21 +115,20 @@ window.TRACKER_FILES = {
     "entornoServidor/SVGS/U2_20261022_141736_Arrays_Funciones_Inclusion_y_Buffer.svg",
     "entornoServidor/SVGS/U3_20261023_165714_GET_POST_PRG_CSRF_Matematicas_y_Arrays.svg",
     "entornoServidor/SVGS/U4_20261024_221323_Proyecto_ElectroLatino_Sesiones_Cookies_CSRF.svg",
-    "entornoServidor/U1/Temario_UT1_Arquitecturas_Servidor_Web.md",
     "entornoServidor/U1/U1C1ES.md",
     "entornoServidor/U1/U1C2ES.md",
     "entornoServidor/U1/U1C3ES.md",
     "entornoServidor/U1/U1C4ES.md",
     "entornoServidor/U1/U1EJ1ES.md",
     "entornoServidor/U1/U1EJ2ES.md",
+    "entornoServidor/U1/U1TemaES.md",
     "entornoServidor/U1/pdfPROM.pdf",
     "entornoServidor/U2/U2C1ES.md",
     "entornoServidor/U2/U2C2ES.md",
     "entornoServidor/U2/U2C3ES.md",
     "entornoServidor/U2/U2C4ES.md",
-    "entornoServidor/U2/Unidad2_Entorno_Servidor_Temario.md",
+    "entornoServidor/U2/U2TemaES.md",
     "entornoServidor/U2/pdfPROM.pdf",
-    "entornoServidor/U3/Temario_UT3_Estructuras_programacion_embebidas.md",
     "entornoServidor/U3/U3C1ES.md",
     "entornoServidor/U3/U3C2ES.md",
     "entornoServidor/U3/U3C3ES.md",
@@ -138,8 +137,8 @@ window.TRACKER_FILES = {
     "entornoServidor/U3/U3C6ES.md",
     "entornoServidor/U3/U3C7ES.md",
     "entornoServidor/U3/U3C8ES.md",
+    "entornoServidor/U3/U3TemaES.md",
     "entornoServidor/U3/pdfPROM.pdf",
-    "entornoServidor/U4/Temario_UT4_Aplicaciones_web_funcionalidades_servidor.md",
     "entornoServidor/U4/U4C1ES.md",
     "entornoServidor/U4/U4C2ES.md",
     "entornoServidor/U4/U4C3ES.md",
@@ -148,6 +147,7 @@ window.TRACKER_FILES = {
     "entornoServidor/U4/U4C6ES.md",
     "entornoServidor/U4/U4C7ES.md",
     "entornoServidor/U4/U4C8ES.md",
+    "entornoServidor/U4/U4TemaES.md",
     "entornoServidor/U4/pdfPROM.pdf",
     "entornoServidor/U5/U5C1ES.md",
     "entornoServidor/U5/U5C2ES.md",
@@ -159,7 +159,7 @@ window.TRACKER_FILES = {
     "sostenibilidad/U1/U1C1SOS.md",
     "sostenibilidad/U1/U1C2SOS.md",
     "sostenibilidad/U1/U1C3SOS.md",
-    "sostenibilidad/U1/Unidad1_Sostenibilidad_Temario.md",
+    "sostenibilidad/U1/U1TemaSOS.md",
     "sostenibilidad/U1/pdfPROM.pdf",
     "sostenibilidad/U2/U2C1SOS.md",
     "sostenibilidad/U2/U2C2SOS.md",
@@ -170,14 +170,14 @@ window.TRACKER_FILES = {
   ],
   "unitDocs": {
     "Despliegue/U1": {
-      "temario": "Despliegue/U1/Temario_UT1_Implantacion_arquitecturas_web.md",
+      "temario": "Despliegue/U1/U1TemaDAW.md",
       "pdf": "Despliegue/U1/pdfPROM.pdf"
     },
     "Despliegue/U2": {
       "pdf": "Despliegue/U2/pdfPROM.pdf"
     },
     "IPE2/U1": {
-      "temario": "IPE2/U1/IPE2_Unidad1_Temario.md",
+      "temario": "IPE2/U1/U1TemaIPE2.md",
       "pdf": "IPE2/U1/pdfPROM.pdf"
     },
     "IPE2/U2": {
@@ -220,42 +220,42 @@ window.TRACKER_FILES = {
       "pdf": "computacionNube/U9/pdfPROM.pdf"
     },
     "entornoCliente/U1": {
-      "temario": "entornoCliente/U1/Temario_UT1_Arquitecturas_Cliente_Web.md",
+      "temario": "entornoCliente/U1/U1TemaEC.md",
       "pdf": "entornoCliente/U1/pdfPROM.pdf"
     },
     "entornoCliente/U2": {
-      "temario": "entornoCliente/U2/Temario_UT2_Fundamentos_lenguaje_JavaScript.md",
+      "temario": "entornoCliente/U2/U2TemaEC.md",
       "pdf": "entornoCliente/U2/pdfPROM.pdf"
     },
     "entornoCliente/U3": {
-      "temario": "entornoCliente/U3/Temario_UT3_Objetos_predefinidos_ENTORNO_CLIENTE.md",
+      "temario": "entornoCliente/U3/U3TemaEC.md",
       "pdf": "entornoCliente/U3/pdfPROM.pdf"
     },
     "entornoCliente/U6": {
-      "temario": "entornoCliente/U6/Temario_UT6_Eventos_e_interactividad.md",
+      "temario": "entornoCliente/U6/U6TemaEC.md",
       "pdf": "entornoCliente/U6/pdfPROM.pdf"
     },
     "entornoServidor/U1": {
-      "temario": "entornoServidor/U1/Temario_UT1_Arquitecturas_Servidor_Web.md",
+      "temario": "entornoServidor/U1/U1TemaES.md",
       "pdf": "entornoServidor/U1/pdfPROM.pdf"
     },
     "entornoServidor/U2": {
-      "temario": "entornoServidor/U2/Unidad2_Entorno_Servidor_Temario.md",
+      "temario": "entornoServidor/U2/U2TemaES.md",
       "pdf": "entornoServidor/U2/pdfPROM.pdf"
     },
     "entornoServidor/U3": {
-      "temario": "entornoServidor/U3/Temario_UT3_Estructuras_programacion_embebidas.md",
+      "temario": "entornoServidor/U3/U3TemaES.md",
       "pdf": "entornoServidor/U3/pdfPROM.pdf"
     },
     "entornoServidor/U4": {
-      "temario": "entornoServidor/U4/Temario_UT4_Aplicaciones_web_funcionalidades_servidor.md",
+      "temario": "entornoServidor/U4/U4TemaES.md",
       "pdf": "entornoServidor/U4/pdfPROM.pdf"
     },
     "entornoServidor/U5": {
       "pdf": "entornoServidor/U5/pdfPROM.pdf"
     },
     "sostenibilidad/U1": {
-      "temario": "sostenibilidad/U1/Unidad1_Sostenibilidad_Temario.md",
+      "temario": "sostenibilidad/U1/U1TemaSOS.md",
       "pdf": "sostenibilidad/U1/pdfPROM.pdf"
     },
     "sostenibilidad/U2": {

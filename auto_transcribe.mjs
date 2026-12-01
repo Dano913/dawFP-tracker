@@ -1014,7 +1014,7 @@ function getSubjectUnitPdfSummaries(config, subj) {
       const altPdf = fs.readdirSync(unitDir).find((f) => /\.pdf$/i.test(f));
       pdfPath = altPdf ? path.join(unitDir, altPdf) : "";
     }
-    const temarioMd = fs.readdirSync(unitDir).find((f) => /^temario.*\.md$/i.test(f));
+    const temarioMd = fs.readdirSync(unitDir).find((f) => /^(?:u\d+tema[a-z0-9]+|temario.*)\.md$/i.test(f));
     if (!pdfPath && !temarioMd) continue;
 
     let summary = "";

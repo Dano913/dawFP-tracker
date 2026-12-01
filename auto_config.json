@@ -20,11 +20,11 @@
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "servidor": {
-      "enabled": false,
+      "enabled": true,
       "name": "Entorno Servidor",
       "folder": "entornoServidor",
       "code": "ES",
-      "promotionId": "",
+      "promotionId": "67bd8e592ecfe90be9bfae4d",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "cliente": {
@@ -36,35 +36,35 @@
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "despliegue": {
-      "enabled": false,
+      "enabled": true,
       "name": "Despliegue Web",
       "folder": "Despliegue",
       "code": "DAW",
-      "promotionId": "",
+      "promotionId": "67bd8e8a52d5550bd8d16f78",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "interfaces": {
-      "enabled": false,
+      "enabled": true,
       "name": "Diseño de Interfaces",
       "folder": "Interfaces",
       "code": "DIW",
-      "promotionId": "",
+      "promotionId": "67bd8ef12ecfe90be9bfaebc",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "sostenib": {
-      "enabled": false,
+      "enabled": true,
       "name": "Sostenibilidad",
       "folder": "sostenibilidad",
       "code": "SOS",
-      "promotionId": "",
+      "promotionId": "67bd8ff32ecfe90be9bfaef4",
       "recordingsModuleMatch": "Clases Grabadas"
     },
     "ipe": {
-      "enabled": false,
+      "enabled": true,
       "name": "IPE II",
       "folder": "IPE2",
       "code": "IPE2",
-      "promotionId": "",
+      "promotionId": "67bd8f4e52d5550bd8d16fa1",
       "recordingsModuleMatch": "Clases Grabadas"
     }
   }

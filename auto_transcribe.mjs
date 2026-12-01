@@ -363,9 +363,9 @@ async function getPrometeoFirebaseToken(cdp, sessionId, allowReload = true) {
 
 const SUBJECT_MATCHERS = [
   { key: "nube", re: /optativo|computaci[oó]n.*nube|arquitectura.*nube|estrategias\s+de\s+nube|\bcloud\b|\bmpo\b/i },
-  { key: "servidor", re: /entorno\s+servidor|\bdwes\b|servidores\s+de\s+aplicaciones|desarrollo\s+web.*servidor/i },
+  { key: "despliegue", re: /despliegue|implantaci[oó]n\s+de\s+arquitecturas\s+web|servidores\s+de\s+aplicaciones|administraci[oó]n\s+de\s+servidores\s+web|servicios\s+de\s+red.*despliegue/i },
+  { key: "servidor", re: /entorno\s+servidor|\bdwes\b|desarrollo\s+web.*servidor|programaci[oó]n\s+en\s+el\s+servidor/i },
   { key: "cliente", re: /entorno\s+cliente|\bdwec\b|arquitecturas.*cliente\s+web|desarrollo\s+web.*cliente/i },
-  { key: "despliegue", re: /despliegue\s+de\s+aplicaciones|\bdespliegue\b/i },
   { key: "interfaces", re: /dise[ñn]o.*interfaces|interfaces\s+web|\bdiw\b|planificaci[oó]n\s+de\s+interfaces/i },
   { key: "sostenib", re: /sostenibilidad|econom[ií]a\s+circular|\bods\b/i },
   { key: "ipe", re: /itinerario\s+personal.*(ii|2)|empleabilidad.*(ii|2)|\bipe\s*(ii|2)\b|orientaci[oó]n\s+laboral.*ii/i },
@@ -403,65 +403,63 @@ async function discoverPrometeoPrograms(config) {
           const rawPromos = me.promotions || me.user?.promotions || me.data?.promotions || [];
           const results = [];
 
-          for (const p of rawPromos) {
-            const cohort = p.name || p.title || '';
-            const promoId = p._id || p.id || p.promotionId || '';
-            // Inspect nested objects for the actual subject/program title & id
-            const progObj = (p.program && typeof p.program === 'object') ? p.program
-                          : (p.course && typeof p.course === 'object') ? p.course
-                          : (p.product && typeof p.product === 'object') ? p.product
-                          : null;
-            let programId = (progObj && (progObj._id || progObj.id))
-                         || (typeof p.program === 'string' ? p.program : '')
-                         || p.programId || p.courseId || '';
-            let subjectName = (progObj && (progObj.name || progObj.title || progObj.shortName))
-                           || p.programName || p.courseName || p.displayName || '';
-
-            const isCurso2 = /2026|curso\s*2/i.test(cohort) || /2026|curso\s*2/i.test(subjectName);
-            let workingId = '';
-
-            // For Curso 2 (2026) entries, fetch promotion detail if subject name is missing or generic
-            if (isCurso2 && (!subjectName || subjectName === cohort)) {
-              const det = promoId ? await getJson('${PROMETEO_API_BASE}/api/promotions/' + promoId) : null;
-              if (det) {
-                const dp = (det.program && typeof det.program === 'object') ? det.program : null;
-                subjectName = (dp && (dp.name || dp.title)) || det.programName || det.title || det.courseName || det.name || subjectName;
-                if (!programId) {
-                  programId = (dp && (dp._id || dp.id)) || (typeof det.program === 'string' ? det.program : '') || det.programId || '';
-                }
+          const collectMeta = (obj, depth = 0, ids = new Set(), texts = []) => {
+            if (!obj || depth > 3) return { ids: [...ids], texts };
+            if (typeof obj === 'string') {
+              if (/^[a-f0-9]{24}$/i.test(obj)) ids.add(obj);
+              else if (obj.length >= 3 && obj.length <= 140) texts.push(obj);
+              return { ids: [...ids], texts };
+            }
+            if (Array.isArray(obj)) {
+              for (const x of obj.slice(0, 10)) collectMeta(x, depth + 1, ids, texts);
+              return { ids: [...ids], texts };
+            }
+            if (typeof obj === 'object') {
+              for (const [k, v] of Object.entries(obj)) {
+                if (/token|image|logo|avatar|url|color|icon|css|html|date|at$/i.test(k)) continue;
+                collectMeta(v, depth + 1, ids, texts);
               }
             }
+            return { ids: [...ids], texts };
+          };
 
-            // Also check /api/promotions/<id>/modules for Curso 2 to find the exact working ID AND read module titles
+          for (const p of rawPromos) {
+            const pr = (p.promotion && typeof p.promotion === 'object') ? p.promotion : p;
+            const meta = collectMeta(p);
+            const allText = meta.texts.join(' | ');
+            const cohort = pr.name || pr.title || p.name || p.title || '';
+            const isCurso2 = /2026|curso\s*2/i.test(allText);
+            if (!isCurso2) continue;
+
+            // Find the ID that actually works on /api/promotions/<id>/modules
+            let workingId = '';
             let modTitles = [];
-            if (isCurso2) {
-              for (const cand of [programId, promoId].filter(Boolean)) {
-                const mods = await getJson('${PROMETEO_API_BASE}/api/promotions/' + cand + '/modules');
-                const mArr = Array.isArray(mods) ? mods : (mods && (mods.data || mods.modules));
-                if (Array.isArray(mArr) && mArr.length > 0) {
-                  workingId = cand;
-                  modTitles = mArr.slice(0, 6).map(m => m.name || m.title || '').filter(Boolean);
-                  break;
+            let detName = '';
+            for (const cand of meta.ids) {
+              const mods = await getJson('${PROMETEO_API_BASE}/api/promotions/' + cand + '/modules');
+              const mArr = Array.isArray(mods) ? mods : (mods && (mods.data || mods.modules));
+              if (Array.isArray(mArr) && mArr.length > 0) {
+                workingId = cand;
+                modTitles = mArr.slice(0, 8).map(m => m.name || m.title || '').filter(Boolean);
+                const det = await getJson('${PROMETEO_API_BASE}/api/promotions/' + cand);
+                if (det) {
+                  const dm = collectMeta(det);
+                  detName = (det.program && det.program.name) || det.title || det.name || dm.texts.join(' | ');
                 }
+                break;
               }
             }
 
             results.push({
               cohort,
-              subjectName: subjectName || cohort,
+              subjectName: detName || allText || cohort,
               modTitles,
-              promoId,
-              programId,
-              workingId: workingId || programId || promoId,
-              isCurso2,
+              candidateIds: meta.ids,
+              workingId: workingId || meta.ids[0] || '',
+              isCurso2: true,
             });
           }
-          // Also inspect top-level me.programs if present
-          const topPrograms = Array.isArray(me.programs) ? me.programs.map(pr => ({
-            id: pr._id || pr.id || '',
-            name: pr.name || pr.title || '',
-          })) : [];
-          return { total: results.length, results, topPrograms };
+          return { total: rawPromos.length, results };
         })()`
       );
 
@@ -471,8 +469,7 @@ async function discoverPrometeoPrograms(config) {
       let assigned = 0;
       const unmatched = [];
       for (const r of curso2) {
-        const searchBlob = `${r.subjectName} | ${(r.modTitles || []).join(" | ")}`;
-        const key = matchSubjectKey(searchBlob);
+        const key = matchSubjectKey(r.subjectName) || matchSubjectKey((r.modTitles || []).join(" | "));
         const idToUse = r.workingId || r.programId || r.promoId;
         if (key && config.subjects[key] && idToUse) {
           config.subjects[key].promotionId = idToUse;

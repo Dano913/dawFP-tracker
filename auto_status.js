@@ -1,8 +1,8 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T00:07:44.859Z",
-  "lastRunAt": "2026-12-01T00:07:14.000Z",
-  "lastScanAt": "2026-11-30T23:46:06.465Z",
+  "generatedAt": "2026-12-01T11:58:33.436Z",
+  "lastRunAt": "2026-12-01T11:54:14.401Z",
+  "lastScanAt": "2026-12-01T00:12:38.937Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
@@ -27,9 +27,9 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "name": "Entorno Servidor",
       "folder": "entornoServidor",
       "code": "ES",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
+      "promotionId": "67bd8e592ecfe90be9bfae4d",
+      "enabled": true,
+      "rawEnabled": true,
       "localMdCount": 30,
       "done": 0,
       "detected": 0,
@@ -57,9 +57,9 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "name": "Despliegue Web",
       "folder": "Despliegue",
       "code": "DAW",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
+      "promotionId": "67bd8e8a52d5550bd8d16f78",
+      "enabled": true,
+      "rawEnabled": true,
       "localMdCount": 8,
       "done": 0,
       "detected": 0,
@@ -72,24 +72,24 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "name": "Diseño de Interfaces",
       "folder": "Interfaces",
       "code": "DIW",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
-      "localMdCount": 0,
-      "done": 0,
-      "detected": 0,
+      "promotionId": "67bd8ef12ecfe90be9bfaebc",
+      "enabled": true,
+      "rawEnabled": true,
+      "localMdCount": 1,
+      "done": 2,
+      "detected": 6,
       "pending": 0,
-      "ignored": 0,
+      "ignored": 1,
       "errors": 0,
-      "upcoming": 0
+      "upcoming": 10
     },
     "sostenib": {
       "name": "Sostenibilidad",
       "folder": "sostenibilidad",
       "code": "SOS",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
+      "promotionId": "67bd8ff32ecfe90be9bfaef4",
+      "enabled": true,
+      "rawEnabled": true,
       "localMdCount": 8,
       "done": 0,
       "detected": 0,
@@ -102,9 +102,9 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "name": "IPE II",
       "folder": "IPE2",
       "code": "IPE2",
-      "promotionId": "",
-      "enabled": false,
-      "rawEnabled": false,
+      "promotionId": "67bd8f4e52d5550bd8d16fa1",
+      "enabled": true,
+      "rawEnabled": true,
       "localMdCount": 7,
       "done": 0,
       "detected": 0,
@@ -155,6 +155,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.835Z"
     },
     {
+      "fileId": "1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7",
+      "subject": "interfaces",
+      "date": "2026-11-24",
+      "campus": "Caja Mágica",
+      "title": "1. [24-11-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
+    },
+    {
       "fileId": "158b5baVMdi2RYygJ3khZm2gQppI5eSZf",
       "subject": "nube",
       "date": "2026-11-23",
@@ -194,6 +207,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.834Z"
     },
     {
+      "fileId": "1nRMyoLd0ATJGj3-oM4huDggexXXdiM0u",
+      "subject": "interfaces",
+      "date": "2026-11-17",
+      "campus": "Caja Mágica",
+      "title": "1. [17-11-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1nRMyoLd0ATJGj3-oM4huDggexXXdiM0u/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
+    },
+    {
       "fileId": "1545hudHAogPU5Jpzi37uNz2_hGtSi9ox",
       "subject": "nube",
       "date": "2026-11-16",
@@ -231,6 +257,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "docPath": "",
       "error": "",
       "updatedAt": "2026-11-30T23:08:13.832Z"
+    },
+    {
+      "fileId": "1_niSXnMvPjiHQiwxrva4W8Jo3hISgeI_",
+      "subject": "interfaces",
+      "date": "2026-11-10",
+      "campus": "Caja Mágica",
+      "title": "1. [10-11-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1_niSXnMvPjiHQiwxrva4W8Jo3hISgeI_/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
     },
     {
       "fileId": "1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX",
@@ -311,6 +350,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.825Z"
     },
     {
+      "fileId": "1FpfFptAO_lnFhmugKxC4AVMJuX2Rk5R5",
+      "subject": "interfaces",
+      "date": "2026-10-20",
+      "campus": "Caja Mágica",
+      "title": "1. [20-10-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1FpfFptAO_lnFhmugKxC4AVMJuX2Rk5R5/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
+    },
+    {
       "fileId": "1LfCGpVbM0L4TO5m6b1snSpeEtO08_wz-",
       "subject": "nube",
       "date": "2026-10-19",
@@ -376,6 +428,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.821Z"
     },
     {
+      "fileId": "1OHgbpYKlGtzOsNsLpswXBSKoBAOU3zj_",
+      "subject": "interfaces",
+      "date": "2026-10-06",
+      "campus": "Caja Mágica",
+      "title": "1. [06-10-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1OHgbpYKlGtzOsNsLpswXBSKoBAOU3zj_/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
+    },
+    {
       "fileId": "1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ",
       "subject": "nube",
       "date": "2026-10-05",
@@ -413,6 +478,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "docPath": "",
       "error": "",
       "updatedAt": "2026-11-30T23:08:13.819Z"
+    },
+    {
+      "fileId": "1gZi6vUdWqHl8nMCHYNQ57heaOFKglW5p",
+      "subject": "interfaces",
+      "date": "2026-09-29",
+      "campus": "Caja Mágica",
+      "title": "1. [29-09-2026]  DAW 2.º Caja Mágica - 0615 DIW Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1gZi6vUdWqHl8nMCHYNQ57heaOFKglW5p/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T00:12:38.936Z"
     },
     {
       "fileId": "1drjrjjFGkYnaTvMRWNsnDXDXBAUuaTwl",
@@ -454,6 +532,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.817Z"
     },
     {
+      "fileId": "1lHaYfLlDhRsElFVmtZfniReubcyQA9bC",
+      "subject": "interfaces",
+      "date": "2026-09-22",
+      "campus": "Caja Mágica",
+      "title": "3. Clase 22/09/2026 - Caja Mágica. Interfaces de Usuario. Prototipando con FigJam y conociendo Figma.",
+      "driveUrl": "https://drive.google.com/file/d/1lHaYfLlDhRsElFVmtZfniReubcyQA9bC/view",
+      "status": "done",
+      "unit": "",
+      "docPath": "",
+      "error": "",
+      "updatedAt": "2026-12-01T11:56:42.852Z"
+    },
+    {
       "fileId": "1MPl5GSTuerfFTcNESUzwD2Aco3Pbq2sM",
       "subject": "nube",
       "date": "2026-09-21",
@@ -478,6 +569,19 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "docPath": "",
       "error": "",
       "updatedAt": "2026-11-30T23:08:13.816Z"
+    },
+    {
+      "fileId": "1ncGVaBnQWtrqKiKaPdop_S8mA91zwjtk",
+      "subject": "interfaces",
+      "date": "2026-09-15",
+      "campus": "Caja Mágica",
+      "title": "1. Clase 15/09/2026. Caja Mágica. Sesión 1. UD1. Planificación de InterfacesGráficas - Leyes de Gestalt + Instalación de Figma.",
+      "driveUrl": "https://drive.google.com/file/d/1ncGVaBnQWtrqKiKaPdop_S8mA91zwjtk/view",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "Interfaces/U1/U1C1DIW.md",
+      "error": "",
+      "updatedAt": "2026-12-01T11:55:48.562Z"
     },
     {
       "fileId": "1X4jGG8UWzZOqFrhAkioXq1ALbVDqgNHF",
@@ -506,7 +610,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-11-30T23:08:13.814Z"
     }
   ],
-  "ignoredCount": 8,
+  "ignoredCount": 9,
   "upcoming": [
     {
       "subject": "cliente",
@@ -642,6 +746,56 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "nube",
       "date": "2027-02-22",
       "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2026-12-01",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2026-12-15",
+      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2026-12-22",
+      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-01-12",
+      "title": "1. [12-01-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-01-19",
+      "title": "1. [19-01-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-01-26",
+      "title": "1. [26-01-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-02-02",
+      "title": "1. [02-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-02-09",
+      "title": "1. [09-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-02-16",
+      "title": "1. [16-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
+    },
+    {
+      "subject": "interfaces",
+      "date": "2027-02-23",
+      "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
     }
   ]
 };

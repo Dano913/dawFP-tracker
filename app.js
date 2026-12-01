@@ -56,7 +56,7 @@
   let state = loadState();
   const initNow = new Date();
   let ui = {
-    tab: "sessions",
+    tab: "today",
     term: "ALL",
     unit: "ALL",
     status: "PENDING",
@@ -66,11 +66,52 @@
     unitsReviewFilter: "ALL",
     sort: "DESC",
     search: "",
+    bulkOpen: false,
     collapsedGroups: new Set(),
     calYear: initNow.getFullYear(),
     calMonth: initNow.getMonth(),
     calSelected: `${initNow.getFullYear()}-${String(initNow.getMonth() + 1).padStart(2, "0")}-${String(initNow.getDate()).padStart(2, "0")}`,
     milestoneFilter: "ALL",
+  };
+
+  const AREAS = {
+    today: {
+      title: "Hoy",
+      tabs: [{ id: "today", label: "Resumen" }],
+    },
+    study: {
+      title: "Estudio",
+      tabs: [
+        { id: "sessions", label: "Clases" },
+        { id: "units", label: "Unidades" },
+        { id: "subjects", label: "Progreso" },
+      ],
+    },
+    agenda: {
+      title: "Agenda",
+      tabs: [
+        { id: "milestones", label: "Calendario y Entregas" },
+        { id: "schedule", label: "Horario Semanal" },
+      ],
+    },
+    train: {
+      title: "Entrenar",
+      tabs: [
+        { id: "quizzes", label: "Tests" },
+        { id: "activities", label: "Práctica" },
+      ],
+    },
+  };
+
+  const TAB_TO_AREA = {};
+  for (const [areaKey, cfg] of Object.entries(AREAS)) {
+    for (const t of cfg.tabs) TAB_TO_AREA[t.id] = areaKey;
+  }
+  const areaLastTab = {
+    today: "today",
+    study: "sessions",
+    agenda: "milestones",
+    train: "quizzes",
   };
 
   function loadState() {
@@ -479,7 +520,13 @@
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
     const clockSub = document.getElementById("clock-subtitle");
-    clockSub.textContent = `${DAYS_FULL[dow]}, ${formatFullDate(todayYMD)} · ${pad2(now.getHours())}:${pad2(now.getMinutes())} · Calendario Prometeo 2026/27`;
+    if (clockSub) clockSub.textContent = `${DAYS_ES[dow]} ${pad2(now.getDate())} ${MONTHS_ES[now.getMonth()]} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    const wsSub = document.getElementById("workspace-subtitle");
+    if (wsSub) {
+      wsSub.textContent = ui.tab === "today"
+        ? `${DAYS_FULL[dow]}, ${formatFullDate(todayYMD)} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+        : "";
+    }
 
     const todayCard = document.getElementById("today-card");
     todayCard.replaceChildren();
@@ -499,6 +546,8 @@
       if (nowMin >= timeToMinutes(sl.start) && nowMin < timeToMinutes(sl.end)) hasLiveNow = true;
     }
     if (hasLiveNow) todayCard.classList.add("is-live");
+    const liveDotNav = document.getElementById("nav-live-dot");
+    if (liveDotNav) liveDotNav.classList.toggle("hidden", !hasLiveNow);
 
     const lbl = document.createElement("div");
     lbl.className = "mini-label";
@@ -670,7 +719,6 @@
       card.addEventListener("click", () => {
         ui.tab = "sessions";
         ui.status = k.id;
-        document.getElementById("filter-status").value = k.id;
         syncTabs();
         renderAll();
       });
@@ -1466,9 +1514,6 @@
         ui.unit = item.unitId;
         ui.status = "ALL";
         ui.groupBy = "UNIT";
-        document.getElementById("filter-unit").value = item.unitId;
-        document.getElementById("filter-status").value = "ALL";
-        document.getElementById("filter-group").value = "UNIT";
         syncTabs();
         renderAll();
       });
@@ -1579,8 +1624,6 @@
         ui.subject = key;
         ui.unit = "ALL";
         ui.status = "PENDING";
-        document.getElementById("filter-unit").value = "ALL";
-        document.getElementById("filter-status").value = "PENDING";
         syncTabs();
         renderAll();
       });
@@ -2157,19 +2200,125 @@
   }
 
   function syncTabs() {
-    document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === ui.tab);
+    const areaKey = TAB_TO_AREA[ui.tab] || "today";
+    areaLastTab[areaKey] = ui.tab;
+    const areaCfg = AREAS[areaKey];
+
+    // Sidebar + Mobile bottom nav active area
+    document.querySelectorAll("#sidebar-nav .nav-item, #mobile-nav .mnav-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.area === areaKey);
     });
-    for (const name of ["sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
+
+    // Workspace & mobile title
+    const wsTitle = document.getElementById("workspace-title");
+    if (wsTitle) wsTitle.textContent = areaCfg.title;
+    const mobTitle = document.getElementById("mobile-title");
+    if (mobTitle) mobTitle.textContent = areaCfg.title;
+
+    // Contextual horizontal sub-tabs (shown when area has >1 sub-tab)
+    const subWrap = document.getElementById("area-subtabs");
+    if (subWrap) {
+      subWrap.replaceChildren();
+      if (areaCfg.tabs.length > 1) {
+        subWrap.style.display = "";
+        for (const t of areaCfg.tabs) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "subtab-btn" + (t.id === ui.tab ? " active" : "");
+          b.dataset.tab = t.id;
+          b.textContent = t.label;
+          b.addEventListener("click", () => {
+            ui.tab = t.id;
+            syncTabs();
+            renderAll();
+          });
+          subWrap.appendChild(b);
+        }
+      } else {
+        subWrap.style.display = "none";
+      }
+    }
+
+    // Show active section only
+    for (const name of ["today", "sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
       const sec = document.getElementById(`view-${name}`);
       if (sec) sec.style.display = ui.tab === name ? "" : "none";
     }
+  }
+
+  function syncFilterControls() {
+    // Status segmented tabs
+    document.querySelectorAll("#status-pills .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.status === ui.status);
+    });
+    // Group mini-toggle
+    document.querySelectorAll("#group-toggle .mini-seg").forEach((b) => {
+      b.classList.toggle("active", b.dataset.group === ui.groupBy);
+    });
+    // Sort button
+    const sortBtn = document.getElementById("btn-sort-toggle");
+    if (sortBtn) {
+      sortBtn.textContent = ui.sort === "DESC" ? "↓ Recientes" : "↑ Antiguas";
+    }
+    // Filter popover pills
+    document.querySelectorAll("#term-pills .fp-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.term === ui.term);
+    });
+    document.querySelectorAll("#unit-pills .fp-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.unit === ui.unit);
+    });
+    const chkSkip = document.getElementById("chk-show-skipped");
+    if (chkSkip) chkSkip.checked = ui.status === "SKIPPED";
+
+    // Count active secondary filters
+    let activeCount = 0;
+    if (ui.term !== "ALL") activeCount++;
+    if (ui.unit !== "ALL") activeCount++;
+    if (ui.status === "SKIPPED") activeCount++;
+    const countBadge = document.getElementById("filters-active-count");
+    if (countBadge) {
+      countBadge.textContent = `${activeCount}`;
+      countBadge.classList.toggle("hidden", activeCount === 0);
+    }
+    const fBtn = document.getElementById("btn-filters-popover");
+    if (fBtn) fBtn.classList.toggle("is-active-filter", activeCount > 0);
+
+    // Removable active filter tags
+    const tagsWrap = document.getElementById("active-filter-tags");
+    if (tagsWrap) {
+      tagsWrap.replaceChildren();
+      const mkTag = (label, onRemove) => {
+        const span = document.createElement("button");
+        span.type = "button";
+        span.className = "active-ftag";
+        span.innerHTML = `<span>${label}</span><span class="ftag-x">×</span>`;
+        span.addEventListener("click", onRemove);
+        tagsWrap.appendChild(span);
+      };
+      if (ui.term !== "ALL") {
+        const tMap = { T1: "1º Trim", T2: "2º Trim", REP: "Repaso" };
+        mkTag(`Trim: ${tMap[ui.term] || ui.term}`, () => { ui.term = "ALL"; renderAll(); });
+      }
+      if (ui.unit !== "ALL") {
+        mkTag(`Unidad: ${ui.unit === "NONE" ? "Sin unidad" : ui.unit}`, () => { ui.unit = "ALL"; renderAll(); });
+      }
+      if (ui.status === "SKIPPED") {
+        mkTag("Solo descartadas", () => { ui.status = "PENDING"; renderAll(); });
+      }
+    }
+
+    // Batch drawer visibility
+    const bulkDrawer = document.getElementById("bulk-drawer");
+    if (bulkDrawer) bulkDrawer.classList.toggle("hidden", !ui.bulkOpen);
+    const bulkBtn = document.getElementById("btn-toggle-bulk");
+    if (bulkBtn) bulkBtn.classList.toggle("is-active-filter", ui.bulkOpen);
   }
 
   function renderAll(fromClock = false) {
     const now = new Date();
     const allSessions = generateSessions(now);
     applyCompactMode();
+    syncTabs();
     renderTopBanner(now);
     renderKPIs(allSessions);
     renderChipStrip("subject-chips", ui.subject, (key) => {
@@ -2177,8 +2326,8 @@
       renderAll();
     });
     if (ui.tab === "sessions") {
+      syncFilterControls();
       renderSessions(allSessions);
-      if (!fromClock && window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.render();
     }
     if (ui.tab === "units") renderUnits(allSessions);
     if (ui.tab === "subjects") renderSubjects(allSessions);
@@ -2190,10 +2339,13 @@
     if (ui.tab === "activities" && !fromClock && window.TRACKER_ACTIVITIES_APP) {
       window.TRACKER_ACTIVITIES_APP.render();
     }
+    if (!fromClock && window.TRACKER_AUTO_UI) {
+      window.TRACKER_AUTO_UI.render();
+    }
   }
 
   function populateSelects() {
-    // Subjects
+    // Modal Subject Selects
     const exSel = document.getElementById("extra-subject");
     const cuSel = document.getElementById("cu-subject");
     const muSubj = document.getElementById("mu-subject");
@@ -2222,16 +2374,10 @@
       }
     }
 
-    // Units across all selects
-    const filterUnit = document.getElementById("filter-unit");
-    const bulkUnit = document.getElementById("bulk-unit");
+    // Modal Unit Selects
     const extraUnit = document.getElementById("extra-unit");
     const cuUnit = document.getElementById("cu-unit");
     const muUnit = document.getElementById("mu-unit");
-
-    // Keep first 2 options of filterUnit (ALL, NONE)
-    while (filterUnit.options.length > 2) filterUnit.remove(2);
-    bulkUnit.replaceChildren();
     extraUnit.replaceChildren();
     cuUnit.replaceChildren();
     muUnit.replaceChildren();
@@ -2243,19 +2389,47 @@
       sel.appendChild(o);
     };
 
-    addOpt(bulkUnit, "", "Quitar unidad");
     addOpt(extraUnit, "", "Sin unidad");
     addOpt(cuUnit, "__KEEP__", "No cambiar unidad");
     addOpt(cuUnit, "", "Quitar unidad");
 
     for (const uo of DATA.unitOptions) {
-      addOpt(filterUnit, uo.id, uo.label);
-      addOpt(bulkUnit, uo.id, uo.short);
       addOpt(extraUnit, uo.id, uo.label);
       addOpt(cuUnit, uo.id, uo.label);
       addOpt(muUnit, uo.id, uo.label);
     }
-    bulkUnit.value = "U1";
+
+    // Zero-select Unit Pills (for Filter Popover & Batch Drawer)
+    const unitPills = document.getElementById("unit-pills");
+    if (unitPills) {
+      unitPills.replaceChildren();
+      const mkPill = (val, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fp-pill" + (ui.unit === val ? " active" : "");
+        b.dataset.unit = val;
+        b.textContent = label;
+        unitPills.appendChild(b);
+      };
+      mkPill("ALL", "Todas");
+      mkPill("NONE", "Sin unidad");
+      for (const uo of DATA.unitOptions) mkPill(uo.id, uo.short);
+    }
+
+    const bulkPills = document.getElementById("bulk-unit-pills");
+    if (bulkPills) {
+      bulkPills.replaceChildren();
+      const mkBulkPill = (val, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fp-pill";
+        b.dataset.bulkunit = val;
+        b.textContent = label;
+        bulkPills.appendChild(b);
+      };
+      for (const uo of DATA.unitOptions) mkBulkPill(uo.id, uo.short);
+      mkBulkPill("", "Quitar");
+    }
 
     // Autocomplete list for Obsidian document picker
     const dl = document.getElementById("obsidian-files-datalist");
@@ -2270,42 +2444,190 @@
   }
 
   function initEvents() {
-    document.getElementById("main-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
+    const closePopovers = () => {
+      document.querySelectorAll(".popover-menu, .filter-popover").forEach((el) => el.classList.add("hidden"));
+      document.querySelectorAll('[aria-expanded="true"]').forEach((el) => el.setAttribute("aria-expanded", "false"));
+    };
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".quick-add-wrap, .tools-menu-wrap, .filter-popover-wrap")) {
+        closePopovers();
+      }
+    });
+
+    // Primary Sidebar & Mobile Bottom Nav (4 Areas)
+    const handleAreaClick = (e) => {
+      const btn = e.target.closest("[data-area]");
       if (!btn) return;
-      ui.tab = btn.dataset.tab;
+      const areaKey = btn.dataset.area;
+      ui.tab = areaLastTab[areaKey] || AREAS[areaKey]?.tabs?.[0]?.id || "today";
+      closePopovers();
       syncTabs();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    document.getElementById("sidebar-nav").addEventListener("click", handleAreaClick);
+    document.getElementById("mobile-nav").addEventListener("click", handleAreaClick);
+
+    // Quick-jump tiles on Hoy dashboard
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.tab = btn.dataset.jump;
+        syncTabs();
+        renderAll();
+      });
+    });
+
+    // Quick-add & Tools popovers in Desktop Sidebar
+    const bindPopover = (btnId, menuId) => {
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      if (!btn || !menu) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains("hidden");
+        closePopovers();
+        if (willOpen) {
+          menu.classList.remove("hidden");
+          btn.setAttribute("aria-expanded", "true");
+        }
+      });
+    };
+    bindPopover("btn-quick-add", "menu-quick-add");
+    bindPopover("btn-tools-menu", "menu-tools");
+    bindPopover("btn-filters-popover", "filter-popover-panel");
+
+    // Prometeo Modal trigger (Desktop + Mobile)
+    const openPrometeo = () => {
+      closePopovers();
+      if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openModal();
+    };
+    const btnPrometeo = document.getElementById("btn-prometeo");
+    if (btnPrometeo) btnPrometeo.addEventListener("click", openPrometeo);
+    const btnMobPrometeo = document.getElementById("btn-mobile-prometeo");
+    if (btnMobPrometeo) btnMobPrometeo.addEventListener("click", openPrometeo);
+
+    // Mobile Topbar quick actions
+    const mobSync = document.getElementById("btn-mobile-sync");
+    if (mobSync) mobSync.addEventListener("click", () => document.getElementById("btn-sync")?.click());
+
+    const openMobileSheet = (title, items) => {
+      const sheet = document.getElementById("modal-mobile-sheet");
+      const ttl = document.getElementById("mobile-sheet-title");
+      const body = document.getElementById("mobile-sheet-body");
+      if (!sheet || !body) return;
+      ttl.textContent = title;
+      body.replaceChildren();
+      for (const it of items) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sheet-item";
+        b.innerHTML = `<span>${it.ico}</span><span>${it.label}</span>`;
+        b.addEventListener("click", () => {
+          sheet.classList.add("hidden");
+          it.action();
+        });
+        body.appendChild(b);
+      }
+      sheet.classList.remove("hidden");
+    };
+
+    const btnMobAdd = document.getElementById("btn-mobile-add");
+    if (btnMobAdd) {
+      btnMobAdd.addEventListener("click", () => {
+        openMobileSheet("Nuevo registro", [
+          { ico: "📌", label: "Añadir entrega o examen", action: () => openReminderModal() },
+          { ico: "📚", label: "Añadir clase extra / tutoría", action: () => document.getElementById("btn-add-extra")?.click() },
+          { ico: "⚡", label: "Ponerse al día (rango de fechas)", action: () => document.getElementById("btn-catchup")?.click() },
+        ]);
+      });
+    }
+    const btnMobTools = document.getElementById("btn-mobile-tools");
+    if (btnMobTools) {
+      btnMobTools.addEventListener("click", () => {
+        openMobileSheet("Herramientas", [
+          { ico: "🤖", label: "Configurar Prometeo Auto", action: openPrometeo },
+          { ico: "☁️", label: "Sincronización PC ↔ Android", action: () => document.getElementById("btn-sync")?.click() },
+          { ico: "📋", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
+          { ico: "📋", label: "Copiar script Máster", action: () => document.getElementById("btn-copy-master")?.click() },
+          { ico: "⊟", label: "Alternar modo compacto", action: () => document.getElementById("btn-compact")?.click() },
+          { ico: "⌨", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
+        ]);
+      });
+    }
+
+    // Zero-Select Controls inside Clases
+    document.getElementById("status-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      ui.status = btn.dataset.status;
       renderAll();
     });
 
-    document.getElementById("filter-term").addEventListener("change", (e) => {
-      ui.term = e.target.value;
+    document.getElementById("group-toggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-group]");
+      if (!btn) return;
+      ui.groupBy = btn.dataset.group;
       renderAll();
     });
-    document.getElementById("filter-unit").addEventListener("change", (e) => {
-      ui.unit = e.target.value;
+
+    document.getElementById("btn-sort-toggle").addEventListener("click", () => {
+      ui.sort = ui.sort === "DESC" ? "ASC" : "DESC";
       renderAll();
     });
-    document.getElementById("filter-status").addEventListener("change", (e) => {
-      ui.status = e.target.value;
+
+    document.getElementById("term-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-term]");
+      if (!btn) return;
+      ui.term = btn.dataset.term;
       renderAll();
     });
-    document.getElementById("filter-group").addEventListener("change", (e) => {
-      ui.groupBy = e.target.value;
+
+    document.getElementById("unit-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-unit]");
+      if (!btn) return;
+      ui.unit = btn.dataset.unit;
       renderAll();
     });
-    document.getElementById("filter-sort").addEventListener("change", (e) => {
-      ui.sort = e.target.value;
+
+    document.getElementById("chk-show-skipped").addEventListener("change", (e) => {
+      ui.status = e.target.checked ? "SKIPPED" : "PENDING";
       renderAll();
     });
+
+    document.getElementById("btn-filters-reset").addEventListener("click", () => {
+      ui.term = "ALL";
+      ui.unit = "ALL";
+      if (ui.status === "SKIPPED") ui.status = "PENDING";
+      closePopovers();
+      renderAll();
+    });
+
+    document.getElementById("btn-quick-watch").addEventListener("click", () => {
+      if (!window.TRACKER_AUTO_UI) return;
+      if (!window.TRACKER_AUTO_UI.isLocalBridge()) {
+        window.TRACKER_AUTO_UI.openModal();
+        return;
+      }
+      const subj = ui.subject !== "ALL" && window.TRACKER_AUTOTRANSCRIBE?.subjects?.[ui.subject]?.enabled ? ui.subject : "ALL";
+      window.TRACKER_AUTO_UI.triggerWatch(subj);
+    });
+
     document.getElementById("filter-search").addEventListener("input", (e) => {
       ui.search = e.target.value;
       renderAll();
     });
 
-    // Bulk assign unit to visible sessions
-    document.getElementById("btn-bulk-unit").addEventListener("click", () => {
-      const targetUnit = document.getElementById("bulk-unit").value;
+    // Collapsible Batch Drawer
+    document.getElementById("btn-toggle-bulk").addEventListener("click", () => {
+      ui.bulkOpen = !ui.bulkOpen;
+      syncFilterControls();
+    });
+
+    document.getElementById("bulk-unit-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-bulkunit]");
+      if (!btn) return;
+      const targetUnit = btn.dataset.bulkunit;
       const visible = getFilteredSessions(generateSessions(new Date())).filter((s) => !s.rec.skipped);
       if (visible.length === 0) return;
       const msg = targetUnit
@@ -2338,6 +2660,7 @@
 
     // Modal helpers
     const closeAllModals = () => {
+      closePopovers();
       document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
     };
     document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeAllModals));
@@ -2347,6 +2670,7 @@
 
     // Add Extra Class
     document.getElementById("btn-add-extra").addEventListener("click", () => {
+      closePopovers();
       document.getElementById("extra-date").value = toYMD(new Date());
       document.getElementById("extra-note").value = "";
       document.getElementById("extra-unit").value = ui.unit !== "ALL" && ui.unit !== "NONE" ? ui.unit : "";
@@ -2371,13 +2695,17 @@
     });
 
     // Quick Catch-up / Date-range Tagging Modal
-    document.getElementById("btn-catchup").addEventListener("click", () => {
+    const openCatchupModal = () => {
+      closePopovers();
       document.getElementById("cu-from").value = DATA.courseStart;
       document.getElementById("cu-until").value = toYMD(new Date());
       document.getElementById("cu-unit").value = "__KEEP__";
       if (ui.subject !== "ALL") document.getElementById("cu-subject").value = ui.subject;
       document.getElementById("modal-catchup").classList.remove("hidden");
-    });
+    };
+    document.getElementById("btn-catchup").addEventListener("click", openCatchupModal);
+    const todayCatchup = document.getElementById("btn-today-catchup");
+    if (todayCatchup) todayCatchup.addEventListener("click", openCatchupModal);
 
     document.getElementById("form-catchup").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2532,6 +2860,7 @@
 
     // Compact Mode toggle
     const toggleCompact = () => {
+      closePopovers();
       state.prefs = { ...(state.prefs || {}), compact: !state.prefs?.compact };
       saveState();
       applyCompactMode();
@@ -2541,10 +2870,10 @@
 
     // Shortcuts Help Modal
     document.getElementById("btn-shortcuts").addEventListener("click", () => {
+      closePopovers();
       document.getElementById("modal-shortcuts").classList.remove("hidden");
     });
 
-    // Global Keyboard Shortcuts (ignored inside editable fields or during an active quiz!)
     const applyAutoSessionsBtn = document.getElementById("btn-apply-auto-sessions");
     if (applyAutoSessionsBtn) {
       applyAutoSessionsBtn.addEventListener("click", () => {
@@ -2553,7 +2882,7 @@
       });
     }
 
-    const TAB_KEYS = { "1": "sessions", "2": "units", "3": "subjects", "4": "schedule", "5": "milestones", "6": "quizzes", "7": "activities" };
+    const AREA_KEYS = { "1": "today", "2": "study", "3": "agenda", "4": "train" };
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeAllModals();
@@ -2572,8 +2901,9 @@
         syncTabs();
         renderAll();
         document.getElementById("filter-search").focus();
-      } else if (TAB_KEYS[e.key]) {
-        ui.tab = TAB_KEYS[e.key];
+      } else if (AREA_KEYS[e.key]) {
+        const areaKey = AREA_KEYS[e.key];
+        ui.tab = areaLastTab[areaKey] || AREAS[areaKey].tabs[0].id;
         syncTabs();
         renderAll();
       } else if (e.key.toLowerCase() === "c") {
@@ -2583,10 +2913,7 @@
       } else if (e.key.toLowerCase() === "m") {
         copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
       } else if (e.key.toLowerCase() === "a") {
-        ui.tab = "sessions";
-        syncTabs();
-        renderAll();
-        if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.togglePanel();
+        if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openModal();
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         openReminderModal();
@@ -2630,12 +2957,19 @@
       showToast,
       vaultName: DATA.obsidianVault || "DAW2",
       getActiveSubject: () => ui.subject,
+      jumpToAutoVideos: () => {
+        ui.tab = "sessions";
+        ui.subject = "ALL";
+        ui.status = "AUTO_NEW";
+        syncTabs();
+        renderAll();
+      },
       countUnappliedAuto: () => countUnappliedAutoSessions(generateSessions(new Date())),
       applyAutoToSessions: () => applyAutoTranscribedToSessions(generateSessions(new Date())),
       onBridgeReady: () => {
         const activeEl = document.activeElement;
-        const typingInAuto = activeEl && activeEl.closest && activeEl.closest("#sessions-auto-bar");
-        if (!typingInAuto) renderAll();
+        const typingInModal = activeEl && activeEl.closest && activeEl.closest("#modal-prometeo");
+        if (!typingInModal) renderAll();
       },
     });
   }

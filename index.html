@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <title>Tracker de Clases · 2º DAW + Máster Data Analytics</title>
+  <title>DAW2 Tracker · 2026/2027</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js" defer></script>
   <script src="files_index.js" defer></script>
@@ -22,189 +22,392 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-badge">2º DAW + Máster</span>
-        <div>
-          <h1>Tracker de Clases · 2026/2027</h1>
-          <div class="brand-sub" id="clock-subtitle">Calendario oficial Prometeo Online · Redactar → Repasar</div>
+  <div class="app-layout">
+    <!-- DESKTOP LEFT SIDEBAR -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="brand-logo" aria-hidden="true">D2</span>
+          <div class="brand-meta">
+            <div class="brand-title">DAW2 Tracker</div>
+            <div class="brand-sub" id="clock-subtitle">Prometeo · 2026/27</div>
+          </div>
+        </div>
+
+        <div class="quick-add-wrap">
+          <button type="button" class="sidebar-cta" id="btn-quick-add" aria-haspopup="true" aria-expanded="false">
+            <span class="cta-plus">+</span>
+            <span>Nuevo</span>
+          </button>
+          <div class="popover-menu hidden" id="menu-quick-add" role="menu">
+            <button type="button" class="popover-item" id="btn-add-reminder" role="menuitem">
+              <span>📌</span><span>Entrega o examen</span><kbd>N</kbd>
+            </button>
+            <button type="button" class="popover-item" id="btn-add-extra" role="menuitem">
+              <span>📚</span><span>Clase extra / tutoría</span>
+            </button>
+            <button type="button" class="popover-item" id="btn-catchup" role="menuitem">
+              <span>⚡</span><span>Ponerse al día (rango)</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav">
+          <button type="button" class="nav-item active" data-area="today">
+            <span class="nav-ico">🏠</span>
+            <span class="nav-lbl">Hoy</span>
+            <span class="nav-live-dot hidden" id="nav-live-dot" title="Clase en directo ahora"></span>
+          </button>
+          <button type="button" class="nav-item" data-area="study">
+            <span class="nav-ico">📚</span>
+            <span class="nav-lbl">Estudio</span>
+            <span class="nav-badge hidden" id="nav-study-badge"></span>
+          </button>
+          <button type="button" class="nav-item" data-area="agenda">
+            <span class="nav-ico">🗓️</span>
+            <span class="nav-lbl">Agenda</span>
+          </button>
+          <button type="button" class="nav-item" data-area="train">
+            <span class="nav-ico">🎯</span>
+            <span class="nav-lbl">Entrenar</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="nav-util" id="btn-prometeo" title="Vigilante y configuración de Prometeo Auto (atajo: A)">
+          <span class="nav-ico">🤖</span>
+          <span class="nav-lbl">Prometeo Auto</span>
+          <span class="prometeo-dot" id="sidebar-prometeo-dot"></span>
+          <span class="nav-badge hidden" id="prometeo-nav-badge"></span>
+        </button>
+
+        <button type="button" class="nav-util" id="btn-sync" title="Sincronización en la nube (PC ↔ Android)">
+          <span class="nav-ico">☁️</span>
+          <span class="nav-lbl">Sync</span>
+        </button>
+
+        <div class="tools-menu-wrap">
+          <button type="button" class="nav-util" id="btn-tools-menu" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-ico">⋯</span>
+            <span class="nav-lbl">Herramientas</span>
+          </button>
+          <div class="popover-menu popover-up hidden" id="menu-tools" role="menu">
+            <button type="button" class="popover-item" id="btn-copy-fp" role="menuitem">
+              <span>📋</span><span>Copiar script FP</span><kbd>F</kbd>
+            </button>
+            <button type="button" class="popover-item" id="btn-copy-master" role="menuitem">
+              <span>📋</span><span>Copiar script Máster</span><kbd>M</kbd>
+            </button>
+            <div class="popover-sep"></div>
+            <button type="button" class="popover-item" id="btn-compact" role="menuitem">
+              <span>⊟</span><span>Modo compacto</span><kbd>C</kbd>
+            </button>
+            <button type="button" class="popover-item" id="btn-shortcuts" role="menuitem">
+              <span>⌨</span><span>Atajos de teclado</span><kbd>?</kbd>
+            </button>
+          </div>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button class="btn btn-violet" id="btn-copy-fp" title="Copiar al portapapeles copiaFP.js (atajo: F)">📋 Transcribir FP</button>
-        <button class="btn btn-cyan" id="btn-copy-master" title="Copiar al portapapeles copiaMASTER.js (atajo: M)">📋 Transcribir Máster</button>
-        <button class="btn btn-primary" id="btn-add-reminder" title="Añadir entrega, práctica o examen propio (atajo: N)">+ Entrega</button>
-        <button class="btn btn-ghost" id="btn-add-extra" title="Añadir clase extra o tutoría">+ Clase</button>
-        <button class="btn btn-emerald" id="btn-catchup">⚡ Al día</button>
-        <button class="btn btn-ghost" id="btn-sync" title="Sincronización en la nube (PC ↔ Android)">☁️ Sync</button>
-        <button class="btn btn-ghost" id="btn-compact" title="Alternar modo compacto (atajo: C)">⊟</button>
-        <button class="btn btn-ghost" id="btn-shortcuts" title="Ver atajos de teclado (atajo: ?)">⌨</button>
+    </aside>
+
+    <!-- MOBILE STICKY TOP HEADER (≤ 900px) -->
+    <header class="mobile-topbar">
+      <div class="mobile-topbar-left">
+        <span class="brand-logo brand-logo-sm" aria-hidden="true">D2</span>
+        <span class="mobile-title" id="mobile-title">Hoy</span>
+      </div>
+      <div class="mobile-topbar-actions">
+        <button type="button" class="icon-pill" id="btn-mobile-add" title="Añadir entrega o clase">＋</button>
+        <button type="button" class="icon-pill" id="btn-mobile-prometeo" title="Prometeo Auto">
+          🤖<span class="mobile-dot hidden" id="mobile-prometeo-badge"></span>
+        </button>
+        <button type="button" class="icon-pill" id="btn-mobile-sync" title="Sincronización">☁️</button>
+        <button type="button" class="icon-pill" id="btn-mobile-tools" title="Herramientas">⋯</button>
       </div>
     </header>
 
-    <!-- Today / Live + Next Milestones -->
-    <section class="today-banner">
-      <div class="today-card" id="today-card"></div>
-      <div class="milestone-mini" id="milestone-mini"></div>
-    </section>
+    <!-- MAIN WORKSPACE -->
+    <main class="main-pane">
+      <!-- Contextual Area Header + Horizontal Sub-Tabs -->
+      <div class="workspace-header" id="workspace-header">
+        <div class="workspace-heading">
+          <h1 class="workspace-title" id="workspace-title">Hoy</h1>
+          <span class="workspace-subtitle" id="workspace-subtitle"></span>
+        </div>
+        <nav class="subtabs" id="area-subtabs" aria-label="Subsecciones"></nav>
+      </div>
 
-    <!-- Live KPIs -->
-    <section class="kpi-grid" id="kpi-grid"></section>
+      <!-- AREA 1: HOY (Dashboard) -->
+      <section id="view-today" class="view-section">
+        <div id="today-auto-alert"></div>
 
-    <!-- Main View Tabs -->
-    <nav class="tabs" id="main-tabs">
-      <button class="tab-btn active" data-tab="sessions">📋 Clases y Pendientes</button>
-      <button class="tab-btn" data-tab="units">📚 Unidades y Cierre</button>
-      <button class="tab-btn" data-tab="subjects">📊 Progreso y Estadísticas</button>
-      <button class="tab-btn" data-tab="schedule">🗓️ Horario Semanal</button>
-      <button class="tab-btn" data-tab="milestones">📅 Calendario y Entregas</button>
-      <button class="tab-btn" data-tab="quizzes">🧪 Tests</button>
-      <button class="tab-btn" data-tab="activities">🎮 Práctica</button>
+        <div class="today-banner">
+          <div class="today-card" id="today-card"></div>
+          <div class="milestone-mini" id="milestone-mini"></div>
+        </div>
+
+        <section class="kpi-grid" id="kpi-grid"></section>
+
+        <div class="today-quick-grid">
+          <button type="button" class="quick-tile" data-jump="sessions">
+            <span class="quick-tile-ico">📋</span>
+            <div>
+              <strong>Clases y Pendientes</strong>
+              <span>Revisar, redactar y repasar sesiones</span>
+            </div>
+            <span class="quick-tile-arrow">→</span>
+          </button>
+          <button type="button" class="quick-tile" data-jump="quizzes">
+            <span class="quick-tile-ico">🧪</span>
+            <div>
+              <strong>Entrenador de Tests</strong>
+              <span>Practicar preguntas tipo examen</span>
+            </div>
+            <span class="quick-tile-arrow">→</span>
+          </button>
+          <button type="button" class="quick-tile" id="btn-today-catchup">
+            <span class="quick-tile-ico">⚡</span>
+            <div>
+              <strong>Ponerse al día</strong>
+              <span>Etiquetar un rango de fechas de golpe</span>
+            </div>
+            <span class="quick-tile-arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- AREA 2 · SUBTAB 1: CLASES (Zero-select minimalist filter bar) -->
+      <section id="view-sessions" class="view-section" style="display:none">
+        <div class="sessions-controls">
+          <!-- Tier 1: Status segmented pills + Search + View toggles -->
+          <div class="controls-row">
+            <div class="segmented" id="status-pills" role="tablist" aria-label="Filtrar por estado">
+              <button type="button" class="seg-btn active" data-status="PENDING">Pendientes</button>
+              <button type="button" class="seg-btn" data-status="AUTO_NEW">
+                🆕 Vídeos<span class="seg-count hidden" id="status-auto-count">0</span>
+              </button>
+              <button type="button" class="seg-btn" data-status="NO_R">Sin redactar</button>
+              <button type="button" class="seg-btn" data-status="R_NO_P">Sin repasar</button>
+              <button type="button" class="seg-btn" data-status="DONE">Completas</button>
+              <button type="button" class="seg-btn" data-status="ALL">Todas</button>
+            </div>
+
+            <div class="controls-right">
+              <div class="search-box">
+                <span class="search-ico" aria-hidden="true">⌕</span>
+                <input type="search" id="filter-search" class="search-input" placeholder="Buscar... (/)" />
+              </div>
+
+              <div class="mini-segmented" id="group-toggle" title="Agrupar sesiones">
+                <button type="button" class="mini-seg active" data-group="WEEK">Semana</button>
+                <button type="button" class="mini-seg" data-group="UNIT">Unidad</button>
+              </div>
+
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-sort-toggle" title="Cambiar orden cronológico">
+                ↓ Recientes
+              </button>
+
+              <div class="filter-popover-wrap">
+                <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-popover" aria-haspopup="true" aria-expanded="false">
+                  🎛 Filtros<span class="filter-dot hidden" id="filters-active-count"></span>
+                </button>
+                <div class="filter-popover hidden" id="filter-popover-panel">
+                  <div class="fp-section">
+                    <div class="fp-label">Trimestre</div>
+                    <div class="fp-pills" id="term-pills">
+                      <button type="button" class="fp-pill active" data-term="ALL">Todos</button>
+                      <button type="button" class="fp-pill" data-term="T1">1º Trim</button>
+                      <button type="button" class="fp-pill" data-term="T2">2º Trim</button>
+                      <button type="button" class="fp-pill" data-term="REP">Repaso</button>
+                    </div>
+                  </div>
+                  <div class="fp-section">
+                    <div class="fp-label">Unidad</div>
+                    <div class="fp-pills" id="unit-pills"></div>
+                  </div>
+                  <div class="fp-footer">
+                    <label class="fp-check">
+                      <input type="checkbox" id="chk-show-skipped" />
+                      <span>Ver solo descartadas / festivos</span>
+                    </label>
+                    <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-reset">Limpiar</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-quick-watch" title="Comprobar si hay vídeos nuevos en Prometeo">
+                🔍 Prometeo
+              </button>
+            </div>
+          </div>
+
+          <!-- Tier 2: Subject pills -->
+          <div class="subject-chips" id="subject-chips"></div>
+
+          <!-- Tier 3: Subtle count + active filter tags + collapsible batch actions -->
+          <div class="sessions-meta-bar">
+            <div class="sessions-meta-left">
+              <span id="visible-count" class="visible-count">0 clases</span>
+              <div class="active-filter-tags" id="active-filter-tags"></div>
+            </div>
+            <div class="sessions-meta-right">
+              <button class="btn btn-sm btn-violet" id="btn-apply-auto-sessions" style="display:none">✨ Aplicar auto</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-bulk" title="Mostrar acciones en lote sobre las clases visibles">
+                ☑ Lote
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Batch Drawer (hidden by default) -->
+          <div class="bulk-drawer hidden" id="bulk-drawer">
+            <div class="bulk-drawer-row">
+              <span class="bulk-label">Asignar unidad a visibles:</span>
+              <div class="fp-pills" id="bulk-unit-pills"></div>
+            </div>
+            <div class="bulk-drawer-row bulk-actions">
+              <span class="bulk-label">Marcar visibles como:</span>
+              <button type="button" class="btn btn-sm" data-bulk="r">✓ Redactadas</button>
+              <button type="button" class="btn btn-sm" data-bulk="p">✓ Repasadas</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-bulk="clear">↺ Limpiar checks</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Prometeo New-Video Queue (0px when no new videos!) -->
+        <div id="sessions-auto-queue"></div>
+
+        <!-- Grouped Sessions List -->
+        <div id="sessions-container"></div>
+      </section>
+
+      <!-- AREA 2 · SUBTAB 2: UNIDADES -->
+      <section id="view-units" class="view-section" style="display:none">
+        <div class="section-toolbar">
+          <div class="section-toolbar-row">
+            <div class="subject-chips" id="units-subject-chips"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-unit">+ Unidad</button>
+          </div>
+          <div class="units-meta-row">
+            <div class="segmented" id="units-review-filter">
+              <button type="button" class="seg-btn active" data-ufilter="ALL">Todas</button>
+              <button type="button" class="seg-btn" data-ufilter="NONE">Sin repasar (0)</button>
+              <button type="button" class="seg-btn" data-ufilter="IN_PROGRESS">En repaso (1–2)</button>
+              <button type="button" class="seg-btn" data-ufilter="MASTERED">★ Dominadas (3/3)</button>
+            </div>
+            <span id="units-review-stats" class="units-review-stats">Dominio medio: 0%</span>
+          </div>
+        </div>
+        <div class="units-grid" id="units-grid"></div>
+      </section>
+
+      <!-- AREA 2 · SUBTAB 3: PROGRESO -->
+      <section id="view-subjects" class="view-section" style="display:none">
+        <div class="weekly-stats-card" id="weekly-stats-card"></div>
+        <div class="subjects-grid" id="subjects-grid"></div>
+      </section>
+
+      <!-- AREA 3 · SUBTAB 1: CALENDARIO Y ENTREGAS -->
+      <section id="view-milestones" class="view-section" style="display:none">
+        <div class="calendar-layout">
+          <div class="cal-main">
+            <div class="cal-header">
+              <div class="cal-nav">
+                <button type="button" class="btn btn-sm btn-ghost" id="cal-prev" title="Mes anterior">‹</button>
+                <h2 id="cal-month-title">Noviembre 2026</h2>
+                <button type="button" class="btn btn-sm btn-ghost" id="cal-next" title="Mes siguiente">›</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="cal-today">Hoy</button>
+              </div>
+              <div class="cal-months-strip" id="cal-months-strip"></div>
+            </div>
+            <div class="cal-legend">
+              <span><i class="leg-dot" style="background:#34d399"></i> Completas</span>
+              <span><i class="leg-dot" style="background:#fbbf24"></i> Pendientes</span>
+              <span><i class="leg-dot" style="background:#4ade80"></i> Festivo</span>
+              <span><i class="leg-dot" style="background:#38bdf8"></i> Entrega</span>
+              <span><i class="leg-dot" style="background:#fb7185"></i> Examen</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <aside class="cal-detail" id="cal-detail"></aside>
+        </div>
+
+        <div class="milestones-section">
+          <div class="milestones-toolbar">
+            <div class="segmented" id="milestones-filter">
+              <button type="button" class="seg-btn active" data-mfilter="ALL">Todos</button>
+              <button type="button" class="seg-btn" data-mfilter="CUSTOM">Mis entregas</button>
+              <button type="button" class="seg-btn" data-mfilter="UPCOMING">Próximos</button>
+              <button type="button" class="seg-btn" data-mfilter="OFFICIAL">Oficiales</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-reminder-2">+ Entrega / examen</button>
+          </div>
+          <div class="milestones-grid" id="milestones-grid"></div>
+        </div>
+      </section>
+
+      <!-- AREA 3 · SUBTAB 2: HORARIO SEMANAL -->
+      <section id="view-schedule" class="view-section" style="display:none">
+        <div class="schedule-wrap" id="schedule-wrap"></div>
+      </section>
+
+      <!-- AREA 4 · SUBTAB 1: TESTS -->
+      <section id="view-quizzes" class="view-section" style="display:none">
+        <div id="quiz-root"></div>
+      </section>
+
+      <!-- AREA 4 · SUBTAB 2: PRÁCTICA -->
+      <section id="view-activities" class="view-section" style="display:none">
+        <div id="activities-root"></div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM TAB BAR (≤ 900px) -->
+    <nav class="mobile-bottomnav" id="mobile-nav" aria-label="Navegación móvil">
+      <button type="button" class="mnav-item active" data-area="today">
+        <span class="mnav-ico">🏠</span>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="mnav-item" data-area="study">
+        <span class="mnav-ico">📚</span>
+        <span>Estudio</span>
+        <span class="mnav-badge hidden" id="mnav-study-badge"></span>
+      </button>
+      <button type="button" class="mnav-item" data-area="agenda">
+        <span class="mnav-ico">🗓️</span>
+        <span>Agenda</span>
+      </button>
+      <button type="button" class="mnav-item" data-area="train">
+        <span class="mnav-ico">🎯</span>
+        <span>Entrenar</span>
+      </button>
     </nav>
+  </div>
 
-    <!-- TAB 1: Sessions & Pending Pipeline -->
-    <section id="view-sessions">
-      <div class="toolbar">
-        <div class="toolbar-row">
-          <select id="filter-term" class="filter-select" aria-label="Trimestre">
-            <option value="ALL">Todos los trimestres</option>
-            <option value="T1">1er Trimestre (09/09 – 08/12)</option>
-            <option value="T2">2º Trimestre (09/12 – 26/02)</option>
-            <option value="REP">Clases de repaso (26/04 – 06/05)</option>
-          </select>
-
-          <select id="filter-unit" class="filter-select" aria-label="Unidad">
-            <option value="ALL">Todas las unidades</option>
-            <option value="NONE">Sin unidad asignada</option>
-          </select>
-
-          <select id="filter-status" class="filter-select" aria-label="Estado">
-            <option value="PENDING">Pendientes (sin redactar o sin repasar)</option>
-            <option value="AUTO_NEW">🆕 Con vídeo nuevo en Prometeo</option>
-            <option value="ALL">Todas las impartidas</option>
-            <option value="NO_R">Sin redactar</option>
-            <option value="R_NO_P">Redactadas sin repasar</option>
-            <option value="NO_P">Sin repasar (todas)</option>
-            <option value="DONE">Redactadas y repasadas</option>
-            <option value="SKIPPED">Descartadas / No hubo clase</option>
-          </select>
-
-          <select id="filter-group" class="filter-select" aria-label="Agrupar por">
-            <option value="WEEK">Agrupar: Por semana</option>
-            <option value="UNIT">Agrupar: Por unidad</option>
-          </select>
-
-          <select id="filter-sort" class="filter-select" aria-label="Orden">
-            <option value="DESC">Más recientes primero</option>
-            <option value="ASC">Cronológico (desde 9 sep)</option>
-          </select>
-
-          <input type="search" id="filter-search" class="filter-input" placeholder="Buscar por fecha, unidad, nota o tema (ej. U5, PDO)..." />
+  <!-- MODAL: Prometeo Auto Configuration & Logs -->
+  <div class="modal-backdrop hidden" id="modal-prometeo">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2>🤖 Prometeo Auto · Caja Mágica</h2>
+          <p class="modal-sub">Vigilancia automática L–V (16h, 18h, 20h, 22h) · Detecta vídeos nuevos y notifica antes de transcribir.</p>
         </div>
-
-        <div class="subject-chips" id="subject-chips"></div>
-
-        <div class="bulk-bar">
-          <span id="visible-count">0 clases visibles</span>
-          <div class="bulk-actions">
-            <div class="bulk-unit-wrap">
-              <select id="bulk-unit" class="filter-select filter-select-sm" aria-label="Unidad para lote"></select>
-              <button class="btn btn-sm btn-primary" id="btn-bulk-unit" title="Asignar la unidad seleccionada a todas las clases visibles">🏷 Asignar unidad</button>
-            </div>
-            <button class="btn btn-sm btn-violet" id="btn-apply-auto-sessions" style="display:none" title="Marcar automáticamente como redactadas y asignar unidad/archivo a las clases ya auto-transcritas">🤖 Aplicar auto-redactadas</button>
-            <button class="btn btn-sm" data-bulk="r" title="Marcar todas las clases visibles como redactadas">✓ Redactadas</button>
-            <button class="btn btn-sm" data-bulk="p" title="Marcar todas las clases visibles como repasadas">✓ Repasadas</button>
-            <button class="btn btn-sm btn-ghost" data-bulk="clear" title="Desmarcar las 2 fases de las visibles">↺ Limpiar</button>
-          </div>
-        </div>
+        <button type="button" class="icon-btn" data-close="modal-prometeo" aria-label="Cerrar">×</button>
       </div>
+      <div id="prometeo-modal-body"></div>
+    </div>
+  </div>
 
-      <div id="sessions-auto-bar"></div>
-      <div id="sessions-container"></div>
-    </section>
-
-    <!-- TAB 2: Units & Closure Checklist -->
-    <section id="view-units" style="display:none">
-      <div class="toolbar">
-        <div class="toolbar-row" style="justify-content:space-between;">
-          <div class="subject-chips" id="units-subject-chips"></div>
-          <button class="btn btn-primary btn-sm" id="btn-add-unit">+ Añadir unidad</button>
-        </div>
-        <div class="units-meta-row">
-          <div class="milestones-tabs" id="units-review-filter">
-            <button class="subj-chip active" data-ufilter="ALL">Todas</button>
-            <button class="subj-chip" data-ufilter="NONE">Sin repasar (0)</button>
-            <button class="subj-chip" data-ufilter="IN_PROGRESS">En repaso (1–2)</button>
-            <button class="subj-chip" data-ufilter="MASTERED">★ Dominadas (3/3)</button>
-          </div>
-          <span id="units-review-stats" class="units-review-stats">Dominio medio: 0%</span>
-        </div>
+  <!-- MODAL: Mobile Quick-Add / Tools Sheet -->
+  <div class="modal-backdrop hidden" id="modal-mobile-sheet">
+    <div class="modal modal-sheet">
+      <div class="modal-head">
+        <h2 id="mobile-sheet-title">Acciones rápidas</h2>
+        <button type="button" class="icon-btn" data-close="modal-mobile-sheet" aria-label="Cerrar">×</button>
       </div>
-      <div class="units-grid" id="units-grid"></div>
-    </section>
-
-    <!-- TAB 3: Subjects Progress & Weekly Stats -->
-    <section id="view-subjects" style="display:none">
-      <div class="weekly-stats-card" id="weekly-stats-card"></div>
-      <div class="subjects-grid" id="subjects-grid"></div>
-    </section>
-
-    <!-- TAB 4: Weekly Schedule -->
-    <section id="view-schedule" style="display:none">
-      <div class="schedule-wrap" id="schedule-wrap"></div>
-    </section>
-
-    <!-- TAB 5: Monthly Calendar + Academic Milestones & Custom Reminders -->
-    <section id="view-milestones" style="display:none">
-      <div class="calendar-layout">
-        <div class="cal-main">
-          <div class="cal-header">
-            <div class="cal-nav">
-              <button class="btn btn-sm" id="cal-prev" title="Mes anterior">‹</button>
-              <h2 id="cal-month-title">Noviembre 2026</h2>
-              <button class="btn btn-sm" id="cal-next" title="Mes siguiente">›</button>
-              <button class="btn btn-sm btn-ghost" id="cal-today">Hoy</button>
-            </div>
-            <div class="cal-months-strip" id="cal-months-strip"></div>
-          </div>
-          <div class="cal-legend">
-            <span><i class="leg-dot" style="background:#34d399"></i> Todas completas</span>
-            <span><i class="leg-dot" style="background:#fbbf24"></i> Con pendientes</span>
-            <span><i class="leg-dot" style="background:#4ade80"></i> Festivo / Vacaciones</span>
-            <span><i class="leg-dot" style="background:#38bdf8"></i> Entrega / Práctica</span>
-            <span><i class="leg-dot" style="background:#fb7185"></i> Examen</span>
-          </div>
-          <div class="cal-grid" id="cal-grid"></div>
-        </div>
-
-        <aside class="cal-detail" id="cal-detail"></aside>
-      </div>
-
-      <div class="milestones-section">
-        <div class="milestones-toolbar">
-          <div class="milestones-tabs" id="milestones-filter">
-            <button class="subj-chip active" data-mfilter="ALL">Todos</button>
-            <button class="subj-chip" data-mfilter="CUSTOM">Mis entregas y exámenes</button>
-            <button class="subj-chip" data-mfilter="UPCOMING">Próximos</button>
-            <button class="subj-chip" data-mfilter="OFFICIAL">Oficiales Prometeo</button>
-          </div>
-          <button class="btn btn-primary btn-sm" id="btn-add-reminder-2">+ Nueva entrega / examen</button>
-        </div>
-        <div class="milestones-grid" id="milestones-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 6: Interactive Quiz & Exam Trainer (Atlas + quiz_app + DAW2) -->
-    <section id="view-quizzes" style="display:none">
-      <div id="quiz-root"></div>
-    </section>
-
-    <!-- TAB 7: Interactive Workbook Activities (Emparejar, Clasificar, Huecos, Comandos, Ordenar, Bugs, V/F) -->
-    <section id="view-activities" style="display:none">
-      <div id="activities-root"></div>
-    </section>
+      <div id="mobile-sheet-body" class="sheet-list"></div>
+    </div>
   </div>
 
   <!-- Modal: Add Extra Class -->
@@ -244,8 +447,8 @@
   <div class="modal-backdrop hidden" id="modal-catchup">
     <div class="modal">
       <h2>⚡ Ponerse al día / Etiquetar por rango</h2>
-      <p style="font-size:0.86rem;color:#94a3b8;margin-bottom:14px;">
-        Aplica fases y/o asigna una unidad de golpe a todas las clases de un rango de fechas. Ideal para registrar rápido todo lo que ya llevas hecho.
+      <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">
+        Aplica fases y/o asigna una unidad de golpe a todas las clases de un rango de fechas.
       </p>
       <form id="form-catchup">
         <div class="form-field">
@@ -269,10 +472,10 @@
         <div class="form-field">
           <label>Fases a marcar como hechas</label>
           <div style="display:flex;gap:14px;padding-top:4px;flex-wrap:wrap;">
-            <label style="display:flex;align-items:center;gap:6px;color:#f1f5f9;font-weight:600;cursor:pointer;">
+            <label style="display:flex;align-items:center;gap:6px;color:var(--text);font-weight:600;cursor:pointer;">
               <input type="checkbox" id="cu-r" checked /> Redactada
             </label>
-            <label style="display:flex;align-items:center;gap:6px;color:#f1f5f9;font-weight:600;cursor:pointer;">
+            <label style="display:flex;align-items:center;gap:6px;color:var(--text);font-weight:600;cursor:pointer;">
               <input type="checkbox" id="cu-p" /> Repasada
             </label>
           </div>
@@ -349,16 +552,16 @@
   <div class="modal-backdrop hidden" id="modal-doc">
     <div class="modal">
       <h2>🟣 Documento en Obsidian</h2>
-      <p id="doc-modal-sub" style="font-size:0.84rem;color:#94a3b8;margin-bottom:14px;"></p>
+      <p id="doc-modal-sub" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;"></p>
       <form id="form-doc">
         <div class="form-field">
           <label for="doc-path">Ruta relativa dentro del vault <code>DAW2</code></label>
           <input type="text" id="doc-path" class="filter-input" list="obsidian-files-datalist" placeholder="Ej. entornoServidor/U5/U5C1ES.md" />
           <datalist id="obsidian-files-datalist"></datalist>
         </div>
-        <p id="doc-auto-hint" style="font-size:0.78rem;color:#94a3b8;margin-top:-6px;margin-bottom:14px;"></p>
+        <p id="doc-auto-hint" style="font-size:0.78rem;color:var(--text-muted);margin-top:-6px;margin-bottom:14px;"></p>
         <div class="modal-actions" style="justify-content:space-between;">
-          <button type="button" class="btn btn-ghost" id="btn-doc-reset" title="Volver a la ruta automática según unidad y número de clase">↺ Automático</button>
+          <button type="button" class="btn btn-ghost" id="btn-doc-reset" title="Volver a la ruta automática">↺ Automático</button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-ghost" data-close="modal-doc">Cancelar</button>
             <button type="submit" class="btn btn-violet">Guardar vínculo</button>
@@ -372,7 +575,7 @@
   <div class="modal-backdrop hidden" id="modal-sync">
     <div class="modal" style="max-width:540px;">
       <h2>☁️ Sincronización PC ↔ Android (GitHub Gist)</h2>
-      <p id="sync-status-info" style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;"></p>
+      <p id="sync-status-info" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;"></p>
 
       <div class="sync-pair-box">
         <label for="sync-pair-input" style="font-size:0.8rem;font-weight:700;color:#bae6fd;">📱 ¿Configurando en el móvil Android? Pega tu clave de enlace:</label>
@@ -397,9 +600,9 @@
 
         <div class="sync-actions-grid">
           <button type="button" class="btn btn-sm btn-emerald" id="btn-sync-create">✨ Crear Gist privado y subir</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-sync-push">🔄 Sincronizar y fusionar ahora</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-sync-push">🔄 Sincronizar ahora</button>
           <button type="button" class="btn btn-sm btn-cyan" id="btn-sync-pull" style="display:none">⬇ Bajar ahora</button>
-          <button type="button" class="btn btn-sm btn-violet" id="btn-sync-copy-pair">📋 Copiar clave para móvil</button>
+          <button type="button" class="btn btn-sm btn-violet" id="btn-sync-copy-pair">📋 Clave móvil</button>
         </div>
 
         <div class="modal-actions" style="justify-content:space-between;">
@@ -417,7 +620,7 @@
   <div class="modal-backdrop hidden" id="modal-quiz-import">
     <div class="modal" style="max-width:560px;">
       <h2>📥 Importar preguntas JSON (formato Atlas)</h2>
-      <p style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;">
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
         Admite archivos JSON de Atlas (<code>{ "questions": [...] }</code> con opciones <code>A/B/C/D</code>) o un array simple de preguntas.
       </p>
       <form id="form-quiz-import">
@@ -472,16 +675,15 @@
       <h2>⌨ Atajos de teclado</h2>
       <div class="shortcuts-list">
         <div><kbd>/</kbd><span>Buscar clases, notas o unidades</span></div>
-        <div><kbd>1</kbd> – <kbd>7</kbd><span>Cambiar de pestaña (Clases, Unidades, Progreso, Horario, Calendario, Tests, Práctica)</span></div>
-        <div><kbd>F</kbd><span>Copiar script Transcribir FP (<code>copiaFP.js</code>)</span></div>
-        <div><kbd>M</kbd><span>Copiar script Transcribir Máster (<code>copiaMASTER.js</code>)</span></div>
-        <div><kbd>A</kbd><span>Abrir / cerrar configuración Auto-Prometeo en Clases</span></div>
-        <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
+        <div><kbd>1</kbd> – <kbd>4</kbd><span>Cambiar de área (Hoy, Estudio, Agenda, Entrenar)</span></div>
+        <div><kbd>A</kbd><span>Abrir configuración de Prometeo Auto</span></div>
         <div><kbd>N</kbd><span>Añadir nueva entrega / examen</span></div>
+        <div><kbd>F</kbd> / <kbd>M</kbd><span>Copiar script Transcribir FP / Máster</span></div>
+        <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
         <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>
-        <div><kbd>Esc</kbd><span>Cerrar ventana modal abierta</span></div>
+        <div><kbd>Esc</kbd><span>Cerrar ventana o menú abierto</span></div>
       </div>
-      <p style="font-size:0.78rem;color:#94a3b8;margin-top:10px;">Dentro de un test activo: <kbd>1</kbd>–<kbd>4</kbd> responder · <kbd>←</kbd>/<kbd>→</kbd> navegar · <kbd>0</kbd> favorita · <kbd>Enter</kbd> siguiente.</p>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-top:10px;">Dentro de un test activo: <kbd>1</kbd>–<kbd>4</kbd> responder · <kbd>←</kbd>/<kbd>→</kbd> navegar · <kbd>0</kbd> favorita · <kbd>Enter</kbd> siguiente.</p>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" data-close="modal-shortcuts">Entendido</button>
       </div>

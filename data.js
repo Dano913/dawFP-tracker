@@ -105,6 +105,11 @@ window.TRACKER_DATA = {
     { day: 5, start: "16:00", end: "17:00", subject: "cliente",    meet: "https://meet.google.com/cte-mtmk-xpa" },
   ],
 
+  // Clases oficiales fuera del horario habitual (p.ej. recuperaciones de festivos confirmadas en Prometeo)
+  specialSessions: [
+    { date: "2026-10-13", start: "19:00", end: "20:00", subject: "despliegue", meet: "https://meet.google.com/tvj-yhjm-ray" },
+  ],
+
   // Hitos oficiales del calendario 2º Prometeo Online 2026/27
   milestones: [
     { date: "2026-09-08", label: "Inicio Primer Trimestre", type: "term" },

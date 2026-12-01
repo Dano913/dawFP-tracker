@@ -228,6 +228,9 @@
       }
       cur.setDate(cur.getDate() + 1);
     }
+    for (const sp of DATA.specialSessions || []) {
+      if (totals[sp.subject] !== undefined) totals[sp.subject]++;
+    }
     return totals;
   }
 
@@ -464,6 +467,24 @@
         }
       }
       cur.setDate(cur.getDate() + 1);
+    }
+
+    for (const sp of DATA.specialSessions || []) {
+      if (sp.date > todayYMD) continue;
+      if (sp.date === todayYMD && nowMin < timeToMinutes(sp.start)) continue;
+      const id = `${sp.date}_${sp.start}_${sp.subject}`;
+      if (!sessions.some((x) => x.id === id)) {
+        sessions.push({
+          id,
+          date: sp.date,
+          start: sp.start,
+          end: sp.end || "",
+          subject: sp.subject,
+          meet: sp.meet || "",
+          term: getTermForDate(sp.date),
+          isExtra: false,
+        });
+      }
     }
 
     for (const ex of state.extras) {
@@ -1134,12 +1155,18 @@
       const usedPaths = new Set();
       const noteByPath = new Map(notes.map((n) => [n.path, n]));
 
-      // Pass 1: exact Prometeo reconciled match (real video date -> .md on disk)
-      for (const s of subjSessions) {
+      // Pass 1: use Prometeo done mapping when it covers all local notes 1-to-1 (avoids date-shift mismatches)
+      const doneMatches = subjSessions.filter((s) => {
         const autoRec = AUTO_BY_SUBJ_DATE.get(`${subjKey}__${s.date}`);
-        if (autoRec && autoRec.status === "done" && autoRec.docPath && noteByPath.has(autoRec.docPath) && !usedPaths.has(autoRec.docPath)) {
-          assigned.set(s.id, noteByPath.get(autoRec.docPath));
-          usedPaths.add(autoRec.docPath);
+        return autoRec && autoRec.status === "done" && autoRec.docPath && noteByPath.has(autoRec.docPath);
+      });
+      if (doneMatches.length === notes.length) {
+        for (const s of doneMatches) {
+          const autoRec = AUTO_BY_SUBJ_DATE.get(`${subjKey}__${s.date}`);
+          if (!usedPaths.has(autoRec.docPath)) {
+            assigned.set(s.id, noteByPath.get(autoRec.docPath));
+            usedPaths.add(autoRec.docPath);
+          }
         }
       }
 
@@ -3097,7 +3124,7 @@
     });
   }
   // One-time full clean registration of all DAW2 classes from Prometeo + vault folders (DAW2/<subject>/U*/*.md)
-  const VAULT_RESYNC_VERSION = "2026-12-01-full-v2";
+  const VAULT_RESYNC_VERSION = "2026-12-01-full-v3";
   if (FILES_INDEX.classNotes && state.prefs?.vaultResyncVersion !== VAULT_RESYNC_VERSION) {
     const res = reconcileAllSessionsFromVault(generateSessions(new Date()), {
       resetSkipped: true,

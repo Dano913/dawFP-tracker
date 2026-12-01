@@ -67,7 +67,6 @@
     term: savedNav.term || "ALL",
     unit: savedNav.unit || "ALL",
     status: savedNav.status || "ALL",
-    groupBy: savedNav.groupBy || "WEEK",
     subject: savedNav.subject || "ALL",
     unitsSubject: savedNav.unitsSubject || "ALL",
     unitsReviewFilter: savedNav.unitsReviewFilter || "ALL",
@@ -90,7 +89,6 @@
           term: ui.term,
           unit: ui.unit,
           status: ui.status,
-          groupBy: ui.groupBy,
           subject: ui.subject,
           unitsSubject: ui.unitsSubject,
           unitsReviewFilter: ui.unitsReviewFilter,
@@ -1218,45 +1216,21 @@
     }
 
     const groups = [];
-    if (ui.groupBy === "UNIT") {
-      const map = new Map();
-      for (const s of filtered) {
-        const key = s.rec.unit || "";
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(s);
-      }
-      const sortedKeys = Array.from(map.keys()).sort((a, b) => unitOrderIndex(a) - unitOrderIndex(b));
-      for (const uId of sortedKeys) {
-        const items = map.get(uId);
-        const titleTxt = ui.subject !== "ALL" && uId && getUnitMeta(ui.subject, uId).title
-          ? `${unitLabel(uId)} · ${getUnitMeta(ui.subject, uId).title}`
-          : unitLabel(uId);
-        groups.push({
-          key: `unit_${uId || "NONE"}`,
-          title: titleTxt,
-          badge: uId ? unitShort(uId) : "Sin asignar",
-          unitId: uId,
-          items,
-        });
-      }
-    } else {
-      const map = new Map();
-      for (const s of filtered) {
-        const mon = getMondayYMD(s.date);
-        if (!map.has(mon)) map.set(mon, []);
-        map.get(mon).push(s);
-      }
-      for (const [monYMD, items] of map.entries()) {
-        const friD = parseYMD(monYMD);
-        friD.setDate(friD.getDate() + 4);
-        groups.push({
-          key: `week_${monYMD}`,
-          title: `Semana ${formatFullDate(monYMD)} – ${formatFullDate(toYMD(friD))}`,
-          badge: items[0].term,
-          unitId: null,
-          items,
-        });
-      }
+    const map = new Map();
+    for (const s of filtered) {
+      const mon = getMondayYMD(s.date);
+      if (!map.has(mon)) map.set(mon, []);
+      map.get(mon).push(s);
+    }
+    for (const [monYMD, items] of map.entries()) {
+      const friD = parseYMD(monYMD);
+      friD.setDate(friD.getDate() + 4);
+      groups.push({
+        key: `week_${monYMD}`,
+        title: `Semana ${formatFullDate(monYMD)} – ${formatFullDate(toYMD(friD))}`,
+        badge: items[0].term,
+        items,
+      });
     }
 
     for (const g of groups) {
@@ -1280,47 +1254,6 @@
       pill.textContent = g.badge;
       title.appendChild(pill);
       leftWrap.appendChild(title);
-
-      // If grouped by UNIT and a single subject is filtered, render quick closure checks inline!
-      if (ui.groupBy === "UNIT" && g.unitId && ui.subject !== "ALL") {
-        const uMeta = getUnitMeta(ui.subject, g.unitId);
-        const bar = document.createElement("div");
-        bar.className = "unit-group-checklist";
-        const mInfo = MASTERY_LEVELS[uMeta.reviewCount];
-        const repBtn = document.createElement("button");
-        repBtn.type = "button";
-        repBtn.className = "mini-check" + (uMeta.reviewCount === 3 ? " checked" : "");
-        repBtn.style.borderColor = uMeta.reviewCount > 0 ? mInfo.color : "";
-        repBtn.style.color = uMeta.reviewCount > 0 ? mInfo.color : "";
-        repBtn.title = "Pulsa para subir de vuelta (0 → 1 → 2 → 3)";
-        repBtn.textContent = uMeta.reviewCount === 0
-          ? "○ Repaso 0/3"
-          : `${uMeta.reviewCount === 3 ? "★" : "●"} Repaso ${mInfo.short}`;
-        repBtn.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          const next = (uMeta.reviewCount + 1) % 4;
-          updateUnitMeta(ui.subject, g.unitId, {
-            reviewCount: next,
-            repasadaAt: next > 0 ? toYMD(new Date()) : "",
-          });
-          renderAll();
-        });
-        bar.appendChild(repBtn);
-        for (const ci of CLOSURE_ITEMS) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "mini-check" + (uMeta[ci.key] ? " checked" : "");
-          btn.textContent = (uMeta[ci.key] ? "✓ " : "○ ") + ci.label;
-          btn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            updateUnitMeta(ui.subject, g.unitId, { [ci.key]: !uMeta[ci.key] });
-            renderAll();
-          });
-          bar.appendChild(btn);
-        }
-        leftWrap.appendChild(bar);
-      }
-
       head.appendChild(leftWrap);
 
       const doneInGrp = g.items.filter((x) => x.rec.r && x.rec.p).length;
@@ -1647,7 +1580,6 @@
         ui.subject = item.subject;
         ui.unit = item.unitId;
         ui.status = "ALL";
-        ui.groupBy = "UNIT";
         syncTabs();
         renderAll();
       });
@@ -2386,10 +2318,6 @@
     document.querySelectorAll("#status-pills .fp-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.status === ui.status);
     });
-    // Group mini-toggle
-    document.querySelectorAll("#group-toggle .mini-seg").forEach((b) => {
-      b.classList.toggle("active", b.dataset.group === ui.groupBy);
-    });
     // Sort button
     const sortBtn = document.getElementById("btn-sort-toggle");
     if (sortBtn) {
@@ -2722,13 +2650,6 @@
       const btn = e.target.closest("[data-status]");
       if (!btn) return;
       ui.status = btn.dataset.status;
-      renderAll();
-    });
-
-    document.getElementById("group-toggle").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-group]");
-      if (!btn) return;
-      ui.groupBy = btn.dataset.group;
       renderAll();
     });
 

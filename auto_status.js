@@ -1,7 +1,7 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T17:58:57.707Z",
-  "lastRunAt": "2026-12-01T17:58:57.445Z",
+  "generatedAt": "2026-12-01T19:16:22.182Z",
+  "lastRunAt": "2026-12-01T19:16:22.148Z",
   "lastScanAt": "2026-12-01T12:33:53.073Z",
   "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
   "campusFilter": "Caja Mágica",

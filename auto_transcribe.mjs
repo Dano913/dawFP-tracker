@@ -1881,18 +1881,69 @@ function spawnSelf(args, res, setRunning) {
   });
 }
 
-function spawnSelfStream(args, res, setRunning) {
+function startStreamJob(args, initialRes, setRunning, meta = {}) {
   setRunning(true);
-  res.writeHead(200, {
-    "Content-Type": "text/event-stream; charset=utf-8",
-    "Cache-Control": "no-cache, no-transform",
-    "Connection": "keep-alive",
-  });
-  const sendSse = (obj) => {
-    if (!res.writableEnded) {
-      res.write(`data: ${JSON.stringify(obj)}\n\n`);
+  const job = {
+    id: `job_${Date.now()}`,
+    action: meta.action || "task",
+    title: meta.title || "Proceso en marcha",
+    isRedact: Boolean(meta.isRedact),
+    startedAt: Date.now(),
+    status: "running",
+    events: [],
+    subscribers: new Set(),
+  };
+
+  const attachSubscriber = (subRes) => {
+    subRes.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive",
+    });
+    const writeEvt = (obj) => {
+      if (!subRes.writableEnded) {
+        try { subRes.write(`data: ${JSON.stringify(obj)}\n\n`); } catch {}
+      }
+    };
+    writeEvt({
+      type: "job_meta",
+      id: job.id,
+      action: job.action,
+      title: job.title,
+      isRedact: job.isRedact,
+      startedAt: job.startedAt,
+      status: job.status,
+    });
+    for (const ev of job.events) writeEvt(ev);
+    if (job.status === "running") {
+      job.subscribers.add(subRes);
+      subRes.on("close", () => job.subscribers.delete(subRes));
+    } else if (!subRes.writableEnded) {
+      subRes.end();
     }
   };
+  job.attachSubscriber = attachSubscriber;
+
+  const broadcast = (obj) => {
+    // Coalesce consecutive md_chunk events in buffer to keep replay compact & fast
+    const prev = job.events[job.events.length - 1];
+    if (obj.type === "md_chunk" && prev && prev.type === "md_chunk") {
+      prev.text += obj.text || "";
+    } else if (job.events.length < 2500) {
+      job.events.push(obj);
+    }
+    const payload = `data: ${JSON.stringify(obj)}\n\n`;
+    for (const sub of Array.from(job.subscribers)) {
+      if (sub.writableEnded) {
+        job.subscribers.delete(sub);
+        continue;
+      }
+      try { sub.write(payload); } catch { job.subscribers.delete(sub); }
+    }
+  };
+
+  if (initialRes) attachSubscriber(initialRes);
+
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args], {
     cwd: __dirname,
     env: { ...process.env, AUTO_STREAM_EVENTS: "1" },
@@ -1907,11 +1958,11 @@ function spawnSelfStream(args, res, setRunning) {
       if (!line) continue;
       if (!isErr && line.startsWith("@@EVT@@")) {
         try {
-          sendSse(JSON.parse(line.slice(7)));
+          broadcast(JSON.parse(line.slice(7)));
           continue;
         } catch {}
       }
-      sendSse({ type: isErr ? "err" : "log", line });
+      broadcast({ type: isErr ? "err" : "log", line });
     }
     return rem;
   };
@@ -1925,14 +1976,23 @@ function spawnSelfStream(args, res, setRunning) {
   child.on("close", (code) => {
     if (stdoutBuf.trim()) flushLines(stdoutBuf + "\n", false);
     if (stderrBuf.trim()) flushLines(stderrBuf + "\n", true);
+    job.status = code === 0 ? "ok" : "error";
     setRunning(false);
-    sendSse({ type: "done", ok: code === 0, exitCode: code });
-    if (!res.writableEnded) res.end();
+    broadcast({ type: "done", ok: code === 0, exitCode: code });
+    for (const sub of Array.from(job.subscribers)) {
+      if (!sub.writableEnded) {
+        try { sub.end(); } catch {}
+      }
+    }
+    job.subscribers.clear();
   });
+
+  return job;
 }
 
 function startLocalServer(port = 4173) {
   let running = false;
+  let currentJob = null;
   const setRunning = (v) => { running = v; };
   const ALLOWED_ORIGINS = new Set([
     `http://127.0.0.1:${port}`,
@@ -1967,8 +2027,28 @@ function startLocalServer(port = 4173) {
     if (reqUrl.pathname === "/api/auto-status" && req.method === "GET") {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
       const config = readJson(CONFIG_PATH, { subjects: {} });
+      const activeJob = currentJob
+        ? {
+            id: currentJob.id,
+            action: currentJob.action,
+            title: currentJob.title,
+            isRedact: currentJob.isRedact,
+            status: currentJob.status,
+            startedAt: currentJob.startedAt,
+          }
+        : null;
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ ok: true, localBridge: true, running, state, config }));
+      res.end(JSON.stringify({ ok: true, localBridge: true, running, activeJob, state, config }));
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/auto-stream-attach" && req.method === "GET") {
+      if (!currentJob) {
+        res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: "No hay ningún proceso reciente en consola." }));
+        return;
+      }
+      currentJob.attachSubscriber(res);
       return;
     }
 
@@ -2062,7 +2142,22 @@ function startLocalServer(port = 4173) {
         } else {
           throw new Error(`Acción desconocida: ${action}`);
         }
-        spawnSelfStream(args, res, setRunning);
+        const isRedact = action === "transcribe-one" || action === "run";
+        const defaultTitle =
+          action === "audio"
+            ? `🎧 Generando audio · ${String(parsed.docPath || "").split("/").pop()}`
+            : action === "transcribe-one"
+            ? "✍ Transcribiendo clase"
+            : action === "watch"
+            ? "🔍 Buscando vídeos en Prometeo"
+            : action === "pdfs"
+            ? "📥 Descargando PDFs oficiales"
+            : "Proceso en marcha";
+        currentJob = startStreamJob(args, res, setRunning, {
+          action,
+          title: typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.trim() : defaultTitle,
+          isRedact,
+        });
       } catch (err) {
         res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: false, error: err.message }));

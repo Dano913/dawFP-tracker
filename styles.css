@@ -5697,3 +5697,111 @@ select option {
     width: auto;
   }
 }
+
+
+/* =========================================================================
+   FLOATING PERSISTENT LIVE TERMINAL PILL (Reopen / Re-attach anytime)
+   ========================================================================= */
+.floating-console-pill {
+  position: fixed;
+  left: 252px;
+  bottom: 18px;
+  z-index: 960;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.floating-console-pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.75);
+}
+
+.floating-console-pill.is-ok {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.floating-console-pill.is-error {
+  border-color: rgba(251, 113, 133, 0.55);
+}
+
+.fcp-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fcp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex-shrink: 0;
+}
+
+.floating-console-pill.is-running .fcp-dot {
+  animation: fcpPulse 1.3s infinite ease-in-out;
+}
+
+.floating-console-pill.is-ok .fcp-dot {
+  background: #34d399;
+}
+
+.floating-console-pill.is-error .fcp-dot {
+  background: #fb7185;
+}
+
+@keyframes fcpPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.35); }
+}
+
+.fcp-clock {
+  font-family: ui-monospace, monospace;
+  font-size: 0.74rem;
+  color: #7dd3fc;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.fcp-cta {
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.fcp-dismiss {
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.fcp-dismiss:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 900px) {
+  .floating-console-pill {
+    left: 12px;
+    bottom: 72px;
+    max-width: calc(100vw - 24px);
+  }
+}

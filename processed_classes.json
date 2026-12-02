@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T17:14:01.180Z",
+  "lastRunAt": "2026-12-02T17:49:04.369Z",
   "lastScanAt": "2026-12-01T23:35:35.028Z",
   "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "records": {
@@ -1777,9 +1777,16 @@
       "campus": "Caja Mágica",
       "title": "1. [26-11-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
       "driveUrl": "https://drive.google.com/file/d/13I197-NADP_cS1LH0VVD-IlWoS6rIleg/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T19:50:13.198Z",
-      "updatedAt": "2026-12-01T19:50:13.198Z"
+      "updatedAt": "2026-12-02T17:53:08.192Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ipe_2026-11-26_13I197-NADP_cS1LH0VVD-IlWoS6rIleg.txt",
+      "transcriptChars": 61627,
+      "unit": "U2",
+      "docPath": "IPE2/U2/U2C3IPE2.md",
+      "topicTitle": "Inteligencia Emocional, Resolución de Conflictos y Estilos de Negociación en el Empleo",
+      "audioPath": "IPE2/U2/U2C3IPE2.mp3",
+      "audioDurationSec": 512
     },
     "1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv": {
       "subject": "interfaces",

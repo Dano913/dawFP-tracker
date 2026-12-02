@@ -14,6 +14,9 @@
   let bridgeBaseUrl = "";
   let bridgePromise = null;
   let runningNow = false;
+  let remoteActiveJob = null;
+  let pillDismissedJobId = "";
+  let pillTimerId = null;
 
   // Live Activity Modal State
   let actState = {
@@ -251,6 +254,12 @@
             localBridgeAvailable = true;
             bridgeBaseUrl = base;
             syncConfigIntoMemory(d);
+            if (d.activeJob) {
+              remoteActiveJob = d.activeJob;
+              if (d.activeJob.status === "running" && !runningNow) {
+                updateFloatingConsolePill();
+              }
+            }
             return true;
           }
         } catch {
@@ -312,12 +321,10 @@
     actEventsBound = true;
 
     const closeModal = () => {
-      if (runningNow) {
-        // Allow hiding modal even while running, user can reopen if needed; or just hide
-      }
       actState.open = false;
       const m = document.getElementById("modal-activity");
       if (m) m.classList.add("hidden");
+      updateFloatingConsolePill();
       if (actState.needsReloadOnClose && !runningNow) {
         window.location.reload();
       }
@@ -345,13 +352,95 @@
     });
   }
 
+  function formatElapsed(startedAt) {
+    if (!startedAt) return "00:00";
+    const sec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }
+
   function updateActivityTimer() {
     const el = document.getElementById("act-timer");
-    if (!el || !actState.startedAt) return;
-    const sec = Math.max(0, Math.floor((Date.now() - actState.startedAt) / 1000));
-    const m = String(Math.floor(sec / 60)).padStart(2, "0");
-    const s = String(sec % 60).padStart(2, "0");
-    el.textContent = `${m}:${s}`;
+    if (el && actState.startedAt) {
+      el.textContent = formatElapsed(actState.startedAt);
+    }
+    const pillClock = document.getElementById("fcp-clock");
+    if (pillClock) {
+      const st = runningNow ? actState.startedAt : remoteActiveJob?.startedAt;
+      if (st) pillClock.textContent = formatElapsed(st);
+    }
+  }
+
+  function reopenOrAttachConsole() {
+    bindActivityModalEvents();
+    if (actState.status !== "idle" && (runningNow || actState.logLines.length > 0 || actState.mdText)) {
+      actState.open = true;
+      document.getElementById("modal-activity")?.classList.remove("hidden");
+      renderActivityModal();
+      updateFloatingConsolePill();
+      return;
+    }
+    if (remoteActiveJob) {
+      attachToActiveJob();
+    }
+  }
+
+  function updateFloatingConsolePill() {
+    const isRunningAny = runningNow || remoteActiveJob?.status === "running";
+    const jobId = actState.jobId || remoteActiveJob?.id || (actState.startedAt ? String(actState.startedAt) : "");
+    const hasFinishedLocal = !runningNow && (actState.status === "ok" || actState.status === "error");
+    const hasFinishedRemote = !runningNow && remoteActiveJob && (remoteActiveJob.status === "ok" || remoteActiveJob.status === "error");
+    const shouldShow =
+      !actState.open &&
+      (isRunningAny || ((hasFinishedLocal || hasFinishedRemote) && pillDismissedJobId !== jobId));
+
+    let pill = document.getElementById("floating-console-pill");
+    if (!shouldShow) {
+      if (pill) pill.remove();
+      if (pillTimerId) { clearInterval(pillTimerId); pillTimerId = null; }
+      return;
+    }
+
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "floating-console-pill";
+      pill.className = "floating-console-pill";
+      document.body.appendChild(pill);
+    }
+
+    const titleTxt = (runningNow ? actState.title : remoteActiveJob?.title || actState.title || "Consola").replace(/^[^\wÁÉÍÓÚáéíóúÑñ]+/, "").slice(0, 34);
+    const statusNow = isRunningAny ? "running" : (hasFinishedLocal ? actState.status : remoteActiveJob?.status || "ok");
+    pill.className = `floating-console-pill is-${statusNow}`;
+
+    const startedAt = runningNow ? actState.startedAt : (remoteActiveJob?.startedAt || actState.startedAt);
+    pill.innerHTML = `
+      <button type="button" class="fcp-main" id="fcp-open-btn" title="Abrir consola en directo">
+        <span class="fcp-dot"></span>
+        <span class="fcp-label">${
+          isRunningAny
+            ? `📟 ${escapeHtml(titleTxt || "Proceso en curso")}`
+            : statusNow === "ok"
+            ? `✅ Consola · ${escapeHtml(titleTxt || "Listo")}`
+            : `❌ Consola · Error`
+        }</span>
+        ${isRunningAny && startedAt ? `<span class="fcp-clock" id="fcp-clock">${formatElapsed(startedAt)}</span>` : ""}
+        <span class="fcp-cta">Abrir ↗</span>
+      </button>
+      ${isRunningAny ? "" : `<button type="button" class="fcp-dismiss" id="fcp-dismiss-btn" title="Ocultar botón">×</button>`}
+    `;
+
+    pill.querySelector("#fcp-open-btn")?.addEventListener("click", () => reopenOrAttachConsole());
+    pill.querySelector("#fcp-dismiss-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pillDismissedJobId = jobId;
+      updateFloatingConsolePill();
+    });
+
+    if (isRunningAny && !pillTimerId) {
+      pillTimerId = setInterval(updateActivityTimer, 1000);
+    } else if (!isRunningAny && pillTimerId) {
+      clearInterval(pillTimerId);
+      pillTimerId = null;
+    }
   }
 
   function scheduleActivityRender() {
@@ -496,20 +585,240 @@
         : "Cerrar";
   }
 
+  async function consumeSseResponse(resp, actionHint, logWrap) {
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "";
+    let finalOk = false;
+    let action = actionHint || "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split("\n\n");
+      buf = parts.pop() || "";
+
+      for (const chunk of parts) {
+        const dataLine = chunk.split("\n").find((l) => l.startsWith("data:"));
+        if (!dataLine) continue;
+        let evt;
+        try {
+          evt = JSON.parse(dataLine.slice(5).trim());
+        } catch {
+          continue;
+        }
+
+        if (evt.type === "job_meta") {
+          if (evt.id) actState.jobId = evt.id;
+          if (evt.action) action = evt.action;
+          if (evt.title && !actState.title) actState.title = evt.title;
+          if (typeof evt.isRedact === "boolean") {
+            actState.isRedact = evt.isRedact;
+            if (logWrap && !evt.isRedact) logWrap.open = true;
+          }
+          if (evt.startedAt) actState.startedAt = evt.startedAt;
+          remoteActiveJob = {
+            id: evt.id,
+            action: evt.action,
+            title: actState.title || evt.title,
+            isRedact: actState.isRedact,
+            status: evt.status || "running",
+            startedAt: actState.startedAt,
+          };
+          scheduleActivityRender();
+        } else if (evt.type === "stage") {
+          if (actState.step && actState.step !== evt.step) {
+            actState.completedSteps.add(actState.step);
+          }
+          actState.step = evt.step || actState.step;
+          if (evt.model) actState.model = evt.model;
+          if (evt.label) actState.subtitle = evt.label;
+          if (evt.step === "audio" && logWrap) {
+            logWrap.open = true;
+          }
+          scheduleActivityRender();
+        } else if (evt.type === "audio_progress") {
+          if (typeof evt.pct === "number") actState.audioPct = evt.pct;
+          if (evt.label) actState.subtitle = evt.label;
+          if (logWrap) logWrap.open = true;
+          scheduleActivityRender();
+        } else if (evt.type === "drive_done") {
+          actState.driveChars = evt.chars || 0;
+          actState.completedSteps.add("drive");
+          scheduleActivityRender();
+        } else if (evt.type === "pdfs_ready") {
+          actState.pdfUnits = evt.units || [];
+          actState.completedSteps.add("drive");
+          actState.completedSteps.add("pdfs");
+          scheduleActivityRender();
+        } else if (evt.type === "meta") {
+          if (evt.unit) actState.unit = evt.unit;
+          if (evt.reason) actState.reason = evt.reason;
+          if (evt.topic) actState.topic = evt.topic;
+          scheduleActivityRender();
+        } else if (evt.type === "md_chunk") {
+          actState.mdText += evt.text || "";
+          scheduleActivityRender();
+        } else if (evt.type === "saved") {
+          actState.completedSteps.add("drive");
+          actState.completedSteps.add("pdfs");
+          actState.completedSteps.add("gemini");
+          actState.completedSteps.add("saved");
+          actState.step = "saved";
+          actState.savedDocPath = evt.docPath || "";
+          actState.savedFileName = evt.fileName || "";
+          if (evt.unit) actState.unit = evt.unit;
+          if (evt.finalMd) actState.mdText = evt.finalMd;
+          actState.subtitle = `Apunte guardado en ${evt.docPath}`;
+          actState.needsReloadOnClose = true;
+          scheduleActivityRender();
+        } else if (evt.type === "audio_ready") {
+          const sec = Number(evt.durationSec) || 0;
+          const durTxt = sec > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : "listo";
+          actState.completedSteps.add("audio");
+          actState.audioPath = evt.audioPath || "";
+          actState.audioDurationSec = sec;
+          actState.audioPct = 100;
+          actState.subtitle = `🎧 Audio listo (${durTxt}) · ${evt.audioPath || ""}`;
+          actState.needsReloadOnClose = true;
+          scheduleActivityRender();
+        } else if (evt.type === "log" || evt.type === "err") {
+          actState.logLines.push(evt.line || "");
+          if (!actState.isRedact && evt.line) {
+            actState.subtitle = evt.line.trim().slice(0, 90);
+          }
+          scheduleActivityRender();
+        } else if (evt.type === "done") {
+          finalOk = Boolean(evt.ok);
+          actState.status = finalOk ? "ok" : "error";
+          if (remoteActiveJob) remoteActiveJob.status = actState.status;
+          if (!finalOk && logWrap) logWrap.open = true;
+          if (finalOk) {
+            if (action === "watch") {
+              const fullLog = actState.logLines.join("\n");
+              const mNew = fullLog.match(/(\d+)\s+nueva\(s\)\s+detectada\(s\)/);
+              const nNew = mNew ? Number(mNew[1]) : 0;
+              actState.subtitle =
+                nNew > 0
+                  ? `¡${nNew} vídeo(s) nuevo(s) detectado(s) en Prometeo!`
+                  : "Todo al día — no hay vídeos nuevos en Prometeo.";
+              actState.needsReloadOnClose = nNew > 0 || fullLog.includes("Reconciliado");
+            } else if (action === "discover") {
+              actState.subtitle = "Asignaturas de Curso 2 detectadas y guardadas.";
+              actState.needsReloadOnClose = true;
+            } else if (action === "pdfs") {
+              actState.subtitle = "Descarga de PDFs oficiales completada.";
+              actState.needsReloadOnClose = true;
+            } else if (!actState.savedDocPath && !actState.audioPath) {
+              actState.subtitle = "Proceso completado.";
+              actState.needsReloadOnClose = true;
+            }
+          } else {
+            actState.subtitle = "El proceso terminó con un error — revisa el registro abajo.";
+          }
+          renderActivityModal();
+          updateFloatingConsolePill();
+        }
+      }
+    }
+
+    if (actState.status === "running") {
+      actState.status = finalOk ? "ok" : "error";
+    }
+    return finalOk;
+  }
+
+  async function attachToActiveJob() {
+    await probeLocalBridge(true);
+    if (!localBridgeAvailable) {
+      ctx.showToast("No se pudo conectar al motor local.");
+      return false;
+    }
+    if (runningNow) {
+      actState.open = true;
+      document.getElementById("modal-activity")?.classList.remove("hidden");
+      renderActivityModal();
+      updateFloatingConsolePill();
+      return true;
+    }
+
+    bindActivityModalEvents();
+    const isRunningRemote = remoteActiveJob?.status === "running";
+    if (isRunningRemote) runningNow = true;
+
+    document.getElementById("modal-prometeo")?.classList.add("hidden");
+    clearInterval(actState.timerId);
+    const isRedact = Boolean(remoteActiveJob?.isRedact);
+    actState = {
+      open: true,
+      jobId: remoteActiveJob?.id || "",
+      title: remoteActiveJob?.title || "Consola en directo",
+      subtitle: isRunningRemote ? "Reconectando a la consola en curso..." : "Cargando registro del último proceso...",
+      isRedact,
+      status: isRunningRemote ? "running" : (remoteActiveJob?.status || "ok"),
+      step: isRedact ? "drive" : "",
+      completedSteps: new Set(),
+      model: "",
+      pdfUnits: [],
+      unit: "",
+      reason: "",
+      topic: "",
+      driveChars: 0,
+      mdText: "",
+      mdMode: "preview",
+      logLines: [],
+      savedDocPath: "",
+      savedFileName: "",
+      audioPath: "",
+      audioDurationSec: 0,
+      audioPct: 0,
+      needsReloadOnClose: false,
+      startedAt: remoteActiveJob?.startedAt || Date.now(),
+      timerId: isRunningRemote ? setInterval(updateActivityTimer, 500) : null,
+      renderScheduled: false,
+    };
+
+    const logWrap = document.getElementById("act-log-wrap");
+    if (logWrap) logWrap.open = true;
+
+    document.getElementById("modal-activity")?.classList.remove("hidden");
+    updateActivityTimer();
+    renderActivityModal();
+    updateFloatingConsolePill();
+
+    try {
+      const resp = await fetch(`${bridgeBaseUrl}/api/auto-stream-attach`, { cache: "no-store" });
+      if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+      return await consumeSseResponse(resp, remoteActiveJob?.action || "", logWrap);
+    } catch (err) {
+      actState.status = "error";
+      actState.subtitle = `No se pudo reconectar: ${err.message}`;
+      return false;
+    } finally {
+      clearInterval(actState.timerId);
+      runningNow = false;
+      renderActivityModal();
+      updateFloatingConsolePill();
+      render();
+    }
+  }
+
   async function runStreamingAction(action, bodyObj, title, isRedact = false) {
-    await probeLocalBridge();
+    await probeLocalBridge(true);
     if (!localBridgeAvailable) {
       ctx.showToast("ℹ Abre http://127.0.0.1:4173 para ejecutar con 1 clic");
       return false;
     }
-    if (runningNow) {
-      ctx.showToast("⏳ Ya hay una tarea en ejecución...");
-      document.getElementById("modal-activity")?.classList.remove("hidden");
+    if (runningNow || remoteActiveJob?.status === "running") {
+      ctx.showToast("⏳ Ya hay una tarea en ejecución — abriendo su consola...");
+      reopenOrAttachConsole();
       return false;
     }
 
     bindActivityModalEvents();
     runningNow = true;
+    pillDismissedJobId = "";
 
     // Close Prometeo config modal so the Live Activity Modal takes full focus cleanly
     document.getElementById("modal-prometeo")?.classList.add("hidden");
@@ -518,6 +827,7 @@
     clearInterval(actState.timerId);
     actState = {
       open: true,
+      jobId: "",
       title,
       subtitle: "Iniciando proceso en el motor local...",
       isRedact,
@@ -551,13 +861,14 @@
     document.getElementById("modal-activity")?.classList.remove("hidden");
     updateActivityTimer();
     renderActivityModal();
+    updateFloatingConsolePill();
     render();
 
     try {
       const resp = await fetch(`${bridgeBaseUrl}/api/auto-stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...(bodyObj || {}) }),
+        body: JSON.stringify({ action, title, ...(bodyObj || {}) }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -565,126 +876,7 @@
         throw new Error(errJson.error || `HTTP ${resp.status}`);
       }
 
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder("utf-8");
-      let buf = "";
-      let finalOk = false;
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const parts = buf.split("\n\n");
-        buf = parts.pop() || "";
-
-        for (const chunk of parts) {
-          const dataLine = chunk.split("\n").find((l) => l.startsWith("data:"));
-          if (!dataLine) continue;
-          let evt;
-          try {
-            evt = JSON.parse(dataLine.slice(5).trim());
-          } catch {
-            continue;
-          }
-
-          if (evt.type === "stage") {
-            if (actState.step && actState.step !== evt.step) {
-              actState.completedSteps.add(actState.step);
-            }
-            actState.step = evt.step || actState.step;
-            if (evt.model) actState.model = evt.model;
-            if (evt.label) actState.subtitle = evt.label;
-            if (evt.step === "audio" && logWrap) {
-              logWrap.open = true;
-            }
-            scheduleActivityRender();
-          } else if (evt.type === "audio_progress") {
-            if (typeof evt.pct === "number") actState.audioPct = evt.pct;
-            if (evt.label) actState.subtitle = evt.label;
-            if (logWrap) logWrap.open = true;
-            scheduleActivityRender();
-          } else if (evt.type === "drive_done") {
-            actState.driveChars = evt.chars || 0;
-            actState.completedSteps.add("drive");
-            scheduleActivityRender();
-          } else if (evt.type === "pdfs_ready") {
-            actState.pdfUnits = evt.units || [];
-            actState.completedSteps.add("drive");
-            actState.completedSteps.add("pdfs");
-            scheduleActivityRender();
-          } else if (evt.type === "meta") {
-            if (evt.unit) actState.unit = evt.unit;
-            if (evt.reason) actState.reason = evt.reason;
-            if (evt.topic) actState.topic = evt.topic;
-            scheduleActivityRender();
-          } else if (evt.type === "md_chunk") {
-            actState.mdText += evt.text || "";
-            scheduleActivityRender();
-          } else if (evt.type === "saved") {
-            actState.completedSteps.add("drive");
-            actState.completedSteps.add("pdfs");
-            actState.completedSteps.add("gemini");
-            actState.completedSteps.add("saved");
-            actState.step = "saved";
-            actState.savedDocPath = evt.docPath || "";
-            actState.savedFileName = evt.fileName || "";
-            if (evt.unit) actState.unit = evt.unit;
-            if (evt.finalMd) actState.mdText = evt.finalMd;
-            actState.subtitle = `Apunte guardado en ${evt.docPath}`;
-            actState.needsReloadOnClose = true;
-            scheduleActivityRender();
-          } else if (evt.type === "audio_ready") {
-            const sec = Number(evt.durationSec) || 0;
-            const durTxt = sec > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : "listo";
-            actState.completedSteps.add("audio");
-            actState.audioPath = evt.audioPath || "";
-            actState.audioDurationSec = sec;
-            actState.audioPct = 100;
-            actState.subtitle = `🎧 Audio listo (${durTxt}) · ${evt.audioPath || ""}`;
-            actState.needsReloadOnClose = true;
-            scheduleActivityRender();
-          } else if (evt.type === "log" || evt.type === "err") {
-            actState.logLines.push(evt.line || "");
-            if (!actState.isRedact && evt.line) {
-              actState.subtitle = evt.line.trim().slice(0, 90);
-            }
-            scheduleActivityRender();
-          } else if (evt.type === "done") {
-            finalOk = Boolean(evt.ok);
-            actState.status = finalOk ? "ok" : "error";
-            if (!finalOk && logWrap) logWrap.open = true;
-            if (finalOk) {
-              if (action === "watch") {
-                const fullLog = actState.logLines.join("\n");
-                const mNew = fullLog.match(/(\d+)\s+nueva\(s\)\s+detectada\(s\)/);
-                const nNew = mNew ? Number(mNew[1]) : 0;
-                actState.subtitle =
-                  nNew > 0
-                    ? `¡${nNew} vídeo(s) nuevo(s) detectado(s) en Prometeo!`
-                    : "Todo al día — no hay vídeos nuevos en Prometeo.";
-                actState.needsReloadOnClose = nNew > 0 || fullLog.includes("Reconciliado");
-              } else if (action === "discover") {
-                actState.subtitle = "Asignaturas de Curso 2 detectadas y guardadas.";
-                actState.needsReloadOnClose = true;
-              } else if (action === "pdfs") {
-                actState.subtitle = "Descarga de PDFs oficiales completada.";
-                actState.needsReloadOnClose = true;
-              } else if (!actState.savedDocPath) {
-                actState.subtitle = "Proceso completado.";
-                actState.needsReloadOnClose = true;
-              }
-            } else {
-              actState.subtitle = "El proceso terminó con un error — revisa el registro abajo.";
-            }
-            renderActivityModal();
-          }
-        }
-      }
-
-      if (actState.status === "running") {
-        actState.status = finalOk ? "ok" : "error";
-      }
-      return finalOk;
+      return await consumeSseResponse(resp, action, logWrap);
     } catch (err) {
       actState.status = "error";
       actState.subtitle = `Error de conexión: ${err.message}`;
@@ -695,6 +887,7 @@
       clearInterval(actState.timerId);
       runningNow = false;
       renderActivityModal();
+      updateFloatingConsolePill();
       render();
     }
   }
@@ -1194,6 +1387,7 @@
     renderTodayAlert(actionableItems, data);
     renderSessionsQueue(actionableItems, data);
     renderPrometeoModal(data);
+    updateFloatingConsolePill();
   }
 
   async function generateAudioForDoc(docPath, label = "") {
@@ -1268,6 +1462,7 @@
     transcribeSingleClass,
     generateAudioForDoc,
     openAudioPlayer,
+    openConsole: reopenOrAttachConsole,
     isLocalBridge: () => localBridgeAvailable,
   };
 })();

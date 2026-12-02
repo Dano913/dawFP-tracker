@@ -1,7 +1,7 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-02T17:46:09.624Z",
-  "lastRunAt": "2026-12-02T17:14:01.180Z",
+  "generatedAt": "2026-12-02T17:59:15.145Z",
+  "lastRunAt": "2026-12-02T17:49:04.369Z",
   "lastScanAt": "2026-12-01T23:35:35.028Z",
   "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "campusFilter": "Caja Mágica",
@@ -150,10 +150,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8f4e52d5550bd8d16fa1",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 8,
+      "localMdCount": 9,
       "localPdfCount": 2,
-      "done": 8,
-      "detected": 1,
+      "done": 9,
+      "detected": 0,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
@@ -318,13 +318,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [26-11-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
       "driveUrl": "https://drive.google.com/file/d/13I197-NADP_cS1LH0VVD-IlWoS6rIleg/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U2",
+      "docPath": "IPE2/U2/U2C3IPE2.md",
+      "audioPath": "IPE2/U2/U2C3IPE2.mp3",
+      "audioDurationSec": 512,
       "error": "",
-      "updatedAt": "2026-12-01T19:50:13.198Z"
+      "updatedAt": "2026-12-02T17:53:08.192Z"
     },
     {
       "fileId": "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ",

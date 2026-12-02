@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-02T01:32:50",
+  "generatedAt": "2026-12-02T18:46:48",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -33,6 +33,8 @@ window.TRACKER_FILES = {
     "IPE2/U1/U1C3IPE2.md",
     "IPE2/U1/U1C4IPE2.md",
     "IPE2/U1/U1C5IPE2.md",
+    "IPE2/U1/U1C6IPE2.md",
+    "IPE2/U1/U1C6IPE2.mp3",
     "IPE2/U1/U1TemaIPE2.md",
     "IPE2/U1/pdfPROM.pdf",
     "IPE2/U2/U2C1IPE2.md",
@@ -162,6 +164,8 @@ window.TRACKER_FILES = {
     "sostenibilidad/U1/U1C1SOS.md",
     "sostenibilidad/U1/U1C2SOS.md",
     "sostenibilidad/U1/U1C3SOS.md",
+    "sostenibilidad/U1/U1C4SOS.md",
+    "sostenibilidad/U1/U1C4SOS.mp3",
     "sostenibilidad/U1/U1TemaSOS.md",
     "sostenibilidad/U1/audio/00_1.0_Resultados_de_aprendizaje.mp3",
     "sostenibilidad/U1/audio/01_1.1_Introduccion_sostenibilidad_desarrollo_web.mp3",
@@ -813,6 +817,13 @@ window.TRACKER_FILES = {
         "date": null
       },
       {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "sostenibilidad/U1/U1C4SOS.md",
+        "date": "2026-12-01"
+      },
+      {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
@@ -963,6 +974,13 @@ window.TRACKER_FILES = {
         "seq": 5,
         "path": "IPE2/U1/U1C5IPE2.md",
         "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 6,
+        "path": "IPE2/U1/U1C6IPE2.md",
+        "date": "2026-11-19"
       },
       {
         "unit": "U2",

@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T00:08:19.909Z",
+  "lastRunAt": "2026-12-02T17:14:01.180Z",
   "lastScanAt": "2026-12-01T23:35:35.028Z",
-  "lastError": null,
+  "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -1760,9 +1760,16 @@
       "campus": "Caja Mágica",
       "title": "1. [19-11-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
       "driveUrl": "https://drive.google.com/file/d/1H8JNiLABLb0VqhlA8m6zNReDc7_7wkFO/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T19:50:13.197Z",
-      "updatedAt": "2026-12-01T19:50:13.197Z"
+      "updatedAt": "2026-12-02T17:19:20.630Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ipe_2026-11-19_1H8JNiLABLb0VqhlA8m6zNReDc7_7wkFO.txt",
+      "transcriptChars": 72982,
+      "unit": "U1",
+      "docPath": "IPE2/U1/U1C6IPE2.md",
+      "topicTitle": "Procesos selectivos de empleo y estrategias de inserción laboral",
+      "audioPath": "IPE2/U1/U1C6IPE2.mp3",
+      "audioDurationSec": 457
     },
     "13I197-NADP_cS1LH0VVD-IlWoS6rIleg": {
       "subject": "ipe",
@@ -1790,9 +1797,16 @@
       "campus": "Caja Mágica",
       "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
       "driveUrl": "https://drive.google.com/file/d/1QymzQj7r1iTPjirqicgkClvuRxGbopxG/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T23:32:19.769Z",
-      "updatedAt": "2026-12-01T23:32:19.769Z"
+      "updatedAt": "2026-12-02T00:34:20.670Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/sostenib_2026-12-01_1QymzQj7r1iTPjirqicgkClvuRxGbopxG.txt",
+      "transcriptChars": 65491,
+      "unit": "U1",
+      "docPath": "sostenibilidad/U1/U1C4SOS.md",
+      "topicTitle": "ODS en el Desarrollo Web, Criterios ASG y Riesgos Legales del Greenwashing",
+      "audioPath": "sostenibilidad/U1/U1C4SOS.mp3",
+      "audioDurationSec": 359
     }
   },
   "upcoming": [

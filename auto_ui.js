@@ -338,6 +338,11 @@
       navigator.clipboard?.writeText(actState.mdText).catch(() => {});
       ctx.showToast("✓ Markdown copiado al portapapeles");
     });
+
+    document.getElementById("act-play-audio")?.addEventListener("click", () => {
+      if (!actState.audioPath) return;
+      openAudioPlayer(actState.audioPath, actState.audioPath.split("/").pop());
+    });
   }
 
   function updateActivityTimer() {
@@ -376,7 +381,7 @@
     const stepper = document.getElementById("act-stepper");
     stepper.classList.toggle("hidden", !actState.isRedact);
     if (actState.isRedact) {
-      const order = ["drive", "pdfs", "gemini", "saved"];
+      const order = ["drive", "pdfs", "gemini", "saved", "audio"];
       const activeIdx = order.indexOf(actState.step);
       stepper.querySelectorAll(".act-step").forEach((el) => {
         const k = el.dataset.step;
@@ -398,6 +403,13 @@
     if (actState.model) chips.push(`<span class="act-chip">🤖 ${escapeHtml(actState.model)}</span>`);
     if (actState.unit) chips.push(`<span class="act-chip is-accent">🎯 Unidad ${escapeHtml(actState.unit)}</span>`);
     if (actState.savedFileName) chips.push(`<span class="act-chip is-ok">📄 ${escapeHtml(actState.savedFileName)}</span>`);
+    if (actState.audioPath) {
+      const sec = Number(actState.audioDurationSec) || 0;
+      const dur = sec > 0 ? ` (${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")})` : "";
+      chips.push(`<span class="act-chip is-ok">🎧 ${escapeHtml(actState.audioPath.split("/").pop())}${dur}</span>`);
+    } else if (actState.audioPct > 0 && actState.status === "running") {
+      chips.push(`<span class="act-chip is-accent">🔊 Audio ${actState.audioPct}%</span>`);
+    }
     metaEl.classList.toggle("hidden", chips.length === 0);
     metaEl.innerHTML = chips.join("");
 
@@ -450,12 +462,22 @@
     // Footer
     const savedPill = document.getElementById("act-saved-pill");
     const obsBtn = document.getElementById("act-open-obsidian");
+    const playBtn = document.getElementById("act-play-audio");
     const closeBtn = document.getElementById("act-close-btn");
 
+    if (playBtn) {
+      playBtn.classList.toggle("hidden", !actState.audioPath);
+    }
+
     if (actState.savedDocPath) {
-      savedPill.textContent = `✅ Guardado en ${actState.savedDocPath}`;
+      savedPill.textContent = actState.audioPath
+        ? `✅ Apunte + 🎧 audio guardados`
+        : `✅ Guardado en ${actState.savedDocPath}`;
       obsBtn.href = obsidianOpenUrl(actState.savedDocPath);
       obsBtn.classList.remove("hidden");
+    } else if (actState.audioPath) {
+      savedPill.textContent = `🎧 Audio listo en ${actState.audioPath}`;
+      obsBtn.classList.add("hidden");
     } else {
       savedPill.textContent =
         actState.status === "running"
@@ -513,6 +535,9 @@
       logLines: [],
       savedDocPath: "",
       savedFileName: "",
+      audioPath: "",
+      audioDurationSec: 0,
+      audioPct: 0,
       needsReloadOnClose: false,
       startedAt: Date.now(),
       timerId: setInterval(updateActivityTimer, 500),
@@ -569,6 +594,14 @@
             actState.step = evt.step || actState.step;
             if (evt.model) actState.model = evt.model;
             if (evt.label) actState.subtitle = evt.label;
+            if (evt.step === "audio" && logWrap) {
+              logWrap.open = true;
+            }
+            scheduleActivityRender();
+          } else if (evt.type === "audio_progress") {
+            if (typeof evt.pct === "number") actState.audioPct = evt.pct;
+            if (evt.label) actState.subtitle = evt.label;
+            if (logWrap) logWrap.open = true;
             scheduleActivityRender();
           } else if (evt.type === "drive_done") {
             actState.driveChars = evt.chars || 0;
@@ -603,6 +636,10 @@
           } else if (evt.type === "audio_ready") {
             const sec = Number(evt.durationSec) || 0;
             const durTxt = sec > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : "listo";
+            actState.completedSteps.add("audio");
+            actState.audioPath = evt.audioPath || "";
+            actState.audioDurationSec = sec;
+            actState.audioPct = 100;
             actState.subtitle = `🎧 Audio listo (${durTxt}) · ${evt.audioPath || ""}`;
             actState.needsReloadOnClose = true;
             scheduleActivityRender();
@@ -1165,11 +1202,7 @@
       return;
     }
     const baseName = String(docPath || "").split("/").pop() || docPath;
-    await runStreamedAction("audio", { docPath }, {
-      title: `🎧 Generando audio · ${label || baseName}`,
-      subtitle: "Creando guion hablado (6–8 min) y sintetizando voz con Álvaro...",
-      isRedact: false,
-    });
+    await runStreamingAction("audio", { docPath }, `🎧 Generando audio · ${label || baseName}`, false);
   }
 
   function openAudioPlayer(mp3RelPath, label = "") {

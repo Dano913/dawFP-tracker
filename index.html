@@ -418,7 +418,7 @@
         <button type="button" class="icon-btn" id="act-x-btn" aria-label="Cerrar">×</button>
       </div>
 
-      <!-- 4-step pipeline stepper (shown during transcription/redaction) -->
+      <!-- 5-step pipeline stepper (shown during transcription/redaction) -->
       <div class="act-stepper hidden" id="act-stepper">
         <div class="act-step" data-step="drive"><span class="step-num">1</span><span>Drive</span></div>
         <div class="act-step-line"></div>
@@ -427,6 +427,8 @@
         <div class="act-step" data-step="gemini"><span class="step-num">3</span><span>Redacción IA</span></div>
         <div class="act-step-line"></div>
         <div class="act-step" data-step="saved"><span class="step-num">4</span><span>Obsidian</span></div>
+        <div class="act-step-line"></div>
+        <div class="act-step" data-step="audio"><span class="step-num">5</span><span>🎧 Audio</span></div>
       </div>
 
       <!-- Live metadata badges (model, PDFs reviewed, unit chosen + reason, word count) -->
@@ -461,6 +463,7 @@
       <div class="act-footer">
         <span class="act-saved-pill" id="act-saved-pill"></span>
         <div class="act-footer-actions">
+          <button type="button" class="btn btn-sm btn-cyan hidden" id="act-play-audio">🎧 Escuchar audio</button>
           <a class="btn btn-sm btn-violet hidden" id="act-open-obsidian" href="#">🟣 Abrir en Obsidian</a>
           <button type="button" class="btn btn-sm btn-primary" id="act-close-btn">Cerrar</button>
         </div>

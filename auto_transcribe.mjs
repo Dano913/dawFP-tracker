@@ -1452,15 +1452,20 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
   const voiceShort = voice.includes("Elvira") ? "Elvira" : "Álvaro";
 
   const mdContent = fs.readFileSync(absDocPath, "utf8");
-  emitEvt({ type: "stage", step: "audio", label: `Generando guion y audio (6–8 min · ${voiceShort})...` });
-  console.log(`🎧 Generando audio (6–8 min · ${voiceShort}) para ${cleanRel}...`);
+  emitEvt({ type: "stage", step: "audio", label: `[1/3] Redactando guion hablado (6–8 min · ${voiceShort})...` });
+  console.log(`🎧 [1/3] Redactando guion hablado (6–8 min · ${voiceShort}) para ${cleanRel}...`);
 
   const { script, model } = await generateSpokenScriptWithGemini(config, mdContent, {
     ...meta,
     relDocPath: cleanRel,
   });
   const words = script.split(/\s+/).filter(Boolean).length;
-  console.log(`  📝 Guion de voz listo (${words} palabras · ${model}), sintetizando MP3...`);
+  emitEvt({
+    type: "audio_progress",
+    pct: 0,
+    label: `[2/3] Guion listo (${words} palabras · ${model}). Sintetizando voz ${voiceShort}...`,
+  });
+  console.log(`📝 [2/3] Guion de voz listo (${words} palabras · ${model}). Sintetizando MP3 con ${voiceShort}...`);
 
   const relMp3Path = cleanRel.replace(/\.md$/i, ".mp3");
   const absMp3Path = path.resolve(config.vaultRoot, relMp3Path);
@@ -1476,9 +1481,51 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
         { stdio: ["ignore", "pipe", "pipe"] }
       );
       let errOut = "";
-      proc.stderr.on("data", (d) => (errOut += d.toString()));
-      proc.on("error", reject);
+      let lastReportedPct = -1;
+      let lastReportAt = 0;
+      const heartbeat = setInterval(() => {
+        if (fs.existsSync(absMp3Path)) {
+          const kb = Math.round(fs.statSync(absMp3Path).size / 1024);
+          if (kb > 0 && Date.now() - lastReportAt >= 3500) {
+            lastReportAt = Date.now();
+            const estPct = Math.min(95, Math.max(5, Math.round((kb / 2400) * 100)));
+            emitEvt({
+              type: "audio_progress",
+              pct: estPct,
+              kb,
+              label: `[2/3] Sintetizando voz ${voiceShort}... ${kb} KB generados`,
+            });
+            console.log(`🔊 [2/3] Sintetizando MP3 (${voiceShort})... ${kb} KB`);
+          }
+        }
+      }, 2500);
+
+      proc.stderr.on("data", (d) => {
+        const chunk = d.toString();
+        errOut += chunk;
+        const m = chunk.match(/(\d{1,3})%/);
+        if (m) {
+          const pct = Number(m[1]);
+          if (pct >= lastReportedPct + 15 || (pct === 100 && lastReportedPct < 100)) {
+            lastReportedPct = pct;
+            lastReportAt = Date.now();
+            const kbM = chunk.match(/(\d+)\s*KB/i);
+            const kbTxt = kbM ? ` (${kbM[1]} KB)` : "";
+            emitEvt({
+              type: "audio_progress",
+              pct,
+              label: `[2/3] Sintetizando voz ${voiceShort}... ${pct}%${kbTxt}`,
+            });
+            console.log(`🔊 [2/3] Sintetizando MP3 (${voiceShort})... ${pct}%${kbTxt}`);
+          }
+        }
+      });
+      proc.on("error", (e) => {
+        clearInterval(heartbeat);
+        reject(e);
+      });
       proc.on("close", (code) => {
+        clearInterval(heartbeat);
         if (code === 0 && fs.existsSync(absMp3Path)) resolve();
         else reject(new Error(`edge-tts salió con código ${code}: ${errOut.slice(0, 220)}`));
       });
@@ -1498,13 +1545,16 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
   } catch {}
 
   const sizeBytes = fs.statSync(absMp3Path).size;
+  let embedded = false;
   if (audioCfg.embedInMd !== false) {
-    embedAudioInMarkdown(absDocPath, path.basename(absMp3Path), voiceShort);
+    embedded = embedAudioInMarkdown(absDocPath, path.basename(absMp3Path), voiceShort);
   }
 
   const mm = Math.floor(durationSec / 60);
   const ss = String(durationSec % 60).padStart(2, "0");
-  console.log(`  ✓ Audio guardado en ${relMp3Path} (${mm}:${ss} · ${(sizeBytes / 1024 / 1024).toFixed(2)} MB)`);
+  console.log(
+    `✅ [3/3] Audio guardado en ${relMp3Path} (${mm}:${ss} · ${(sizeBytes / 1024 / 1024).toFixed(2)} MB${embedded ? " · incrustado en .md" : ""})`
+  );
   return { audioPath: relMp3Path, words, durationSec, sizeBytes };
 }
 

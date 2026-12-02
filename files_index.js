@@ -1,7 +1,27 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-03T00:12:47",
+  "generatedAt": "2026-12-03T00:48:34",
   "files": [
+    "ComputacionNube/U0/U0C1CN.md",
+    "ComputacionNube/U0/pdfPROM.pdf",
+    "ComputacionNube/U1/U1C1CN.md",
+    "ComputacionNube/U1/U1C2CN.md",
+    "ComputacionNube/U1/pdfPROM.pdf",
+    "ComputacionNube/U10/pdfPROM.pdf",
+    "ComputacionNube/U11/pdfPROM.pdf",
+    "ComputacionNube/U2/U2C1CN.md",
+    "ComputacionNube/U2/pdfPROM.pdf",
+    "ComputacionNube/U3/U3C1CN.md",
+    "ComputacionNube/U3/pdfPROM.pdf",
+    "ComputacionNube/U4/pdfPROM.pdf",
+    "ComputacionNube/U5/U5C1CN.md",
+    "ComputacionNube/U5/pdfPROM.pdf",
+    "ComputacionNube/U6/U6C1CN.md",
+    "ComputacionNube/U6/U6C2CN.md",
+    "ComputacionNube/U6/pdfPROM.pdf",
+    "ComputacionNube/U7/pdfPROM.pdf",
+    "ComputacionNube/U8/pdfPROM.pdf",
+    "ComputacionNube/U9/pdfPROM.pdf",
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
     "Despliegue/SVGS/U1_02_Virtualizacion_Docker_Contenedores_y_Persistencia.svg",
@@ -32,6 +52,112 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C4DIG.md",
     "Digitalizacion/U2/U2C5DIG.md",
     "Digitalizacion/U3/U3C1DIG.md",
+    "EntornoCliente/CUESTIONARIO_COMPLETO_DWEC.md",
+    "EntornoCliente/SVGS/U1_01_Navegador_Renderizado_Motor_JS_y_EventLoop.svg",
+    "EntornoCliente/SVGS/U1_02_Seguridad_WebAPIs_Ecosistema_y_Saludo_Interactivo.svg",
+    "EntornoCliente/SVGS/U2_01_Variables_Tipos_Falsy_y_Operadores.svg",
+    "EntornoCliente/SVGS/U2_02_Arrays_Objetos_Control_Flujo_y_Funciones.svg",
+    "EntornoCliente/SVGS/U2_03_DOM_Basico_Seguridad_XSS_y_Peladillos_Eladio.svg",
+    "EntornoCliente/SVGS/U3_01_BOM_Window_Navigator_Location_History_y_Ventanas.svg",
+    "EntornoCliente/SVGS/U3_02_Math_Date_JSON_Crypto_y_Almacenamiento.svg",
+    "EntornoCliente/SVGS/U3_03_DOM_Dinamico_FormData_Validacion_y_Peladillos_Fase2.svg",
+    "EntornoCliente/SVGS/U6_01_Modelo_Eventos_Propagacion_Opciones_y_Tipos.svg",
+    "EntornoCliente/SVGS/U6_02_Delegacion_Rendimiento_CustomEvent_Accesibilidad_y_Kanban.svg",
+    "EntornoCliente/U1/U1C1EC.md",
+    "EntornoCliente/U1/U1C2EC.md",
+    "EntornoCliente/U1/U1C3EC.md",
+    "EntornoCliente/U1/U1TemaEC.md",
+    "EntornoCliente/U1/pdfPROM.pdf",
+    "EntornoCliente/U2/U2C1EC.md",
+    "EntornoCliente/U2/U2C2EC.md",
+    "EntornoCliente/U2/U2C3EC.md",
+    "EntornoCliente/U2/U2C4EC.md",
+    "EntornoCliente/U2/U2TemaEC.md",
+    "EntornoCliente/U2/pdfPROM.pdf",
+    "EntornoCliente/U3/U3C1EC.md",
+    "EntornoCliente/U3/U3C2EC.md",
+    "EntornoCliente/U3/U3C3EC.md",
+    "EntornoCliente/U3/U3C4EC.md",
+    "EntornoCliente/U3/U3C5EC.md",
+    "EntornoCliente/U3/U3TemaEC.md",
+    "EntornoCliente/U3/pdfPROM.pdf",
+    "EntornoCliente/U6/U6C10EC.md",
+    "EntornoCliente/U6/U6C10EC.mp3",
+    "EntornoCliente/U6/U6C1EC.md",
+    "EntornoCliente/U6/U6C2EC.md",
+    "EntornoCliente/U6/U6C3EC.md",
+    "EntornoCliente/U6/U6C4EC.md",
+    "EntornoCliente/U6/U6C5EC.md",
+    "EntornoCliente/U6/U6C6EC.md",
+    "EntornoCliente/U6/U6C7EC.md",
+    "EntornoCliente/U6/U6C8EC.md",
+    "EntornoCliente/U6/U6C9EC.md",
+    "EntornoCliente/U6/U6TemaEC.md",
+    "EntornoCliente/U6/pdfPROM.pdf",
+    "EntornoCliente/U7/U7C1EC.md",
+    "EntornoCliente/U7/U7C2EC.md",
+    "EntornoServidor/CUESTIONARIO_COMPLETO_DWES.md",
+    "EntornoServidor/SVGS/U1_20261006_115222_Presentacion_y_Mapa_Modulo.svg",
+    "EntornoServidor/SVGS/U1_20261006_144712_Arquitectura_Cliente_Servidor_y_HTTP.svg",
+    "EntornoServidor/SVGS/U1_20261007_133959_Puertos_Cache_y_Codigos_HTTP.svg",
+    "EntornoServidor/SVGS/U1_20261008_155506_Eleccion_Stack_Tecnologico.svg",
+    "EntornoServidor/SVGS/U1_20261009_161815_Mecanismos_Ejecucion_Servidor.svg",
+    "EntornoServidor/SVGS/U1_20261010_172524_Integracion_PHP_HTML_y_Entorno_Desarrollo.svg",
+    "EntornoServidor/SVGS/U1_20261012_234243_Laravel_Backend_Moderno_y_Tienda_Inicial.svg",
+    "EntornoServidor/SVGS/U2_20261014_205122_Proyecto_Tienda_Dinamica_Funciones.svg",
+    "EntornoServidor/SVGS/U2_20261017_152450_Sintaxis_PHP_Plantillas_y_Superglobales.svg",
+    "EntornoServidor/SVGS/U2_20261018_204139_Tipos_Datos_Conversiones_y_Validacion.svg",
+    "EntornoServidor/SVGS/U2_20261019_152634_Operadores_Constantes_Cadenas_y_Escapado.svg",
+    "EntornoServidor/SVGS/U2_20261022_141736_Arrays_Funciones_Inclusion_y_Buffer.svg",
+    "EntornoServidor/SVGS/U3_20261023_165714_GET_POST_PRG_CSRF_Matematicas_y_Arrays.svg",
+    "EntornoServidor/SVGS/U4_20261024_221323_Proyecto_ElectroLatino_Sesiones_Cookies_CSRF.svg",
+    "EntornoServidor/U1/U1C1ES.md",
+    "EntornoServidor/U1/U1C2ES.md",
+    "EntornoServidor/U1/U1C3ES.md",
+    "EntornoServidor/U1/U1C4ES.md",
+    "EntornoServidor/U1/U1EJ1ES.md",
+    "EntornoServidor/U1/U1EJ2ES.md",
+    "EntornoServidor/U1/U1TemaES.md",
+    "EntornoServidor/U1/pdfPROM.pdf",
+    "EntornoServidor/U2/U2C1ES.md",
+    "EntornoServidor/U2/U2C2ES.md",
+    "EntornoServidor/U2/U2C3ES.md",
+    "EntornoServidor/U2/U2C4ES.md",
+    "EntornoServidor/U2/U2TemaES.md",
+    "EntornoServidor/U2/pdfPROM.pdf",
+    "EntornoServidor/U3/U3C1ES.md",
+    "EntornoServidor/U3/U3C2ES.md",
+    "EntornoServidor/U3/U3C3ES.md",
+    "EntornoServidor/U3/U3C4ES.md",
+    "EntornoServidor/U3/U3C5ES.md",
+    "EntornoServidor/U3/U3C6ES.md",
+    "EntornoServidor/U3/U3C7ES.md",
+    "EntornoServidor/U3/U3C8ES.md",
+    "EntornoServidor/U3/U3TemaES.md",
+    "EntornoServidor/U3/pdfPROM.pdf",
+    "EntornoServidor/U4/U4C1ES.md",
+    "EntornoServidor/U4/U4C2ES.md",
+    "EntornoServidor/U4/U4C3ES.md",
+    "EntornoServidor/U4/U4C4ES.md",
+    "EntornoServidor/U4/U4C5ES.md",
+    "EntornoServidor/U4/U4C6ES.md",
+    "EntornoServidor/U4/U4C7ES.md",
+    "EntornoServidor/U4/U4C8ES.md",
+    "EntornoServidor/U4/U4TemaES.md",
+    "EntornoServidor/U4/pdfPROM.pdf",
+    "EntornoServidor/U5/U5C1ES.md",
+    "EntornoServidor/U5/U5C2ES.md",
+    "EntornoServidor/U5/U5C3ES.md",
+    "EntornoServidor/U5/U5C4ES.md",
+    "EntornoServidor/U5/U5C5ES.md",
+    "EntornoServidor/U5/U5C6ES.md",
+    "EntornoServidor/U5/U5C7ES.md",
+    "EntornoServidor/U5/U5C7ES.mp3",
+    "EntornoServidor/U5/U5C8ES.md",
+    "EntornoServidor/U5/U5C8ES.mp3",
+    "EntornoServidor/U5/U5C9ES.md",
+    "EntornoServidor/U5/U5C9ES.mp3",
+    "EntornoServidor/U5/pdfPROM.pdf",
     "IPE2/U1/U1C1IPE2.md",
     "IPE2/U1/U1C2IPE2.md",
     "IPE2/U1/U1C3IPE2.md",
@@ -46,6 +172,30 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C3IPE2.md",
     "IPE2/U2/U2C3IPE2.mp3",
     "IPE2/U2/pdfPROM.pdf",
+    "Ingles/U1/U1C1ING.md",
+    "Ingles/U1/U1C1ING.mp3",
+    "Ingles/U1/U1C2ING.md",
+    "Ingles/U1/U1C2ING.mp3",
+    "Ingles/U1/U1C3ING.md",
+    "Ingles/U1/U1C3ING.mp3",
+    "Ingles/U2/U2C1ING.md",
+    "Ingles/U2/U2C1ING.mp3",
+    "Ingles/U2/U2C2ING.md",
+    "Ingles/U2/U2C2ING.mp3",
+    "Ingles/U2/U2C3ING.md",
+    "Ingles/U2/U2C3ING.mp3",
+    "Ingles/U3/U3C1ING.md",
+    "Ingles/U3/U3C1ING.mp3",
+    "Ingles/U3/U3C2ING.md",
+    "Ingles/U3/U3C2ING.mp3",
+    "Ingles/U3/U3C3ING.md",
+    "Ingles/U3/U3C3ING.mp3",
+    "Ingles/U3/U3C4ING.md",
+    "Ingles/U3/U3C4ING.mp3",
+    "Ingles/U3/U3C5ING.md",
+    "Ingles/U3/U3C5ING.mp3",
+    "Ingles/U4/U4C1ING.md",
+    "Ingles/U4/U4C1ING.mp3",
     "Interfaces/U1/U1C1DIW.md",
     "Interfaces/U1/U1C2DIW.md",
     "Interfaces/U1/U1C2DIW.mp3",
@@ -63,170 +213,115 @@ window.TRACKER_FILES = {
     "Interfaces/U3/U3C5DIW.mp3",
     "Interfaces/U3/U3C6DIW.md",
     "Interfaces/U3/U3C6DIW.mp3",
-    "computacionNube/U0/U0C1CN.md",
-    "computacionNube/U0/pdfPROM.pdf",
-    "computacionNube/U1/U1C1CN.md",
-    "computacionNube/U1/U1C2CN.md",
-    "computacionNube/U1/pdfPROM.pdf",
-    "computacionNube/U10/pdfPROM.pdf",
-    "computacionNube/U11/pdfPROM.pdf",
-    "computacionNube/U2/U2C1CN.md",
-    "computacionNube/U2/pdfPROM.pdf",
-    "computacionNube/U3/U3C1CN.md",
-    "computacionNube/U3/pdfPROM.pdf",
-    "computacionNube/U4/pdfPROM.pdf",
-    "computacionNube/U5/U5C1CN.md",
-    "computacionNube/U5/pdfPROM.pdf",
-    "computacionNube/U6/U6C1CN.md",
-    "computacionNube/U6/U6C2CN.md",
-    "computacionNube/U6/pdfPROM.pdf",
-    "computacionNube/U7/pdfPROM.pdf",
-    "computacionNube/U8/pdfPROM.pdf",
-    "computacionNube/U9/pdfPROM.pdf",
-    "entornoCliente/CUESTIONARIO_COMPLETO_DWEC.md",
-    "entornoCliente/SVGS/U1_01_Navegador_Renderizado_Motor_JS_y_EventLoop.svg",
-    "entornoCliente/SVGS/U1_02_Seguridad_WebAPIs_Ecosistema_y_Saludo_Interactivo.svg",
-    "entornoCliente/SVGS/U2_01_Variables_Tipos_Falsy_y_Operadores.svg",
-    "entornoCliente/SVGS/U2_02_Arrays_Objetos_Control_Flujo_y_Funciones.svg",
-    "entornoCliente/SVGS/U2_03_DOM_Basico_Seguridad_XSS_y_Peladillos_Eladio.svg",
-    "entornoCliente/SVGS/U3_01_BOM_Window_Navigator_Location_History_y_Ventanas.svg",
-    "entornoCliente/SVGS/U3_02_Math_Date_JSON_Crypto_y_Almacenamiento.svg",
-    "entornoCliente/SVGS/U3_03_DOM_Dinamico_FormData_Validacion_y_Peladillos_Fase2.svg",
-    "entornoCliente/SVGS/U6_01_Modelo_Eventos_Propagacion_Opciones_y_Tipos.svg",
-    "entornoCliente/SVGS/U6_02_Delegacion_Rendimiento_CustomEvent_Accesibilidad_y_Kanban.svg",
-    "entornoCliente/U1/U1C1EC.md",
-    "entornoCliente/U1/U1C2EC.md",
-    "entornoCliente/U1/U1C3EC.md",
-    "entornoCliente/U1/U1TemaEC.md",
-    "entornoCliente/U1/pdfPROM.pdf",
-    "entornoCliente/U2/U2C1EC.md",
-    "entornoCliente/U2/U2C2EC.md",
-    "entornoCliente/U2/U2C3EC.md",
-    "entornoCliente/U2/U2C4EC.md",
-    "entornoCliente/U2/U2TemaEC.md",
-    "entornoCliente/U2/pdfPROM.pdf",
-    "entornoCliente/U3/U3C1EC.md",
-    "entornoCliente/U3/U3C2EC.md",
-    "entornoCliente/U3/U3C3EC.md",
-    "entornoCliente/U3/U3C4EC.md",
-    "entornoCliente/U3/U3C5EC.md",
-    "entornoCliente/U3/U3TemaEC.md",
-    "entornoCliente/U3/pdfPROM.pdf",
-    "entornoCliente/U6/U6C10EC.md",
-    "entornoCliente/U6/U6C10EC.mp3",
-    "entornoCliente/U6/U6C1EC.md",
-    "entornoCliente/U6/U6C2EC.md",
-    "entornoCliente/U6/U6C3EC.md",
-    "entornoCliente/U6/U6C4EC.md",
-    "entornoCliente/U6/U6C5EC.md",
-    "entornoCliente/U6/U6C6EC.md",
-    "entornoCliente/U6/U6C7EC.md",
-    "entornoCliente/U6/U6C8EC.md",
-    "entornoCliente/U6/U6C9EC.md",
-    "entornoCliente/U6/U6TemaEC.md",
-    "entornoCliente/U6/pdfPROM.pdf",
-    "entornoCliente/U7/U7C1EC.md",
-    "entornoCliente/U7/U7C2EC.md",
-    "entornoServidor/CUESTIONARIO_COMPLETO_DWES.md",
-    "entornoServidor/SVGS/U1_20261006_115222_Presentacion_y_Mapa_Modulo.svg",
-    "entornoServidor/SVGS/U1_20261006_144712_Arquitectura_Cliente_Servidor_y_HTTP.svg",
-    "entornoServidor/SVGS/U1_20261007_133959_Puertos_Cache_y_Codigos_HTTP.svg",
-    "entornoServidor/SVGS/U1_20261008_155506_Eleccion_Stack_Tecnologico.svg",
-    "entornoServidor/SVGS/U1_20261009_161815_Mecanismos_Ejecucion_Servidor.svg",
-    "entornoServidor/SVGS/U1_20261010_172524_Integracion_PHP_HTML_y_Entorno_Desarrollo.svg",
-    "entornoServidor/SVGS/U1_20261012_234243_Laravel_Backend_Moderno_y_Tienda_Inicial.svg",
-    "entornoServidor/SVGS/U2_20261014_205122_Proyecto_Tienda_Dinamica_Funciones.svg",
-    "entornoServidor/SVGS/U2_20261017_152450_Sintaxis_PHP_Plantillas_y_Superglobales.svg",
-    "entornoServidor/SVGS/U2_20261018_204139_Tipos_Datos_Conversiones_y_Validacion.svg",
-    "entornoServidor/SVGS/U2_20261019_152634_Operadores_Constantes_Cadenas_y_Escapado.svg",
-    "entornoServidor/SVGS/U2_20261022_141736_Arrays_Funciones_Inclusion_y_Buffer.svg",
-    "entornoServidor/SVGS/U3_20261023_165714_GET_POST_PRG_CSRF_Matematicas_y_Arrays.svg",
-    "entornoServidor/SVGS/U4_20261024_221323_Proyecto_ElectroLatino_Sesiones_Cookies_CSRF.svg",
-    "entornoServidor/U1/U1C1ES.md",
-    "entornoServidor/U1/U1C2ES.md",
-    "entornoServidor/U1/U1C3ES.md",
-    "entornoServidor/U1/U1C4ES.md",
-    "entornoServidor/U1/U1EJ1ES.md",
-    "entornoServidor/U1/U1EJ2ES.md",
-    "entornoServidor/U1/U1TemaES.md",
-    "entornoServidor/U1/pdfPROM.pdf",
-    "entornoServidor/U2/U2C1ES.md",
-    "entornoServidor/U2/U2C2ES.md",
-    "entornoServidor/U2/U2C3ES.md",
-    "entornoServidor/U2/U2C4ES.md",
-    "entornoServidor/U2/U2TemaES.md",
-    "entornoServidor/U2/pdfPROM.pdf",
-    "entornoServidor/U3/U3C1ES.md",
-    "entornoServidor/U3/U3C2ES.md",
-    "entornoServidor/U3/U3C3ES.md",
-    "entornoServidor/U3/U3C4ES.md",
-    "entornoServidor/U3/U3C5ES.md",
-    "entornoServidor/U3/U3C6ES.md",
-    "entornoServidor/U3/U3C7ES.md",
-    "entornoServidor/U3/U3C8ES.md",
-    "entornoServidor/U3/U3TemaES.md",
-    "entornoServidor/U3/pdfPROM.pdf",
-    "entornoServidor/U4/U4C1ES.md",
-    "entornoServidor/U4/U4C2ES.md",
-    "entornoServidor/U4/U4C3ES.md",
-    "entornoServidor/U4/U4C4ES.md",
-    "entornoServidor/U4/U4C5ES.md",
-    "entornoServidor/U4/U4C6ES.md",
-    "entornoServidor/U4/U4C7ES.md",
-    "entornoServidor/U4/U4C8ES.md",
-    "entornoServidor/U4/U4TemaES.md",
-    "entornoServidor/U4/pdfPROM.pdf",
-    "entornoServidor/U5/U5C1ES.md",
-    "entornoServidor/U5/U5C2ES.md",
-    "entornoServidor/U5/U5C3ES.md",
-    "entornoServidor/U5/U5C4ES.md",
-    "entornoServidor/U5/U5C5ES.md",
-    "entornoServidor/U5/U5C6ES.md",
-    "entornoServidor/U5/U5C7ES.md",
-    "entornoServidor/U5/U5C7ES.mp3",
-    "entornoServidor/U5/U5C8ES.md",
-    "entornoServidor/U5/U5C8ES.mp3",
-    "entornoServidor/U5/U5C9ES.md",
-    "entornoServidor/U5/U5C9ES.mp3",
-    "entornoServidor/U5/pdfPROM.pdf",
-    "sostenibilidad/U1/U1C1SOS.md",
-    "sostenibilidad/U1/U1C2SOS.md",
-    "sostenibilidad/U1/U1C3SOS.md",
-    "sostenibilidad/U1/U1C4SOS.md",
-    "sostenibilidad/U1/U1C4SOS.mp3",
-    "sostenibilidad/U1/U1TemaSOS.md",
-    "sostenibilidad/U1/audio/00_1.0_Resultados_de_aprendizaje.mp3",
-    "sostenibilidad/U1/audio/01_1.1_Introduccion_sostenibilidad_desarrollo_web.mp3",
-    "sostenibilidad/U1/audio/02_1.2_Sostenibilidad_y_desarrollo_sostenible.mp3",
-    "sostenibilidad/U1/audio/03_1.3_Marcos_internacionales_y_Agenda_2030.mp3",
-    "sostenibilidad/U1/audio/04_1.4_Criterios_ASG.mp3",
-    "sostenibilidad/U1/audio/05_1.5_Grupos_de_interes.mp3",
-    "sostenibilidad/U1/audio/06_1.6_Riesgos_y_oportunidades.mp3",
-    "sostenibilidad/U1/audio/07_1.7_Alegaciones_ambientales_y_greenwashing.mp3",
-    "sostenibilidad/U1/audio/08_1.8_Metricas_alcances_y_estandares.mp3",
-    "sostenibilidad/U1/audio/09_1.9_Como_responder_y_preguntas_de_repaso.mp3",
-    "sostenibilidad/U1/audio/10_1.10_Mini_proyecto_guiado.mp3",
-    "sostenibilidad/U1/audio/11_1.11_Ejercicio_de_la_unidad.mp3",
-    "sostenibilidad/U1/audio/12_1.12_Actividades_de_las_clases.mp3",
-    "sostenibilidad/U1/audio/13_1.13_Errores_frecuentes.mp3",
-    "sostenibilidad/U1/audio/14_1.14_Ideas_clave.mp3",
-    "sostenibilidad/U1/audio/15_1.15_Resumen_profesionalizante.mp3",
-    "sostenibilidad/U1/audio/16_1.16_Glosario_de_terminos.mp3",
-    "sostenibilidad/U1/pdfPROM.pdf",
-    "sostenibilidad/U2/U2C1SOS.md",
-    "sostenibilidad/U2/U2C2SOS.md",
-    "sostenibilidad/U2/U2C3SOS.md",
-    "sostenibilidad/U2/U2C4SOS.md",
-    "sostenibilidad/U2/U2C5SOS.md",
-    "sostenibilidad/U2/pdfPROM.pdf"
+    "Sostenibilidad/U1/U1C1SOS.md",
+    "Sostenibilidad/U1/U1C2SOS.md",
+    "Sostenibilidad/U1/U1C3SOS.md",
+    "Sostenibilidad/U1/U1C4SOS.md",
+    "Sostenibilidad/U1/U1C4SOS.mp3",
+    "Sostenibilidad/U1/U1TemaSOS.md",
+    "Sostenibilidad/U1/audio/00_1.0_Resultados_de_aprendizaje.mp3",
+    "Sostenibilidad/U1/audio/01_1.1_Introduccion_sostenibilidad_desarrollo_web.mp3",
+    "Sostenibilidad/U1/audio/02_1.2_Sostenibilidad_y_desarrollo_sostenible.mp3",
+    "Sostenibilidad/U1/audio/03_1.3_Marcos_internacionales_y_Agenda_2030.mp3",
+    "Sostenibilidad/U1/audio/04_1.4_Criterios_ASG.mp3",
+    "Sostenibilidad/U1/audio/05_1.5_Grupos_de_interes.mp3",
+    "Sostenibilidad/U1/audio/06_1.6_Riesgos_y_oportunidades.mp3",
+    "Sostenibilidad/U1/audio/07_1.7_Alegaciones_ambientales_y_greenwashing.mp3",
+    "Sostenibilidad/U1/audio/08_1.8_Metricas_alcances_y_estandares.mp3",
+    "Sostenibilidad/U1/audio/09_1.9_Como_responder_y_preguntas_de_repaso.mp3",
+    "Sostenibilidad/U1/audio/10_1.10_Mini_proyecto_guiado.mp3",
+    "Sostenibilidad/U1/audio/11_1.11_Ejercicio_de_la_unidad.mp3",
+    "Sostenibilidad/U1/audio/12_1.12_Actividades_de_las_clases.mp3",
+    "Sostenibilidad/U1/audio/13_1.13_Errores_frecuentes.mp3",
+    "Sostenibilidad/U1/audio/14_1.14_Ideas_clave.mp3",
+    "Sostenibilidad/U1/audio/15_1.15_Resumen_profesionalizante.mp3",
+    "Sostenibilidad/U1/audio/16_1.16_Glosario_de_terminos.mp3",
+    "Sostenibilidad/U1/pdfPROM.pdf",
+    "Sostenibilidad/U2/U2C1SOS.md",
+    "Sostenibilidad/U2/U2C2SOS.md",
+    "Sostenibilidad/U2/U2C3SOS.md",
+    "Sostenibilidad/U2/U2C4SOS.md",
+    "Sostenibilidad/U2/U2C5SOS.md",
+    "Sostenibilidad/U2/pdfPROM.pdf"
   ],
   "unitDocs": {
+    "ComputacionNube/U0": {
+      "pdf": "ComputacionNube/U0/pdfPROM.pdf"
+    },
+    "ComputacionNube/U1": {
+      "pdf": "ComputacionNube/U1/pdfPROM.pdf"
+    },
+    "ComputacionNube/U10": {
+      "pdf": "ComputacionNube/U10/pdfPROM.pdf"
+    },
+    "ComputacionNube/U11": {
+      "pdf": "ComputacionNube/U11/pdfPROM.pdf"
+    },
+    "ComputacionNube/U2": {
+      "pdf": "ComputacionNube/U2/pdfPROM.pdf"
+    },
+    "ComputacionNube/U3": {
+      "pdf": "ComputacionNube/U3/pdfPROM.pdf"
+    },
+    "ComputacionNube/U4": {
+      "pdf": "ComputacionNube/U4/pdfPROM.pdf"
+    },
+    "ComputacionNube/U5": {
+      "pdf": "ComputacionNube/U5/pdfPROM.pdf"
+    },
+    "ComputacionNube/U6": {
+      "pdf": "ComputacionNube/U6/pdfPROM.pdf"
+    },
+    "ComputacionNube/U7": {
+      "pdf": "ComputacionNube/U7/pdfPROM.pdf"
+    },
+    "ComputacionNube/U8": {
+      "pdf": "ComputacionNube/U8/pdfPROM.pdf"
+    },
+    "ComputacionNube/U9": {
+      "pdf": "ComputacionNube/U9/pdfPROM.pdf"
+    },
     "Despliegue/U1": {
       "temario": "Despliegue/U1/U1TemaDAW.md",
       "pdf": "Despliegue/U1/pdfPROM.pdf"
     },
     "Despliegue/U2": {
       "pdf": "Despliegue/U2/pdfPROM.pdf"
+    },
+    "EntornoCliente/U1": {
+      "temario": "EntornoCliente/U1/U1TemaEC.md",
+      "pdf": "EntornoCliente/U1/pdfPROM.pdf"
+    },
+    "EntornoCliente/U2": {
+      "temario": "EntornoCliente/U2/U2TemaEC.md",
+      "pdf": "EntornoCliente/U2/pdfPROM.pdf"
+    },
+    "EntornoCliente/U3": {
+      "temario": "EntornoCliente/U3/U3TemaEC.md",
+      "pdf": "EntornoCliente/U3/pdfPROM.pdf"
+    },
+    "EntornoCliente/U6": {
+      "temario": "EntornoCliente/U6/U6TemaEC.md",
+      "pdf": "EntornoCliente/U6/pdfPROM.pdf"
+    },
+    "EntornoServidor/U1": {
+      "temario": "EntornoServidor/U1/U1TemaES.md",
+      "pdf": "EntornoServidor/U1/pdfPROM.pdf"
+    },
+    "EntornoServidor/U2": {
+      "temario": "EntornoServidor/U2/U2TemaES.md",
+      "pdf": "EntornoServidor/U2/pdfPROM.pdf"
+    },
+    "EntornoServidor/U3": {
+      "temario": "EntornoServidor/U3/U3TemaES.md",
+      "pdf": "EntornoServidor/U3/pdfPROM.pdf"
+    },
+    "EntornoServidor/U4": {
+      "temario": "EntornoServidor/U4/U4TemaES.md",
+      "pdf": "EntornoServidor/U4/pdfPROM.pdf"
+    },
+    "EntornoServidor/U5": {
+      "pdf": "EntornoServidor/U5/pdfPROM.pdf"
     },
     "IPE2/U1": {
       "temario": "IPE2/U1/U1TemaIPE2.md",
@@ -235,83 +330,12 @@ window.TRACKER_FILES = {
     "IPE2/U2": {
       "pdf": "IPE2/U2/pdfPROM.pdf"
     },
-    "computacionNube/U0": {
-      "pdf": "computacionNube/U0/pdfPROM.pdf"
+    "Sostenibilidad/U1": {
+      "temario": "Sostenibilidad/U1/U1TemaSOS.md",
+      "pdf": "Sostenibilidad/U1/pdfPROM.pdf"
     },
-    "computacionNube/U1": {
-      "pdf": "computacionNube/U1/pdfPROM.pdf"
-    },
-    "computacionNube/U10": {
-      "pdf": "computacionNube/U10/pdfPROM.pdf"
-    },
-    "computacionNube/U11": {
-      "pdf": "computacionNube/U11/pdfPROM.pdf"
-    },
-    "computacionNube/U2": {
-      "pdf": "computacionNube/U2/pdfPROM.pdf"
-    },
-    "computacionNube/U3": {
-      "pdf": "computacionNube/U3/pdfPROM.pdf"
-    },
-    "computacionNube/U4": {
-      "pdf": "computacionNube/U4/pdfPROM.pdf"
-    },
-    "computacionNube/U5": {
-      "pdf": "computacionNube/U5/pdfPROM.pdf"
-    },
-    "computacionNube/U6": {
-      "pdf": "computacionNube/U6/pdfPROM.pdf"
-    },
-    "computacionNube/U7": {
-      "pdf": "computacionNube/U7/pdfPROM.pdf"
-    },
-    "computacionNube/U8": {
-      "pdf": "computacionNube/U8/pdfPROM.pdf"
-    },
-    "computacionNube/U9": {
-      "pdf": "computacionNube/U9/pdfPROM.pdf"
-    },
-    "entornoCliente/U1": {
-      "temario": "entornoCliente/U1/U1TemaEC.md",
-      "pdf": "entornoCliente/U1/pdfPROM.pdf"
-    },
-    "entornoCliente/U2": {
-      "temario": "entornoCliente/U2/U2TemaEC.md",
-      "pdf": "entornoCliente/U2/pdfPROM.pdf"
-    },
-    "entornoCliente/U3": {
-      "temario": "entornoCliente/U3/U3TemaEC.md",
-      "pdf": "entornoCliente/U3/pdfPROM.pdf"
-    },
-    "entornoCliente/U6": {
-      "temario": "entornoCliente/U6/U6TemaEC.md",
-      "pdf": "entornoCliente/U6/pdfPROM.pdf"
-    },
-    "entornoServidor/U1": {
-      "temario": "entornoServidor/U1/U1TemaES.md",
-      "pdf": "entornoServidor/U1/pdfPROM.pdf"
-    },
-    "entornoServidor/U2": {
-      "temario": "entornoServidor/U2/U2TemaES.md",
-      "pdf": "entornoServidor/U2/pdfPROM.pdf"
-    },
-    "entornoServidor/U3": {
-      "temario": "entornoServidor/U3/U3TemaES.md",
-      "pdf": "entornoServidor/U3/pdfPROM.pdf"
-    },
-    "entornoServidor/U4": {
-      "temario": "entornoServidor/U4/U4TemaES.md",
-      "pdf": "entornoServidor/U4/pdfPROM.pdf"
-    },
-    "entornoServidor/U5": {
-      "pdf": "entornoServidor/U5/pdfPROM.pdf"
-    },
-    "sostenibilidad/U1": {
-      "temario": "sostenibilidad/U1/U1TemaSOS.md",
-      "pdf": "sostenibilidad/U1/pdfPROM.pdf"
-    },
-    "sostenibilidad/U2": {
-      "pdf": "sostenibilidad/U2/pdfPROM.pdf"
+    "Sostenibilidad/U2": {
+      "pdf": "Sostenibilidad/U2/pdfPROM.pdf"
     }
   },
   "classNotes": {
@@ -320,231 +344,231 @@ window.TRACKER_FILES = {
         "unit": "U1",
         "unitNum": 1,
         "seq": 1,
-        "path": "entornoServidor/U1/U1C1ES.md",
+        "path": "EntornoServidor/U1/U1C1ES.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 2,
-        "path": "entornoServidor/U1/U1C2ES.md",
+        "path": "EntornoServidor/U1/U1C2ES.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 3,
-        "path": "entornoServidor/U1/U1C3ES.md",
+        "path": "EntornoServidor/U1/U1C3ES.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 4,
-        "path": "entornoServidor/U1/U1C4ES.md",
+        "path": "EntornoServidor/U1/U1C4ES.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
-        "path": "entornoServidor/U2/U2C1ES.md",
+        "path": "EntornoServidor/U2/U2C1ES.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 2,
-        "path": "entornoServidor/U2/U2C2ES.md",
+        "path": "EntornoServidor/U2/U2C2ES.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 3,
-        "path": "entornoServidor/U2/U2C3ES.md",
+        "path": "EntornoServidor/U2/U2C3ES.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 4,
-        "path": "entornoServidor/U2/U2C4ES.md",
+        "path": "EntornoServidor/U2/U2C4ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 1,
-        "path": "entornoServidor/U3/U3C1ES.md",
+        "path": "EntornoServidor/U3/U3C1ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 2,
-        "path": "entornoServidor/U3/U3C2ES.md",
+        "path": "EntornoServidor/U3/U3C2ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 3,
-        "path": "entornoServidor/U3/U3C3ES.md",
+        "path": "EntornoServidor/U3/U3C3ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 4,
-        "path": "entornoServidor/U3/U3C4ES.md",
+        "path": "EntornoServidor/U3/U3C4ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 5,
-        "path": "entornoServidor/U3/U3C5ES.md",
+        "path": "EntornoServidor/U3/U3C5ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 6,
-        "path": "entornoServidor/U3/U3C6ES.md",
+        "path": "EntornoServidor/U3/U3C6ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 7,
-        "path": "entornoServidor/U3/U3C7ES.md",
+        "path": "EntornoServidor/U3/U3C7ES.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 8,
-        "path": "entornoServidor/U3/U3C8ES.md",
+        "path": "EntornoServidor/U3/U3C8ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 1,
-        "path": "entornoServidor/U4/U4C1ES.md",
+        "path": "EntornoServidor/U4/U4C1ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 2,
-        "path": "entornoServidor/U4/U4C2ES.md",
+        "path": "EntornoServidor/U4/U4C2ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 3,
-        "path": "entornoServidor/U4/U4C3ES.md",
+        "path": "EntornoServidor/U4/U4C3ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 4,
-        "path": "entornoServidor/U4/U4C4ES.md",
+        "path": "EntornoServidor/U4/U4C4ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 5,
-        "path": "entornoServidor/U4/U4C5ES.md",
+        "path": "EntornoServidor/U4/U4C5ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 6,
-        "path": "entornoServidor/U4/U4C6ES.md",
+        "path": "EntornoServidor/U4/U4C6ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 7,
-        "path": "entornoServidor/U4/U4C7ES.md",
+        "path": "EntornoServidor/U4/U4C7ES.md",
         "date": null
       },
       {
         "unit": "U4",
         "unitNum": 4,
         "seq": 8,
-        "path": "entornoServidor/U4/U4C8ES.md",
+        "path": "EntornoServidor/U4/U4C8ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 1,
-        "path": "entornoServidor/U5/U5C1ES.md",
+        "path": "EntornoServidor/U5/U5C1ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 2,
-        "path": "entornoServidor/U5/U5C2ES.md",
+        "path": "EntornoServidor/U5/U5C2ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 3,
-        "path": "entornoServidor/U5/U5C3ES.md",
+        "path": "EntornoServidor/U5/U5C3ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 4,
-        "path": "entornoServidor/U5/U5C4ES.md",
+        "path": "EntornoServidor/U5/U5C4ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 5,
-        "path": "entornoServidor/U5/U5C5ES.md",
+        "path": "EntornoServidor/U5/U5C5ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 6,
-        "path": "entornoServidor/U5/U5C6ES.md",
+        "path": "EntornoServidor/U5/U5C6ES.md",
         "date": null
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 7,
-        "path": "entornoServidor/U5/U5C7ES.md",
+        "path": "EntornoServidor/U5/U5C7ES.md",
         "date": "2026-11-26"
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 8,
-        "path": "entornoServidor/U5/U5C8ES.md",
+        "path": "EntornoServidor/U5/U5C8ES.md",
         "date": "2026-11-27"
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 9,
-        "path": "entornoServidor/U5/U5C9ES.md",
+        "path": "EntornoServidor/U5/U5C9ES.md",
         "date": "2026-11-30"
       }
     ],
@@ -553,168 +577,168 @@ window.TRACKER_FILES = {
         "unit": "U1",
         "unitNum": 1,
         "seq": 1,
-        "path": "entornoCliente/U1/U1C1EC.md",
+        "path": "EntornoCliente/U1/U1C1EC.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 2,
-        "path": "entornoCliente/U1/U1C2EC.md",
+        "path": "EntornoCliente/U1/U1C2EC.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 3,
-        "path": "entornoCliente/U1/U1C3EC.md",
+        "path": "EntornoCliente/U1/U1C3EC.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
-        "path": "entornoCliente/U2/U2C1EC.md",
+        "path": "EntornoCliente/U2/U2C1EC.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 2,
-        "path": "entornoCliente/U2/U2C2EC.md",
+        "path": "EntornoCliente/U2/U2C2EC.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 3,
-        "path": "entornoCliente/U2/U2C3EC.md",
+        "path": "EntornoCliente/U2/U2C3EC.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 4,
-        "path": "entornoCliente/U2/U2C4EC.md",
+        "path": "EntornoCliente/U2/U2C4EC.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 1,
-        "path": "entornoCliente/U3/U3C1EC.md",
+        "path": "EntornoCliente/U3/U3C1EC.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 2,
-        "path": "entornoCliente/U3/U3C2EC.md",
+        "path": "EntornoCliente/U3/U3C2EC.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 3,
-        "path": "entornoCliente/U3/U3C3EC.md",
+        "path": "EntornoCliente/U3/U3C3EC.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 4,
-        "path": "entornoCliente/U3/U3C4EC.md",
+        "path": "EntornoCliente/U3/U3C4EC.md",
         "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 5,
-        "path": "entornoCliente/U3/U3C5EC.md",
+        "path": "EntornoCliente/U3/U3C5EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 1,
-        "path": "entornoCliente/U6/U6C1EC.md",
+        "path": "EntornoCliente/U6/U6C1EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 2,
-        "path": "entornoCliente/U6/U6C2EC.md",
+        "path": "EntornoCliente/U6/U6C2EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 3,
-        "path": "entornoCliente/U6/U6C3EC.md",
+        "path": "EntornoCliente/U6/U6C3EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 4,
-        "path": "entornoCliente/U6/U6C4EC.md",
+        "path": "EntornoCliente/U6/U6C4EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 5,
-        "path": "entornoCliente/U6/U6C5EC.md",
+        "path": "EntornoCliente/U6/U6C5EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 6,
-        "path": "entornoCliente/U6/U6C6EC.md",
+        "path": "EntornoCliente/U6/U6C6EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 7,
-        "path": "entornoCliente/U6/U6C7EC.md",
+        "path": "EntornoCliente/U6/U6C7EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 8,
-        "path": "entornoCliente/U6/U6C8EC.md",
+        "path": "EntornoCliente/U6/U6C8EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 9,
-        "path": "entornoCliente/U6/U6C9EC.md",
+        "path": "EntornoCliente/U6/U6C9EC.md",
         "date": null
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 10,
-        "path": "entornoCliente/U6/U6C10EC.md",
+        "path": "EntornoCliente/U6/U6C10EC.md",
         "date": "2026-12-01"
       },
       {
         "unit": "U7",
         "unitNum": 7,
         "seq": 1,
-        "path": "entornoCliente/U7/U7C1EC.md",
+        "path": "EntornoCliente/U7/U7C1EC.md",
         "date": null
       },
       {
         "unit": "U7",
         "unitNum": 7,
         "seq": 2,
-        "path": "entornoCliente/U7/U7C2EC.md",
+        "path": "EntornoCliente/U7/U7C2EC.md",
         "date": null
       }
     ],
@@ -860,56 +884,56 @@ window.TRACKER_FILES = {
         "unit": "U0",
         "unitNum": 0,
         "seq": 1,
-        "path": "computacionNube/U0/U0C1CN.md",
+        "path": "ComputacionNube/U0/U0C1CN.md",
         "date": "2026-09-14"
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 1,
-        "path": "computacionNube/U1/U1C1CN.md",
+        "path": "ComputacionNube/U1/U1C1CN.md",
         "date": "2026-09-21"
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 2,
-        "path": "computacionNube/U1/U1C2CN.md",
+        "path": "ComputacionNube/U1/U1C2CN.md",
         "date": "2026-09-28"
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
-        "path": "computacionNube/U2/U2C1CN.md",
+        "path": "ComputacionNube/U2/U2C1CN.md",
         "date": "2026-10-05"
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 1,
-        "path": "computacionNube/U3/U3C1CN.md",
+        "path": "ComputacionNube/U3/U3C1CN.md",
         "date": "2026-10-19"
       },
       {
         "unit": "U5",
         "unitNum": 5,
         "seq": 1,
-        "path": "computacionNube/U5/U5C1CN.md",
+        "path": "ComputacionNube/U5/U5C1CN.md",
         "date": "2026-11-30"
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 1,
-        "path": "computacionNube/U6/U6C1CN.md",
+        "path": "ComputacionNube/U6/U6C1CN.md",
         "date": "2026-11-16"
       },
       {
         "unit": "U6",
         "unitNum": 6,
         "seq": 2,
-        "path": "computacionNube/U6/U6C2CN.md",
+        "path": "ComputacionNube/U6/U6C2CN.md",
         "date": "2026-11-23"
       }
     ],
@@ -918,67 +942,152 @@ window.TRACKER_FILES = {
         "unit": "U1",
         "unitNum": 1,
         "seq": 1,
-        "path": "sostenibilidad/U1/U1C1SOS.md",
+        "path": "Sostenibilidad/U1/U1C1SOS.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 2,
-        "path": "sostenibilidad/U1/U1C2SOS.md",
+        "path": "Sostenibilidad/U1/U1C2SOS.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 3,
-        "path": "sostenibilidad/U1/U1C3SOS.md",
+        "path": "Sostenibilidad/U1/U1C3SOS.md",
         "date": null
       },
       {
         "unit": "U1",
         "unitNum": 1,
         "seq": 4,
-        "path": "sostenibilidad/U1/U1C4SOS.md",
+        "path": "Sostenibilidad/U1/U1C4SOS.md",
         "date": "2026-12-01"
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
-        "path": "sostenibilidad/U2/U2C1SOS.md",
+        "path": "Sostenibilidad/U2/U2C1SOS.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 2,
-        "path": "sostenibilidad/U2/U2C2SOS.md",
+        "path": "Sostenibilidad/U2/U2C2SOS.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 3,
-        "path": "sostenibilidad/U2/U2C3SOS.md",
+        "path": "Sostenibilidad/U2/U2C3SOS.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 4,
-        "path": "sostenibilidad/U2/U2C4SOS.md",
+        "path": "Sostenibilidad/U2/U2C4SOS.md",
         "date": null
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 5,
-        "path": "sostenibilidad/U2/U2C5SOS.md",
+        "path": "Sostenibilidad/U2/U2C5SOS.md",
         "date": null
       }
     ],
-    "ingles": [],
+    "ingles": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "Ingles/U1/U1C1ING.md",
+        "date": "2026-09-16"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "Ingles/U1/U1C2ING.md",
+        "date": "2026-09-23"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "Ingles/U1/U1C3ING.md",
+        "date": "2026-10-07"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "Ingles/U2/U2C1ING.md",
+        "date": "2026-09-30"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "Ingles/U2/U2C2ING.md",
+        "date": "2026-10-21"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "Ingles/U2/U2C3ING.md",
+        "date": "2026-10-28"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "Ingles/U3/U3C1ING.md",
+        "date": "2026-10-14"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "Ingles/U3/U3C2ING.md",
+        "date": "2026-11-04"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 3,
+        "path": "Ingles/U3/U3C3ING.md",
+        "date": "2026-11-11"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 4,
+        "path": "Ingles/U3/U3C4ING.md",
+        "date": "2026-11-18"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 5,
+        "path": "Ingles/U3/U3C5ING.md",
+        "date": "2026-12-02"
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 1,
+        "path": "Ingles/U4/U4C1ING.md",
+        "date": "2026-11-25"
+      }
+    ],
     "digitaliz": [
       {
         "unit": "U0",

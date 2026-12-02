@@ -3305,6 +3305,27 @@
       },
     });
   }
+  // Migrate any legacy camelCase/lowercase folder prefixes stored in localStorage
+  const LEGACY_FOLDER_PREFIXES = [
+    ["entornoServidor/", "EntornoServidor/"],
+    ["entornoCliente/", "EntornoCliente/"],
+    ["computacionNube/", "ComputacionNube/"],
+    ["sostenibilidad/", "Sostenibilidad/"],
+  ];
+  let migratedDocs = 0;
+  for (const rec of Object.values(state.records || {})) {
+    if (!rec || typeof rec.doc !== "string" || !rec.doc) continue;
+    for (const [oldP, newP] of LEGACY_FOLDER_PREFIXES) {
+      if (rec.doc.startsWith(oldP)) {
+        rec.doc = newP + rec.doc.slice(oldP.length);
+        rec._ts = Date.now();
+        migratedDocs++;
+        break;
+      }
+    }
+  }
+  if (migratedDocs > 0) saveState();
+
   // One-time full clean registration of all DAW2 classes from Prometeo + vault folders (DAW2/<subject>/U*/*.md)
   const VAULT_RESYNC_VERSION = "2026-12-01-full-v3";
   if (FILES_INDEX.classNotes && state.prefs?.vaultResyncVersion !== VAULT_RESYNC_VERSION) {

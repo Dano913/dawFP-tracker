@@ -25,7 +25,7 @@
     "nube": {
       "enabled": true,
       "name": "Computación en la Nube",
-      "folder": "computacionNube",
+      "folder": "ComputacionNube",
       "code": "CN",
       "promotionId": "67bd8f7e52d5550bd8d16fae",
       "recordingsModuleMatch": "Clases Grabadas"
@@ -33,7 +33,7 @@
     "servidor": {
       "enabled": true,
       "name": "Entorno Servidor",
-      "folder": "entornoServidor",
+      "folder": "EntornoServidor",
       "code": "ES",
       "promotionId": "67bd8e592ecfe90be9bfae4d",
       "recordingsModuleMatch": "Clases Grabadas"
@@ -41,7 +41,7 @@
     "cliente": {
       "enabled": true,
       "name": "Entorno Cliente",
-      "folder": "entornoCliente",
+      "folder": "EntornoCliente",
       "code": "EC",
       "promotionId": "67bd8e102ecfe90be9bfae31",
       "recordingsModuleMatch": "Clases Grabadas"
@@ -65,7 +65,7 @@
     "sostenib": {
       "enabled": true,
       "name": "Sostenibilidad",
-      "folder": "sostenibilidad",
+      "folder": "Sostenibilidad",
       "code": "SOS",
       "promotionId": "67bd8ff32ecfe90be9bfaef4",
       "recordingsModuleMatch": "Clases Grabadas"

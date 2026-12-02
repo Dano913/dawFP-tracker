@@ -70,12 +70,12 @@ window.TRACKER_DATA = {
   },
 
   subjects: {
-    servidor:   { name: "Entorno Servidor",             full: "Desarrollo web en entorno servidor",                           short: "DWES",   folder: "entornoServidor", code: "ES",   bg: "#1e1633", bar: "#a78bfa", fg: "#ede9fe" },
-    cliente:    { name: "Entorno Cliente",              full: "Desarrollo web en entorno cliente",                            short: "DWEC",   folder: "entornoCliente",  code: "EC",   bg: "#132817", bar: "#4ade80", fg: "#dcfce7" },
+    servidor:   { name: "Entorno Servidor",             full: "Desarrollo web en entorno servidor",                           short: "DWES",   folder: "EntornoServidor", code: "ES",   bg: "#1e1633", bar: "#a78bfa", fg: "#ede9fe" },
+    cliente:    { name: "Entorno Cliente",              full: "Desarrollo web en entorno cliente",                            short: "DWEC",   folder: "EntornoCliente",  code: "EC",   bg: "#132817", bar: "#4ade80", fg: "#dcfce7" },
     despliegue: { name: "Despliegue Web",               full: "Despliegue de aplicaciones web",                               short: "DAW",    folder: "Despliegue",      code: "DAW",  bg: "#0e2a2a", bar: "#2dd4bf", fg: "#ccfbf1" },
     interfaces: { name: "Diseño de Interfaces",         full: "Diseño de interfaces web",                                     short: "DIW",    folder: "Interfaces",      code: "DIW",  bg: "#0e2236", bar: "#38bdf8", fg: "#e0f2fe" },
-    nube:       { name: "Computación en la Nube",       full: "Módulo profesional optativo (Computación en la nube)",         short: "Nube",   folder: "computacionNube", code: "CN",   bg: "#2d1424", bar: "#f472b6", fg: "#fce7f3" },
-    sostenib:   { name: "Sostenibilidad",               full: "Sostenibilidad aplicada al sistema productivo",                short: "Sost.",  folder: "sostenibilidad",  code: "SOS",  bg: "#2e1719", bar: "#fb7185", fg: "#ffe4e6" },
+    nube:       { name: "Computación en la Nube",       full: "Módulo profesional optativo (Computación en la nube)",         short: "Nube",   folder: "ComputacionNube", code: "CN",   bg: "#2d1424", bar: "#f472b6", fg: "#fce7f3" },
+    sostenib:   { name: "Sostenibilidad",               full: "Sostenibilidad aplicada al sistema productivo",                short: "Sost.",  folder: "Sostenibilidad",  code: "SOS",  bg: "#2e1719", bar: "#fb7185", fg: "#ffe4e6" },
     ingles:     { name: "Inglés Profesional",           full: "Inglés profesional",                                           short: "Inglés", folder: "Ingles",          code: "ING",  bg: "#2c1d10", bar: "#fb923c", fg: "#ffedd5", startDate: "2026-09-16" },
     digitaliz:  { name: "Digitalización",               full: "Digitalización aplicada al sector productivo",                 short: "Digit.", folder: "Digitalizacion",  code: "DIG",  bg: "#2a240e", bar: "#facc15", fg: "#fef9c3" },
     ipe:        { name: "IPE II",                       full: "Itinerario personal para la empleabilidad II",                 short: "IPE II", folder: "IPE2",            code: "IPE2", bg: "#141f38", bar: "#60a5fa", fg: "#dbeafe" },

@@ -16,12 +16,12 @@ SKIP_DIRS = {"tracker_clases", "scripts", ".obsidian", ".git", "node_modules"}
 VALID_EXTS = {".md", ".pdf", ".svg", ".mp3"}
 
 FOLDER_TO_SUBJECT = {
-    "entornoServidor": "servidor",
-    "entornoCliente": "cliente",
+    "EntornoServidor": "servidor",
+    "EntornoCliente": "cliente",
     "Despliegue": "despliegue",
     "Interfaces": "interfaces",
-    "computacionNube": "nube",
-    "sostenibilidad": "sostenib",
+    "ComputacionNube": "nube",
+    "Sostenibilidad": "sostenib",
     "Ingles": "ingles",
     "Digitalizacion": "digitaliz",
     "IPE2": "ipe",

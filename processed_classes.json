@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T19:59:45.057Z",
-  "lastScanAt": "2026-12-01T23:35:35.028Z",
-  "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
+  "lastRunAt": "2026-12-02T23:15:56.738Z",
+  "lastScanAt": "2026-12-02T23:13:19.360Z",
+  "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -21,7 +21,7 @@
       "driveUrl": "https://drive.google.com/file/d/1X4jGG8UWzZOqFrhAkioXq1ALbVDqgNHF/view",
       "status": "done",
       "unit": "U0",
-      "docPath": "computacionNube/U0/U0C1CN.md",
+      "docPath": "ComputacionNube/U0/U0C1CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "12MshaCpmken8EbKBZHgk0EiV6r4lPtcz": {
@@ -41,7 +41,7 @@
       "driveUrl": "https://drive.google.com/file/d/1MPl5GSTuerfFTcNESUzwD2Aco3Pbq2sM/view",
       "status": "done",
       "unit": "U1",
-      "docPath": "computacionNube/U1/U1C1CN.md",
+      "docPath": "ComputacionNube/U1/U1C1CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "1IGTG11zArlqRPGVMXdpa3WstLt4bRB2H": {
@@ -61,7 +61,7 @@
       "driveUrl": "https://drive.google.com/file/d/1drjrjjFGkYnaTvMRWNsnDXDXBAUuaTwl/view",
       "status": "done",
       "unit": "U1",
-      "docPath": "computacionNube/U1/U1C2CN.md",
+      "docPath": "ComputacionNube/U1/U1C2CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ": {
@@ -72,7 +72,7 @@
       "driveUrl": "https://drive.google.com/file/d/1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ/view",
       "status": "done",
       "unit": "U2",
-      "docPath": "computacionNube/U2/U2C1CN.md",
+      "docPath": "ComputacionNube/U2/U2C1CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "1LfCGpVbM0L4TO5m6b1snSpeEtO08_wz-": {
@@ -83,7 +83,7 @@
       "driveUrl": "https://drive.google.com/file/d/1LfCGpVbM0L4TO5m6b1snSpeEtO08_wz-/view",
       "status": "done",
       "unit": "U3",
-      "docPath": "computacionNube/U3/U3C1CN.md",
+      "docPath": "ComputacionNube/U3/U3C1CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "1545hudHAogPU5Jpzi37uNz2_hGtSi9ox": {
@@ -94,7 +94,7 @@
       "driveUrl": "https://drive.google.com/file/d/1545hudHAogPU5Jpzi37uNz2_hGtSi9ox/view",
       "status": "done",
       "unit": "U6",
-      "docPath": "computacionNube/U6/U6C1CN.md",
+      "docPath": "ComputacionNube/U6/U6C1CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "158b5baVMdi2RYygJ3khZm2gQppI5eSZf": {
@@ -105,7 +105,7 @@
       "driveUrl": "https://drive.google.com/file/d/158b5baVMdi2RYygJ3khZm2gQppI5eSZf/view",
       "status": "done",
       "unit": "U6",
-      "docPath": "computacionNube/U6/U6C2CN.md",
+      "docPath": "ComputacionNube/U6/U6C2CN.md",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
     "1SXPSM2ZgLPUfQK1GMFDSocFjqNJifNtB": {
@@ -127,7 +127,7 @@
       "detectedAt": "2026-11-30T23:08:13.814Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U1",
-      "docPath": "entornoCliente/U1/U1C1EC.md",
+      "docPath": "EntornoCliente/U1/U1C1EC.md",
       "reconciledFromDisk": true
     },
     "1qwS_rTNUJTZCq65Usz0diB9s0Pq1L6mV": {
@@ -149,7 +149,7 @@
       "detectedAt": "2026-11-30T23:08:13.816Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U1",
-      "docPath": "entornoCliente/U1/U1C2EC.md",
+      "docPath": "EntornoCliente/U1/U1C2EC.md",
       "reconciledFromDisk": true
     },
     "1Ljh7m2fLxm_FpYFuVcJZWorAebXpEW9-": {
@@ -189,7 +189,7 @@
       "detectedAt": "2026-11-30T23:08:13.817Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U1",
-      "docPath": "entornoCliente/U1/U1C3EC.md",
+      "docPath": "EntornoCliente/U1/U1C3EC.md",
       "reconciledFromDisk": true
     },
     "1bc2Gx5fGggponehVDjP0RQ-3C04LIVqm": {
@@ -202,7 +202,7 @@
       "detectedAt": "2026-11-30T23:08:13.818Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U2",
-      "docPath": "entornoCliente/U2/U2C1EC.md",
+      "docPath": "EntornoCliente/U2/U2C1EC.md",
       "reconciledFromDisk": true
     },
     "1kPJhnEvt6idZtd-c6m8abZzQq73XwmiA": {
@@ -215,7 +215,7 @@
       "detectedAt": "2026-11-30T23:08:13.819Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U2",
-      "docPath": "entornoCliente/U2/U2C2EC.md",
+      "docPath": "EntornoCliente/U2/U2C2EC.md",
       "reconciledFromDisk": true
     },
     "1nlbuzAzhPgi3rtYk6ITuh5Sc4sotsZ4o": {
@@ -228,7 +228,7 @@
       "detectedAt": "2026-11-30T23:08:13.820Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U2",
-      "docPath": "entornoCliente/U2/U2C3EC.md",
+      "docPath": "EntornoCliente/U2/U2C3EC.md",
       "reconciledFromDisk": true
     },
     "1nRbGcJIUFDbPIYyUo090vF0jVI5US6Hw": {
@@ -241,7 +241,7 @@
       "detectedAt": "2026-11-30T23:08:13.821Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U2",
-      "docPath": "entornoCliente/U2/U2C4EC.md",
+      "docPath": "EntornoCliente/U2/U2C4EC.md",
       "reconciledFromDisk": true
     },
     "19EdIwn7G1Kv-2zQOMpexIv-xBnUVYkGq": {
@@ -254,7 +254,7 @@
       "detectedAt": "2026-11-30T23:08:13.822Z",
       "updatedAt": "2026-12-01T12:15:40.764Z",
       "unit": "U3",
-      "docPath": "entornoCliente/U3/U3C1EC.md",
+      "docPath": "EntornoCliente/U3/U3C1EC.md",
       "reconciledFromDisk": true
     },
     "1TnDEVD5oJNC-SFzYP-rMWSU7wvrsKmHw": {
@@ -267,7 +267,7 @@
       "detectedAt": "2026-11-30T23:08:13.823Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U3",
-      "docPath": "entornoCliente/U3/U3C2EC.md",
+      "docPath": "EntornoCliente/U3/U3C2EC.md",
       "reconciledFromDisk": true
     },
     "1fGMJkgQJUZ2r0PGjRhtqOE9oUJdsIbLA": {
@@ -280,7 +280,7 @@
       "detectedAt": "2026-11-30T23:08:13.824Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U3",
-      "docPath": "entornoCliente/U3/U3C3EC.md",
+      "docPath": "EntornoCliente/U3/U3C3EC.md",
       "reconciledFromDisk": true
     },
     "1YhnJ1gI5jFRl68F_Ox597vBMg6jOFskN": {
@@ -293,7 +293,7 @@
       "detectedAt": "2026-11-30T23:08:13.825Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U3",
-      "docPath": "entornoCliente/U3/U3C4EC.md",
+      "docPath": "EntornoCliente/U3/U3C4EC.md",
       "reconciledFromDisk": true
     },
     "1UT-8Sjc0ocFntLOntlQk3YhxnLpbcJr2": {
@@ -306,7 +306,7 @@
       "detectedAt": "2026-11-30T23:08:13.826Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U3",
-      "docPath": "entornoCliente/U3/U3C5EC.md",
+      "docPath": "EntornoCliente/U3/U3C5EC.md",
       "reconciledFromDisk": true
     },
     "1ITg6srF3UO6PJkG_atN-8Atu8hxuW54V": {
@@ -319,7 +319,7 @@
       "detectedAt": "2026-11-30T23:08:13.827Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C1EC.md",
+      "docPath": "EntornoCliente/U6/U6C1EC.md",
       "reconciledFromDisk": true
     },
     "1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK": {
@@ -332,7 +332,7 @@
       "detectedAt": "2026-11-30T23:08:13.829Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C2EC.md",
+      "docPath": "EntornoCliente/U6/U6C2EC.md",
       "reconciledFromDisk": true
     },
     "1j86e3N1N2-amIRIsgziHoMRFXw0nKIaq": {
@@ -345,7 +345,7 @@
       "detectedAt": "2026-11-30T23:08:13.829Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C3EC.md",
+      "docPath": "EntornoCliente/U6/U6C3EC.md",
       "reconciledFromDisk": true
     },
     "1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX": {
@@ -358,7 +358,7 @@
       "detectedAt": "2026-11-30T23:08:13.830Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C4EC.md",
+      "docPath": "EntornoCliente/U6/U6C4EC.md",
       "reconciledFromDisk": true
     },
     "1bJWupp342TAwqTem3yCI-A7W9QV6AIDW": {
@@ -371,7 +371,7 @@
       "detectedAt": "2026-11-30T23:08:13.832Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C5EC.md",
+      "docPath": "EntornoCliente/U6/U6C5EC.md",
       "reconciledFromDisk": true
     },
     "1h4mW7WY-ZRkC984Oz_3_m8myBlRGTLIr": {
@@ -384,7 +384,7 @@
       "detectedAt": "2026-11-30T23:08:13.833Z",
       "updatedAt": "2026-12-01T19:52:06.054Z",
       "unit": "U7",
-      "docPath": "entornoCliente/U7/U7C1EC.md",
+      "docPath": "EntornoCliente/U7/U7C1EC.md",
       "reconciledFromDisk": true
     },
     "1j-3bIUdQ91ljYO7DCf_FDZ6FhqtUBCkn": {
@@ -397,7 +397,7 @@
       "detectedAt": "2026-11-30T23:08:13.834Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C7EC.md",
+      "docPath": "EntornoCliente/U6/U6C7EC.md",
       "reconciledFromDisk": true
     },
     "1HWfTbg7_twP1KJt5BwTc3J2j4uqbCRzx": {
@@ -410,7 +410,7 @@
       "detectedAt": "2026-11-30T23:08:13.835Z",
       "updatedAt": "2026-12-01T12:15:40.765Z",
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C8EC.md",
+      "docPath": "EntornoCliente/U6/U6C8EC.md",
       "reconciledFromDisk": true
     },
     "1spBK0rPPTql5Wm6A961_xh7KcHlaZBPh": {
@@ -423,7 +423,7 @@
       "detectedAt": "2026-11-30T23:08:13.835Z",
       "updatedAt": "2026-12-01T19:52:06.054Z",
       "unit": "U7",
-      "docPath": "entornoCliente/U7/U7C2EC.md",
+      "docPath": "EntornoCliente/U7/U7C2EC.md",
       "reconciledFromDisk": true
     },
     "1P1TICzb96MVZpTl5_P1VE_3s08ymey5T": {
@@ -438,7 +438,7 @@
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-11-27_1P1TICzb96MVZpTl5_P1VE_3s08ymey5T.txt",
       "transcriptChars": 52370,
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C9EC.md",
+      "docPath": "EntornoCliente/U6/U6C9EC.md",
       "topicTitle": "Eventos de formulario, API de validación nativa HTML5 y accesibilidad con ARIA"
     },
     "1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx": {
@@ -453,7 +453,7 @@
       "rawTranscriptFile": ".auto_cache/transcripts/nube_2026-11-30_1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx.txt",
       "transcriptChars": 56248,
       "unit": "U5",
-      "docPath": "computacionNube/U5/U5C1CN.md",
+      "docPath": "ComputacionNube/U5/U5C1CN.md",
       "topicTitle": "Cómputo en AWS: Instancias EC2, AMIs, Tipos de Instancia y Almacenamiento Persistente (EBS y EFS)"
     },
     "1ncGVaBnQWtrqKiKaPdop_S8mA91zwjtk": {
@@ -619,7 +619,7 @@
       "detectedAt": "2026-12-01T12:09:45.785Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U1",
-      "docPath": "entornoServidor/U1/U1C1ES.md",
+      "docPath": "EntornoServidor/U1/U1C1ES.md",
       "reconciledFromDisk": true
     },
     "1pjGdILxIzIKXEF4bvwWX5EC10XDH9L2m": {
@@ -641,7 +641,7 @@
       "detectedAt": "2026-12-01T12:09:45.786Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U1",
-      "docPath": "entornoServidor/U1/U1C2ES.md",
+      "docPath": "EntornoServidor/U1/U1C2ES.md",
       "reconciledFromDisk": true
     },
     "10L_mXQcDWc9CRZJFjMkFUHO_Uxrtew9q": {
@@ -654,7 +654,7 @@
       "detectedAt": "2026-12-01T12:09:45.788Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U1",
-      "docPath": "entornoServidor/U1/U1C3ES.md",
+      "docPath": "EntornoServidor/U1/U1C3ES.md",
       "reconciledFromDisk": true
     },
     "1UFIHr2_d9zELBtv5dzZYEz4D1cYqrOAE": {
@@ -676,7 +676,7 @@
       "detectedAt": "2026-12-01T12:09:45.789Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U1",
-      "docPath": "entornoServidor/U1/U1C4ES.md",
+      "docPath": "EntornoServidor/U1/U1C4ES.md",
       "reconciledFromDisk": true
     },
     "1QQX1anpK0qzp-Ofehz9DRCS0D-yH18cL": {
@@ -707,7 +707,7 @@
       "detectedAt": "2026-12-01T12:09:45.791Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U2",
-      "docPath": "entornoServidor/U2/U2C1ES.md",
+      "docPath": "EntornoServidor/U2/U2C1ES.md",
       "reconciledFromDisk": true
     },
     "1ILS4oprvdA_1LXJ-zMR9jMvYftQ-aR5u": {
@@ -720,7 +720,7 @@
       "detectedAt": "2026-12-01T12:09:45.792Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U2",
-      "docPath": "entornoServidor/U2/U2C2ES.md",
+      "docPath": "EntornoServidor/U2/U2C2ES.md",
       "reconciledFromDisk": true
     },
     "14zWoVvfY2rbzXkGboarbjnJyKJeqJvrV": {
@@ -742,7 +742,7 @@
       "detectedAt": "2026-12-01T12:09:45.794Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U2",
-      "docPath": "entornoServidor/U2/U2C3ES.md",
+      "docPath": "EntornoServidor/U2/U2C3ES.md",
       "reconciledFromDisk": true
     },
     "1geLf-lS9Zfp4I5Aklst4qn6KNMSyAOyD": {
@@ -755,7 +755,7 @@
       "detectedAt": "2026-12-01T12:09:45.795Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U2",
-      "docPath": "entornoServidor/U2/U2C4ES.md",
+      "docPath": "EntornoServidor/U2/U2C4ES.md",
       "reconciledFromDisk": true
     },
     "1WFcxQfJL-IQzBGMKR5uzdwkIVUNdCOoN": {
@@ -768,7 +768,7 @@
       "detectedAt": "2026-12-01T12:09:45.797Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C1ES.md",
+      "docPath": "EntornoServidor/U3/U3C1ES.md",
       "reconciledFromDisk": true
     },
     "1ejJg-NuXtJsuRuLFt82_P9W_rzZdJ7Jc": {
@@ -781,7 +781,7 @@
       "detectedAt": "2026-12-01T12:09:45.798Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C2ES.md",
+      "docPath": "EntornoServidor/U3/U3C2ES.md",
       "reconciledFromDisk": true
     },
     "1xr8oRo9YwwkMnTz5_ZshEYmQzlYxiF32": {
@@ -794,7 +794,7 @@
       "detectedAt": "2026-12-01T12:09:45.800Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C3ES.md",
+      "docPath": "EntornoServidor/U3/U3C3ES.md",
       "reconciledFromDisk": true
     },
     "1Xdsj9en6MBXGeCteT3tFMMuuqYWNFkQk": {
@@ -807,7 +807,7 @@
       "detectedAt": "2026-12-01T12:09:45.801Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C4ES.md",
+      "docPath": "EntornoServidor/U3/U3C4ES.md",
       "reconciledFromDisk": true
     },
     "1yMl2HiKIIrO9mq59uTa8Anm2LdrfsN51": {
@@ -820,7 +820,7 @@
       "detectedAt": "2026-12-01T12:09:45.802Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C5ES.md",
+      "docPath": "EntornoServidor/U3/U3C5ES.md",
       "reconciledFromDisk": true
     },
     "1v3Q7cdZ0KDK1iS2G7XkjNb05h51yacjh": {
@@ -833,7 +833,7 @@
       "detectedAt": "2026-12-01T12:09:45.803Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C6ES.md",
+      "docPath": "EntornoServidor/U3/U3C6ES.md",
       "reconciledFromDisk": true
     },
     "1FnJerB1fTb3a8Wl65JInqiOKhci21E2v": {
@@ -846,7 +846,7 @@
       "detectedAt": "2026-12-01T12:09:45.805Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C7ES.md",
+      "docPath": "EntornoServidor/U3/U3C7ES.md",
       "reconciledFromDisk": true
     },
     "1r7UCPNjH5B73UOjUbLeq-zHG0AmY_ul4": {
@@ -859,7 +859,7 @@
       "detectedAt": "2026-12-01T12:09:45.806Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U3",
-      "docPath": "entornoServidor/U3/U3C8ES.md",
+      "docPath": "EntornoServidor/U3/U3C8ES.md",
       "reconciledFromDisk": true
     },
     "1nSpQ4S1qYLrUBFMujBkf7HmqQBau7fC2": {
@@ -872,7 +872,7 @@
       "detectedAt": "2026-12-01T12:09:45.808Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C1ES.md",
+      "docPath": "EntornoServidor/U4/U4C1ES.md",
       "reconciledFromDisk": true
     },
     "1MH14wQdiVhMqIFz30_snXRabi9IBhCfh": {
@@ -885,7 +885,7 @@
       "detectedAt": "2026-12-01T12:09:45.809Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C2ES.md",
+      "docPath": "EntornoServidor/U4/U4C2ES.md",
       "reconciledFromDisk": true
     },
     "1_anjkBFeOZkvEKF9iKJ5KNphYJ3fDgy7": {
@@ -898,7 +898,7 @@
       "detectedAt": "2026-12-01T12:09:45.810Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C3ES.md",
+      "docPath": "EntornoServidor/U4/U4C3ES.md",
       "reconciledFromDisk": true
     },
     "1zyBodFuAnIyww80dNqU5un2Euj2Q8Zjc": {
@@ -911,7 +911,7 @@
       "detectedAt": "2026-12-01T12:09:45.811Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C4ES.md",
+      "docPath": "EntornoServidor/U4/U4C4ES.md",
       "reconciledFromDisk": true
     },
     "1coM82idnpVfn6NlmsNuOP4L7-4dtJV6Q": {
@@ -924,7 +924,7 @@
       "detectedAt": "2026-12-01T12:09:45.813Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C5ES.md",
+      "docPath": "EntornoServidor/U4/U4C5ES.md",
       "reconciledFromDisk": true
     },
     "1KRqrZYlId_7ytlwG_jYrxZTz0OFhiDs4": {
@@ -937,7 +937,7 @@
       "detectedAt": "2026-12-01T12:09:45.814Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C6ES.md",
+      "docPath": "EntornoServidor/U4/U4C6ES.md",
       "reconciledFromDisk": true
     },
     "1Mwy7kf_WWcqCoSi6S7KkdKoxevQFmZBr": {
@@ -950,7 +950,7 @@
       "detectedAt": "2026-12-01T12:09:45.816Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C7ES.md",
+      "docPath": "EntornoServidor/U4/U4C7ES.md",
       "reconciledFromDisk": true
     },
     "1XrDLM4FMVhpTUr2P3OkbrJsxjYxwx0WI": {
@@ -963,7 +963,7 @@
       "detectedAt": "2026-12-01T12:09:45.817Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U4",
-      "docPath": "entornoServidor/U4/U4C8ES.md",
+      "docPath": "EntornoServidor/U4/U4C8ES.md",
       "reconciledFromDisk": true
     },
     "1a9pA1auxbygPd3s8699NrT5GSzh7gbh3": {
@@ -976,7 +976,7 @@
       "detectedAt": "2026-12-01T12:09:45.818Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C1ES.md",
+      "docPath": "EntornoServidor/U5/U5C1ES.md",
       "reconciledFromDisk": true
     },
     "1KBR_TdFeslEyFKtEQNqeVbGLw6NeBbpr": {
@@ -989,7 +989,7 @@
       "detectedAt": "2026-12-01T12:09:45.819Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C2ES.md",
+      "docPath": "EntornoServidor/U5/U5C2ES.md",
       "reconciledFromDisk": true
     },
     "1qKBSaqL98PbZKdputVwVlOyjzATt0APh": {
@@ -1002,7 +1002,7 @@
       "detectedAt": "2026-12-01T12:09:45.820Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C3ES.md",
+      "docPath": "EntornoServidor/U5/U5C3ES.md",
       "reconciledFromDisk": true
     },
     "1K9KNjseD_JWT1cZOOCa28vN3UW28nWB4": {
@@ -1015,7 +1015,7 @@
       "detectedAt": "2026-12-01T12:09:45.821Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C4ES.md",
+      "docPath": "EntornoServidor/U5/U5C4ES.md",
       "reconciledFromDisk": true
     },
     "1mPTBbeu_S1fooSEaVWYXC6NtVQicwEnH": {
@@ -1028,7 +1028,7 @@
       "detectedAt": "2026-12-01T12:09:45.822Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C5ES.md",
+      "docPath": "EntornoServidor/U5/U5C5ES.md",
       "reconciledFromDisk": true
     },
     "1Tmm4l4lg8ySvUJ8NRXwL6189tiRRPCkB": {
@@ -1041,7 +1041,7 @@
       "detectedAt": "2026-12-01T12:09:45.824Z",
       "updatedAt": "2026-12-01T12:15:40.763Z",
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C6ES.md",
+      "docPath": "EntornoServidor/U5/U5C6ES.md",
       "reconciledFromDisk": true
     },
     "13KOV1CiC7gOu0nUmCC3-YA41oj5qGbUZ": {
@@ -1056,9 +1056,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-11-26_13KOV1CiC7gOu0nUmCC3-YA41oj5qGbUZ.txt",
       "transcriptChars": 52772,
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C7ES.md",
+      "docPath": "EntornoServidor/U5/U5C7ES.md",
       "topicTitle": "Construcción de filtros dinámicos, sentencias preparadas con PDO y paginación en PHP",
-      "audioPath": "entornoServidor/U5/U5C7ES.mp3",
+      "audioPath": "EntornoServidor/U5/U5C7ES.mp3",
       "audioDurationSec": 344
     },
     "13DRZfPNROrnTsFnbrDIIc5bOe0QHSgGV": {
@@ -1073,9 +1073,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-11-27_13DRZfPNROrnTsFnbrDIIc5bOe0QHSgGV.txt",
       "transcriptChars": 52452,
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C8ES.md",
+      "docPath": "EntornoServidor/U5/U5C8ES.md",
       "topicTitle": "Acceso a datos con PDO, sentencias preparadas y paginación en el servidor",
-      "audioPath": "entornoServidor/U5/U5C8ES.mp3",
+      "audioPath": "EntornoServidor/U5/U5C8ES.mp3",
       "audioDurationSec": 387
     },
     "1cozB1jDVhG8lMiw5zI3xjjhamQPMK25r": {
@@ -1090,9 +1090,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-11-30_1cozB1jDVhG8lMiw5zI3xjjhamQPMK25r.txt",
       "transcriptChars": 55305,
       "unit": "U5",
-      "docPath": "entornoServidor/U5/U5C9ES.md",
+      "docPath": "EntornoServidor/U5/U5C9ES.md",
       "topicTitle": "Acceso a datos con PDO, consultas preparadas por ID y renderizado dinámico de vistas",
-      "audioPath": "entornoServidor/U5/U5C9ES.mp3",
+      "audioPath": "EntornoServidor/U5/U5C9ES.mp3",
       "audioDurationSec": 383
     },
     "1QZ0B4o-YxJWYvUoLnO5kowOvhFn5JmRK": {
@@ -1119,9 +1119,16 @@
       "campus": "Caja Mágica",
       "title": "2. Clase 16/09/2026. Caja Mágica. Professional Introductions + practice, present simple, continuous and adverbs of frequency.",
       "driveUrl": "https://drive.google.com/file/d/1pmWV1-9TRu2QttYQeZ2lswMUYHaADSzR/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:17:48.535Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-09-16_1pmWV1-9TRu2QttYQeZ2lswMUYHaADSzR.txt",
+      "transcriptChars": 47839,
+      "unit": "U1",
+      "docPath": "Ingles/U1/U1C1ING.md",
+      "topicTitle": "Professional Introductions & Present Simple/Continuous",
+      "audioPath": "Ingles/U1/U1C1ING.mp3",
+      "audioDurationSec": 347
     },
     "1AHSUxJDCDaLK44naqXgiYIFnMc5fFKHh": {
       "subject": "ingles",
@@ -1138,9 +1145,16 @@
       "campus": "Caja Mágica",
       "title": "4. Clase 23/09/2026. Caja Mágica. Clarification strategies + practice, past simple + practice, used to.",
       "driveUrl": "https://drive.google.com/file/d/1oGngWjwIFR6MPE1_y-u11I_maCve3RK_/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:19:23.522Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-09-23_1oGngWjwIFR6MPE1_y-u11I_maCve3RK_.txt",
+      "transcriptChars": 33936,
+      "unit": "U1",
+      "docPath": "Ingles/U1/U1C2ING.md",
+      "topicTitle": "Clarification strategies, past simple and used to",
+      "audioPath": "Ingles/U1/U1C2ING.mp3",
+      "audioDurationSec": 361
     },
     "1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE": {
       "subject": "ingles",
@@ -1148,9 +1162,16 @@
       "campus": "Caja Mágica",
       "title": "1. [30-09-2026]  DAW 2.º Caja Mágica - 0179 Inglés Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:20:36.846Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-09-30_1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE.txt",
+      "transcriptChars": 37071,
+      "unit": "U2",
+      "docPath": "Ingles/U2/U2C1ING.md",
+      "topicTitle": "Gestión eficaz de reuniones técnicas y vocabulario de desarrollo de software",
+      "audioPath": "Ingles/U2/U2C1ING.mp3",
+      "audioDurationSec": 310
     },
     "1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7": {
       "subject": "ingles",
@@ -1158,9 +1179,16 @@
       "campus": "Caja Mágica",
       "title": "1. [07-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:22:35.626Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-07_1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7.txt",
+      "transcriptChars": 17455,
+      "unit": "U1",
+      "docPath": "Ingles/U1/U1C3ING.md",
+      "topicTitle": "Listening de incorporación laboral y repaso de verbos irregulares para Presente Perfecto",
+      "audioPath": "Ingles/U1/U1C3ING.mp3",
+      "audioDurationSec": 341
     },
     "1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk": {
       "subject": "ingles",
@@ -1168,9 +1196,16 @@
       "campus": "Caja Mágica",
       "title": "1. [14-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:23:49.011Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-14_1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk.txt",
+      "transcriptChars": 35272,
+      "unit": "U3",
+      "docPath": "Ingles/U3/U3C1ING.md",
+      "topicTitle": "Tiempos verbales avanzados en el ámbito IT: Presente Perfecto y Pasado Continuo",
+      "audioPath": "Ingles/U3/U3C1ING.mp3",
+      "audioDurationSec": 404
     },
     "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4": {
       "subject": "ingles",
@@ -1178,9 +1213,16 @@
       "campus": "Caja Mágica",
       "title": "1. [21-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:26:08.453Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-21_1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4.txt",
+      "transcriptChars": 33844,
+      "unit": "U2",
+      "docPath": "Ingles/U2/U2C2ING.md",
+      "topicTitle": "Pasados Avanzados (Past Simple, Past Continuous y Past Perfect)",
+      "audioPath": "Ingles/U2/U2C2ING.mp3",
+      "audioDurationSec": 434
     },
     "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D": {
       "subject": "ingles",
@@ -1188,9 +1230,16 @@
       "campus": "Caja Mágica",
       "title": "1. [28-10-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:28:01.721Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-28_18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D.txt",
+      "transcriptChars": 23719,
+      "unit": "U2",
+      "docPath": "Ingles/U2/U2C3ING.md",
+      "topicTitle": "Vocabulario técnico de desarrollo, inteligencia emocional e idioms de Halloween",
+      "audioPath": "Ingles/U2/U2C3ING.mp3",
+      "audioDurationSec": 374
     },
     "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg": {
       "subject": "ingles",
@@ -1198,9 +1247,16 @@
       "campus": "Caja Mágica",
       "title": "1. [04-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:29:40.287Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-04_1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg.txt",
+      "transcriptChars": 40653,
+      "unit": "U3",
+      "docPath": "Ingles/U3/U3C2ING.md",
+      "topicTitle": "Expresión de Futuro en Inglés: Will vs. Be Going to y Present Continuous",
+      "audioPath": "Ingles/U3/U3C2ING.mp3",
+      "audioDurationSec": 284
     },
     "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO": {
       "subject": "ingles",
@@ -1208,9 +1264,16 @@
       "campus": "Caja Mágica",
       "title": "1. [11-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.456Z",
-      "updatedAt": "2026-12-01T12:32:44.456Z"
+      "updatedAt": "2026-12-02T23:30:44.777Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-11_1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO.txt",
+      "transcriptChars": 42428,
+      "unit": "U3",
+      "docPath": "Ingles/U3/U3C3ING.md",
+      "topicTitle": "Future Continuous y Redacción de E-mails Profesionales (Polite Business Communication)",
+      "audioPath": "Ingles/U3/U3C3ING.mp3",
+      "audioDurationSec": 336
     },
     "1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ": {
       "subject": "ingles",
@@ -1218,9 +1281,16 @@
       "campus": "Caja Mágica",
       "title": "1. [18-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.457Z",
-      "updatedAt": "2026-12-01T12:32:44.457Z"
+      "updatedAt": "2026-12-02T23:32:24.051Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-18_1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ.txt",
+      "transcriptChars": 36990,
+      "unit": "U3",
+      "docPath": "Ingles/U3/U3C4ING.md",
+      "topicTitle": "Conectores avanzados y vocabulario técnico para entornos ágiles",
+      "audioPath": "Ingles/U3/U3C4ING.mp3",
+      "audioDurationSec": 303
     },
     "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ": {
       "subject": "ingles",
@@ -1228,9 +1298,16 @@
       "campus": "Caja Mágica",
       "title": "1. [25-11-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:32:44.457Z",
-      "updatedAt": "2026-12-01T12:32:44.457Z"
+      "updatedAt": "2026-12-02T23:34:02.815Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-25_1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ.txt",
+      "transcriptChars": 35520,
+      "unit": "U4",
+      "docPath": "Ingles/U4/U4C1ING.md",
+      "topicTitle": "Business Loans and Modal Verbs",
+      "audioPath": "Ingles/U4/U4C1ING.mp3",
+      "audioDurationSec": 346
     },
     "1A-vtWOgjzfOOtSoTzziSOhjiRA7FkYOh": {
       "subject": "digitaliz",
@@ -1428,9 +1505,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-01_13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88.txt",
       "transcriptChars": 58446,
       "unit": "U6",
-      "docPath": "entornoCliente/U6/U6C10EC.md",
+      "docPath": "EntornoCliente/U6/U6C10EC.md",
       "topicTitle": "Validaciones avanzadas en formularios y expresiones regulares",
-      "audioPath": "entornoCliente/U6/U6C10EC.mp3",
+      "audioPath": "EntornoCliente/U6/U6C10EC.mp3",
       "audioDurationSec": 413
     },
     "1F_hn-zaqFvmwCg4PXP8e-9lGmxt83siO": {
@@ -1617,7 +1694,7 @@
       "detectedAt": "2026-12-01T19:49:33.617Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U1",
-      "docPath": "sostenibilidad/U1/U1C1SOS.md",
+      "docPath": "Sostenibilidad/U1/U1C1SOS.md",
       "reconciledFromDisk": true
     },
     "1IkQAgk5G2rN_oyUsuiCYfvUcRX-PCr_k": {
@@ -1639,7 +1716,7 @@
       "detectedAt": "2026-12-01T19:49:33.618Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U1",
-      "docPath": "sostenibilidad/U1/U1C2SOS.md",
+      "docPath": "Sostenibilidad/U1/U1C2SOS.md",
       "reconciledFromDisk": true
     },
     "1VcSlhxR2jAR4AVRBicMreFB2X2ObYmyd": {
@@ -1652,7 +1729,7 @@
       "detectedAt": "2026-12-01T19:49:33.618Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U1",
-      "docPath": "sostenibilidad/U1/U1C3SOS.md",
+      "docPath": "Sostenibilidad/U1/U1C3SOS.md",
       "reconciledFromDisk": true
     },
     "1EyXupSuWF6dAnhGlvGJ-NI1AoVG8G8mO": {
@@ -1665,7 +1742,7 @@
       "detectedAt": "2026-12-01T19:49:33.619Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U2",
-      "docPath": "sostenibilidad/U2/U2C1SOS.md",
+      "docPath": "Sostenibilidad/U2/U2C1SOS.md",
       "reconciledFromDisk": true
     },
     "17-oD69VnAD2xMsKcbSmyMYS4NUm0N32k": {
@@ -1678,7 +1755,7 @@
       "detectedAt": "2026-12-01T19:49:33.619Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U2",
-      "docPath": "sostenibilidad/U2/U2C2SOS.md",
+      "docPath": "Sostenibilidad/U2/U2C2SOS.md",
       "reconciledFromDisk": true
     },
     "1_wBc237fAyL9vKQbMClKidXFElIEOeYb": {
@@ -1691,7 +1768,7 @@
       "detectedAt": "2026-12-01T19:49:33.620Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U2",
-      "docPath": "sostenibilidad/U2/U2C3SOS.md",
+      "docPath": "Sostenibilidad/U2/U2C3SOS.md",
       "reconciledFromDisk": true
     },
     "1pkHoD4ijsHhCd8eZVUM_CY439ADAjG2y": {
@@ -1704,7 +1781,7 @@
       "detectedAt": "2026-12-01T19:49:33.621Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U2",
-      "docPath": "sostenibilidad/U2/U2C4SOS.md",
+      "docPath": "Sostenibilidad/U2/U2C4SOS.md",
       "reconciledFromDisk": true
     },
     "1ENoY1-Y8aaAqGUmxq80G_M3jIERDedJe": {
@@ -1717,7 +1794,7 @@
       "detectedAt": "2026-12-01T19:49:33.621Z",
       "updatedAt": "2026-12-01T19:50:13.212Z",
       "unit": "U2",
-      "docPath": "sostenibilidad/U2/U2C5SOS.md",
+      "docPath": "Sostenibilidad/U2/U2C5SOS.md",
       "reconciledFromDisk": true
     },
     "1oHEXMENBDHE4-MeuSa9vX8RukyGGQzoi": {
@@ -1901,10 +1978,27 @@
       "rawTranscriptFile": ".auto_cache/transcripts/sostenib_2026-12-01_1QymzQj7r1iTPjirqicgkClvuRxGbopxG.txt",
       "transcriptChars": 65491,
       "unit": "U1",
-      "docPath": "sostenibilidad/U1/U1C4SOS.md",
+      "docPath": "Sostenibilidad/U1/U1C4SOS.md",
       "topicTitle": "ODS en el Desarrollo Web, Criterios ASG y Riesgos Legales del Greenwashing",
-      "audioPath": "sostenibilidad/U1/U1C4SOS.mp3",
+      "audioPath": "Sostenibilidad/U1/U1C4SOS.mp3",
       "audioDurationSec": 359
+    },
+    "1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF": {
+      "subject": "ingles",
+      "date": "2026-12-02",
+      "campus": "Caja Mágica",
+      "title": "1. [02-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF/view",
+      "status": "done",
+      "detectedAt": "2026-12-02T23:12:58.179Z",
+      "updatedAt": "2026-12-02T23:36:17.152Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-12-02_1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF.txt",
+      "transcriptChars": 34727,
+      "unit": "U3",
+      "docPath": "Ingles/U3/U3C5ING.md",
+      "topicTitle": "Verbos Modales y Comprensión Lectora Profesional",
+      "audioPath": "Ingles/U3/U3C5ING.mp3",
+      "audioDurationSec": 327
     }
   },
   "upcoming": [
@@ -2302,11 +2396,6 @@
       "subject": "sostenib",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
-    },
-    {
-      "subject": "ingles",
-      "date": "2026-12-02",
-      "title": "1. [02-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
     },
     {
       "subject": "ingles",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T19:57:04.678Z",
+  "lastRunAt": "2026-12-02T19:59:45.057Z",
   "lastScanAt": "2026-12-01T23:35:35.028Z",
   "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "records": {
@@ -589,11 +589,16 @@
       "campus": "Caja Mágica",
       "title": "1. [24-11-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7/view",
-      "status": "pending_redaction",
+      "status": "done",
       "detectedAt": "2026-12-01T00:12:38.936Z",
-      "updatedAt": "2026-12-02T19:57:08.092Z",
+      "updatedAt": "2026-12-02T19:59:00.262Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-11-24_1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7.txt",
-      "transcriptChars": 31652
+      "transcriptChars": 31652,
+      "unit": "U3",
+      "docPath": "Interfaces/U3/U3C5DIW.md",
+      "topicTitle": "Automatización y Preprocesamiento CSS con Sass aplicado a Componentes Web",
+      "audioPath": "Interfaces/U3/U3C5DIW.mp3",
+      "audioDurationSec": 323
     },
     "1R1eEqGV1aKZvN3aK0CbRYMqA3zMYE1Y4": {
       "subject": "servidor",
@@ -1873,9 +1878,16 @@
       "campus": "Caja Mágica",
       "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T23:32:09.175Z",
-      "updatedAt": "2026-12-01T23:32:09.175Z"
+      "updatedAt": "2026-12-02T20:01:21.674Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-12-01_1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv.txt",
+      "transcriptChars": 35131,
+      "unit": "U3",
+      "docPath": "Interfaces/U3/U3C6DIW.md",
+      "topicTitle": "Arquitectura avanzada y modularización de proyectos con Sass (SCSS)",
+      "audioPath": "Interfaces/U3/U3C6DIW.mp3",
+      "audioDurationSec": 367
     },
     "1QymzQj7r1iTPjirqicgkClvuRxGbopxG": {
       "subject": "sostenib",

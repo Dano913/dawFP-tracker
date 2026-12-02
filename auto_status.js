@@ -1,7 +1,7 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-02T19:54:35.497Z",
-  "lastRunAt": "2026-12-02T19:47:51.017Z",
+  "generatedAt": "2026-12-02T23:10:31.473Z",
+  "lastRunAt": "2026-12-02T19:59:45.057Z",
   "lastScanAt": "2026-12-01T23:35:35.028Z",
   "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "campusFilter": "Caja Mágica",
@@ -86,10 +86,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ef12ecfe90be9bfaebc",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 7,
+      "localMdCount": 9,
       "localPdfCount": 0,
-      "done": 7,
-      "detected": 2,
+      "done": 9,
+      "detected": 0,
       "pending": 0,
       "ignored": 1,
       "errors": 0,
@@ -183,13 +183,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Interfaces/U3/U3C6DIW.md",
+      "audioPath": "Interfaces/U3/U3C6DIW.mp3",
+      "audioDurationSec": 367,
       "error": "",
-      "updatedAt": "2026-12-01T23:32:09.175Z"
+      "updatedAt": "2026-12-02T20:01:21.674Z"
     },
     {
       "fileId": "1QymzQj7r1iTPjirqicgkClvuRxGbopxG",
@@ -363,13 +363,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [24-11-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Interfaces/U3/U3C5DIW.md",
+      "audioPath": "Interfaces/U3/U3C5DIW.mp3",
+      "audioDurationSec": 323,
       "error": "",
-      "updatedAt": "2026-12-01T00:12:38.936Z"
+      "updatedAt": "2026-12-02T19:59:00.262Z"
     },
     {
       "fileId": "1ENoY1-Y8aaAqGUmxq80G_M3jIERDedJe",

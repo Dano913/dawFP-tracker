@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-02T20:57:11",
+  "generatedAt": "2026-12-03T00:12:47",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -59,6 +59,10 @@ window.TRACKER_FILES = {
     "Interfaces/U3/U3C3DIW.mp3",
     "Interfaces/U3/U3C4DIW.md",
     "Interfaces/U3/U3C4DIW.mp3",
+    "Interfaces/U3/U3C5DIW.md",
+    "Interfaces/U3/U3C5DIW.mp3",
+    "Interfaces/U3/U3C6DIW.md",
+    "Interfaces/U3/U3C6DIW.mp3",
     "computacionNube/U0/U0C1CN.md",
     "computacionNube/U0/pdfPROM.pdf",
     "computacionNube/U1/U1C1CN.md",
@@ -835,6 +839,20 @@ window.TRACKER_FILES = {
         "seq": 4,
         "path": "Interfaces/U3/U3C4DIW.md",
         "date": "2026-11-17"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 5,
+        "path": "Interfaces/U3/U3C5DIW.md",
+        "date": "2026-11-24"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 6,
+        "path": "Interfaces/U3/U3C6DIW.md",
+        "date": "2026-12-01"
       }
     ],
     "nube": [

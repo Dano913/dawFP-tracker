@@ -636,6 +636,23 @@
             startedAt: actState.startedAt,
           };
           scheduleActivityRender();
+        } else if (evt.type === "batch_item") {
+          actState.step = "drive";
+          actState.completedSteps = new Set();
+          actState.mdText = "";
+          actState.reason = "";
+          actState.unit = "";
+          actState.savedDocPath = "";
+          actState.savedFileName = "";
+          actState.audioPath = "";
+          actState.audioDurationSec = 0;
+          actState.audioPct = 0;
+          actState.driveChars = 0;
+          actState.title = `⛓ [${evt.index}/${evt.total}] ${evt.label || "Clase"}`;
+          actState.subtitle = `Procesando clase ${evt.index} de ${evt.total} (transcripción + audio)...`;
+          if (remoteActiveJob) remoteActiveJob.title = actState.title;
+          scheduleActivityRender();
+          updateFloatingConsolePill();
         } else if (evt.type === "stage") {
           if (actState.step && actState.step !== evt.step) {
             actState.completedSteps.add(actState.step);
@@ -901,6 +918,14 @@
     }
   }
 
+  async function triggerBatch(subjKey = "ALL", label = "") {
+    const title =
+      subjKey === "ALL"
+        ? `⛓ Transcribir + Audio en cadena${label ? ` (${label})` : ""}`
+        : `⛓ ${label || subjKey} · Transcribir + Audio en cadena`;
+    return runStreamingAction("batch", { subject: subjKey }, title, true);
+  }
+
   async function transcribeSingleClass(fileId, label = "") {
     return runStreamingAction(
       "transcribe-one",
@@ -1079,6 +1104,18 @@
       bySubjMap.get(it.subject).push(it);
     }
 
+    const globalChainBar =
+      localBridgeAvailable && visibleActionable.length > 1 && bySubjMap.size > 1
+        ? `
+          <div class="auto-queue-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:4px;">
+            <div class="auto-queue-head">
+              <strong>⛓ Cola total pendiente · ${visibleActionable.length} vídeos</strong>
+              <button type="button" class="btn btn-sm btn-emerald auto-batch-all" ${runningNow ? "disabled" : ""}>▶ Transcribir + 🎧 Audio todo en cadena (${visibleActionable.length})</button>
+            </div>
+          </div>
+        `
+        : "";
+
     const groupsHtml = [...bySubjMap.entries()]
       .map(([subjKey, list]) => {
         const sObj = data.subjects?.[subjKey] || {};
@@ -1088,11 +1125,9 @@
         const subjActions = localBridgeAvailable
           ? `
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${
-                list.length <= 3 && list.length > 1
-                  ? `<button type="button" class="btn btn-sm btn-emerald auto-run-subj" data-subj="${escapeHtml(subjKey)}" ${runningNow ? "disabled" : ""}>▶ Transcribir (${list.length})</button>`
-                  : ""
-              }
+              <button type="button" class="btn btn-sm btn-emerald auto-batch-subj" data-subj="${escapeHtml(subjKey)}" data-name="${escapeHtml(sName)}" ${runningNow ? "disabled" : ""}>
+                ${list.length > 1 ? `⛓ Transcribir + 🎧 Audio en cadena (${list.length})` : `▶ Transcribir + 🎧 Audio`}
+              </button>
               <button type="button" class="btn btn-sm btn-ghost auto-mark-subj-done" data-subj="${escapeHtml(subjKey)}" data-name="${escapeHtml(sName)}" ${runningNow ? "disabled" : ""}>✓ Ya tengo estas ${list.length}</button>
             </div>
           `
@@ -1123,10 +1158,13 @@
       })
       .join("");
 
-    root.innerHTML = `<div class="auto-queue-banner">${groupsHtml}</div>`;
+    root.innerHTML = `<div class="auto-queue-banner">${globalChainBar}${groupsHtml}</div>`;
 
-    root.querySelectorAll(".auto-run-subj").forEach((btn) => {
-      btn.addEventListener("click", () => triggerRun(btn.dataset.subj));
+    root.querySelector(".auto-batch-all")?.addEventListener("click", () => {
+      triggerBatch(activeChip, `${visibleActionable.length} vídeos`);
+    });
+    root.querySelectorAll(".auto-batch-subj").forEach((btn) => {
+      btn.addEventListener("click", () => triggerBatch(btn.dataset.subj, btn.dataset.name));
     });
     root.querySelectorAll(".auto-mark-subj-done").forEach((btn) => {
       btn.addEventListener("click", () =>

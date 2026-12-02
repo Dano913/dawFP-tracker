@@ -1588,6 +1588,61 @@ async function processSingleFile(config, state, fileId) {
   return doneRec;
 }
 
+async function runBatchPending(config, state, subjectFilter = null) {
+  const queue = Object.entries(state.records || {})
+    .filter(([, rec]) => {
+      if (subjectFilter && !subjectFilter.has(rec.subject)) return false;
+      return rec.status === "detected" || rec.status === "pending_redaction" || rec.status === "error";
+    })
+    .sort((a, b) => (a[1].date || "9999").localeCompare(b[1].date || "9999"));
+
+  if (queue.length === 0) {
+    console.log("✓ No hay vídeos pendientes para transcribir en cadena.");
+    return { okCount: 0, failCount: 0, total: 0 };
+  }
+
+  const filterLbl = subjectFilter ? ` [${[...subjectFilter].join(", ")}]` : " (todas)";
+  console.log(`⛓ Iniciando transcripción + audio en cadena${filterLbl}: ${queue.length} clase(s)...`);
+
+  let okCount = 0;
+  let failCount = 0;
+
+  for (let i = 0; i < queue.length; i++) {
+    const [fileId, rec] = queue[i];
+    const subjName = config.subjects?.[rec.subject]?.name || rec.subject;
+    const itemLabel = `${subjName} (${rec.date || fileId})`;
+    console.log(`\n════════ [${i + 1}/${queue.length}] ${itemLabel} ════════`);
+    emitEvt({
+      type: "batch_item",
+      index: i + 1,
+      total: queue.length,
+      label: itemLabel,
+      fileId,
+    });
+
+    try {
+      await processSingleFile(config, state, fileId);
+      okCount++;
+      // Re-index immediately after each completed class so PC & mobile stay live mid-batch
+      runSync(config, state, false);
+    } catch (err) {
+      failCount++;
+      state.records[fileId].status = "error";
+      state.records[fileId].error = err.message;
+      state.records[fileId].updatedAt = nowISO();
+      writeJson(STATE_PATH, state);
+      console.error(`  ✗ Error en [${i + 1}/${queue.length}] ${itemLabel}: ${err.message}`);
+    }
+  }
+
+  console.log(`\n🏁 Cadena finalizada: ${okCount}/${queue.length} completadas${failCount ? ` · ${failCount} con error` : ""}.`);
+  await sendNotification(
+    `🏁 Cadena completada (${okCount}/${queue.length})`,
+    `${okCount} clase(s) redactadas con audio${failCount ? ` · ${failCount} error(es)` : ""}`
+  );
+  return { okCount, failCount, total: queue.length };
+}
+
 async function runRedact(config, state, subjectFilter = null) {
   const pending = Object.entries(state.records).filter(
     ([, r]) => r.status === "pending_redaction" && (!subjectFilter || subjectFilter.has(r.subject))
@@ -2138,6 +2193,11 @@ function startLocalServer(port = 4173) {
           if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
             args.push("--subject", String(parsed.subject));
           }
+        } else if (action === "batch") {
+          args.push("--batch");
+          if (parsed.subject && parsed.subject !== "ALL" && /^[a-z0-9_,]+$/i.test(String(parsed.subject))) {
+            args.push("--subject", String(parsed.subject));
+          }
         } else if (action === "transcribe-one") {
           const fileId = String(parsed.fileId || "").trim();
           if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) throw new Error("fileId inválido");
@@ -2158,10 +2218,12 @@ function startLocalServer(port = 4173) {
         } else {
           throw new Error(`Acción desconocida: ${action}`);
         }
-        const isRedact = action === "transcribe-one" || action === "run";
+        const isRedact = action === "transcribe-one" || action === "run" || action === "batch";
         const defaultTitle =
           action === "audio"
             ? `🎧 Generando audio · ${String(parsed.docPath || "").split("/").pop()}`
+            : action === "batch"
+            ? "⛓ Transcribir + Audio en cadena"
             : action === "transcribe-one"
             ? "✍ Transcribiendo clase"
             : action === "watch"
@@ -2490,13 +2552,16 @@ async function main() {
   const onlyRedact = args.includes("--redact");
   const onlySync = args.includes("--sync");
   const onlyPdfs = args.includes("--pdfs");
+  const onlyBatch = args.includes("--batch");
   const doPublish = args.includes("--publish");
-  const runAll = !onlyWatch && !onlyScan && !onlyRedact && !onlySync && !onlyPdfs;
+  const runAll = !onlyWatch && !onlyScan && !onlyRedact && !onlySync && !onlyPdfs && !onlyBatch;
 
   state.lastRunAt = nowISO();
   try {
     if (onlyPdfs) {
       await runDownloadPdfs(config, subjectFilter);
+    } else if (onlyBatch) {
+      await runBatchPending(config, state, subjectFilter);
     } else if (onlyWatch) {
       await runScan(config, state, subjectFilter, true);
     } else {

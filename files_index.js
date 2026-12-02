@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-01T22:48:14",
+  "generatedAt": "2026-12-02T01:32:50",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -26,6 +26,7 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C2DIG.md",
     "Digitalizacion/U2/U2C3DIG.md",
     "Digitalizacion/U2/U2C4DIG.md",
+    "Digitalizacion/U2/U2C5DIG.md",
     "Digitalizacion/U3/U3C1DIG.md",
     "IPE2/U1/U1C1IPE2.md",
     "IPE2/U1/U1C2IPE2.md",
@@ -87,6 +88,8 @@ window.TRACKER_FILES = {
     "entornoCliente/U3/U3C5EC.md",
     "entornoCliente/U3/U3TemaEC.md",
     "entornoCliente/U3/pdfPROM.pdf",
+    "entornoCliente/U6/U6C10EC.md",
+    "entornoCliente/U6/U6C10EC.mp3",
     "entornoCliente/U6/U6C1EC.md",
     "entornoCliente/U6/U6C2EC.md",
     "entornoCliente/U6/U6C3EC.md",
@@ -160,6 +163,23 @@ window.TRACKER_FILES = {
     "sostenibilidad/U1/U1C2SOS.md",
     "sostenibilidad/U1/U1C3SOS.md",
     "sostenibilidad/U1/U1TemaSOS.md",
+    "sostenibilidad/U1/audio/00_1.0_Resultados_de_aprendizaje.mp3",
+    "sostenibilidad/U1/audio/01_1.1_Introduccion_sostenibilidad_desarrollo_web.mp3",
+    "sostenibilidad/U1/audio/02_1.2_Sostenibilidad_y_desarrollo_sostenible.mp3",
+    "sostenibilidad/U1/audio/03_1.3_Marcos_internacionales_y_Agenda_2030.mp3",
+    "sostenibilidad/U1/audio/04_1.4_Criterios_ASG.mp3",
+    "sostenibilidad/U1/audio/05_1.5_Grupos_de_interes.mp3",
+    "sostenibilidad/U1/audio/06_1.6_Riesgos_y_oportunidades.mp3",
+    "sostenibilidad/U1/audio/07_1.7_Alegaciones_ambientales_y_greenwashing.mp3",
+    "sostenibilidad/U1/audio/08_1.8_Metricas_alcances_y_estandares.mp3",
+    "sostenibilidad/U1/audio/09_1.9_Como_responder_y_preguntas_de_repaso.mp3",
+    "sostenibilidad/U1/audio/10_1.10_Mini_proyecto_guiado.mp3",
+    "sostenibilidad/U1/audio/11_1.11_Ejercicio_de_la_unidad.mp3",
+    "sostenibilidad/U1/audio/12_1.12_Actividades_de_las_clases.mp3",
+    "sostenibilidad/U1/audio/13_1.13_Errores_frecuentes.mp3",
+    "sostenibilidad/U1/audio/14_1.14_Ideas_clave.mp3",
+    "sostenibilidad/U1/audio/15_1.15_Resumen_profesionalizante.mp3",
+    "sostenibilidad/U1/audio/16_1.16_Glosario_de_terminos.mp3",
     "sostenibilidad/U1/pdfPROM.pdf",
     "sostenibilidad/U2/U2C1SOS.md",
     "sostenibilidad/U2/U2C2SOS.md",
@@ -624,6 +644,13 @@ window.TRACKER_FILES = {
         "date": null
       },
       {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 10,
+        "path": "entornoCliente/U6/U6C10EC.md",
+        "date": "2026-12-01"
+      },
+      {
         "unit": "U7",
         "unitNum": 7,
         "seq": 1,
@@ -885,6 +912,13 @@ window.TRACKER_FILES = {
         "seq": 4,
         "path": "Digitalizacion/U2/U2C4DIG.md",
         "date": "2026-11-05"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 5,
+        "path": "Digitalizacion/U2/U2C5DIG.md",
+        "date": null
       },
       {
         "unit": "U3",

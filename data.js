@@ -140,11 +140,48 @@ window.TRACKER_DATA = {
     { date: "2027-04-26", label: "Entrega Final Proyecto Intermodular", type: "delivery" },
     { date: "2027-04-26", endDate: "2027-05-06", label: "Clases de repaso", type: "term" },
     { date: "2027-05-02", label: "Depósito Final Proyecto Intermodular", type: "delivery" },
-    { date: "2027-05-07", endDate: "2027-05-09", label: "Exámenes ordinarios 2º y Presentación Proyectos", type: "exam" },
+    { date: "2027-05-07", label: "Defensa Proyecto Intermodular · Ordinaria Madrid (08:30–14:30 · Caja Mágica)", type: "exam" },
+    { date: "2027-05-08", label: "Exámenes Ordinarios DAW 2.º · Día 1 (09:00–13:15 · DWEC, DWES, DAW, DIW · Caja Mágica)", type: "exam" },
+    { date: "2027-05-09", label: "Exámenes Ordinarios DAW 2.º · Día 2 (09:00–14:20 · Inglés, Digit., Sost., IPE II, Nube · Caja Mágica)", type: "exam" },
     { date: "2027-05-21", label: "Boletín de notas", type: "grades" },
     { date: "2027-05-24", label: "Depósito Extraordinario Proyecto Intermodular", type: "delivery" },
-    { date: "2027-06-18", endDate: "2027-06-20", label: "Exámenes y Proyecto · Convocatoria Extraordinaria", type: "exam" },
+    { date: "2027-06-17", label: "Defensa Extraordinaria (08:30–14:30) + Exámenes Extraordinarios DAW 2.º · Día 1 (15:00–19:15 · Caja Mágica)", type: "exam" },
+    { date: "2027-06-18", label: "Exámenes Extraordinarios DAW 2.º · Día 2 (15:00–20:20 · Inglés, Digit., Sost., IPE II, Nube · Caja Mágica)", type: "exam" },
   ],
+
+  // Calendario oficial de exámenes y defensas DAW 2.º · Sede Caja Mágica (Prometeo 2026/27 · Corregido 28/11/2026)
+  officialExams: {
+    sede: "Caja Mágica",
+    cycle: "DAW 2.º",
+    updatedAt: "2026-11-28",
+    defenses: [
+      { call: "ordinaria",      date: "2027-05-07", time: "08:30 – 14:30", label: "Defensa Proyecto Intermodular · Ordinaria (Madrid)" },
+      { call: "ordinaria",      date: "2027-05-08", time: "Tarde",         label: "Defensa Proyecto Intermodular · Ordinaria (Fuera de Madrid)" },
+      { call: "extraordinaria", date: "2027-06-17", time: "08:30 – 14:30", label: "Defensa Proyecto Intermodular · Extraordinaria" },
+    ],
+    ordinaria: [
+      { date: "2027-05-08", start: "09:00", end: "10:00", subject: "cliente",    module: "Desarrollo web en entorno cliente" },
+      { date: "2027-05-08", start: "10:05", end: "11:05", subject: "servidor",   module: "Desarrollo web en entorno servidor" },
+      { date: "2027-05-08", start: "11:10", end: "12:10", subject: "despliegue", module: "Despliegue de aplicaciones web" },
+      { date: "2027-05-08", start: "12:15", end: "13:15", subject: "interfaces", module: "Diseño de interfaces web" },
+      { date: "2027-05-09", start: "09:00", end: "10:00", subject: "ingles",     module: "Inglés profesional (GS)" },
+      { date: "2027-05-09", start: "10:05", end: "11:05", subject: "digitaliz",  module: "Digitalización aplicada al sector productivo" },
+      { date: "2027-05-09", start: "11:10", end: "12:10", subject: "sostenib",   module: "Sostenibilidad aplicada al sistema productivo" },
+      { date: "2027-05-09", start: "12:15", end: "13:15", subject: "ipe",        module: "IPE II" },
+      { date: "2027-05-09", start: "13:20", end: "14:20", subject: "nube",       module: "Computación en la Nube (Optativo)" },
+    ],
+    extraordinaria: [
+      { date: "2027-06-17", start: "15:00", end: "16:00", subject: "cliente",    module: "Desarrollo web en entorno cliente" },
+      { date: "2027-06-17", start: "16:05", end: "17:05", subject: "servidor",   module: "Desarrollo web en entorno servidor" },
+      { date: "2027-06-17", start: "17:10", end: "18:10", subject: "despliegue", module: "Despliegue de aplicaciones web" },
+      { date: "2027-06-17", start: "18:15", end: "19:15", subject: "interfaces", module: "Diseño de interfaces web" },
+      { date: "2027-06-18", start: "15:00", end: "16:00", subject: "ingles",     module: "Inglés profesional (GS)" },
+      { date: "2027-06-18", start: "16:05", end: "17:05", subject: "digitaliz",  module: "Digitalización aplicada al sector productivo" },
+      { date: "2027-06-18", start: "17:10", end: "18:10", subject: "sostenib",   module: "Sostenibilidad aplicada al sistema productivo" },
+      { date: "2027-06-18", start: "18:15", end: "19:15", subject: "ipe",        module: "IPE II" },
+      { date: "2027-06-18", start: "19:20", end: "20:20", subject: "nube",       module: "Computación en la Nube (Optativo)" },
+    ],
+  },
 
   // Scripts de copia de transcripción (sincronizados desde DAW2/scripts/)
   copyScripts: {

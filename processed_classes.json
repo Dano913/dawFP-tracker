@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T21:16:22.179Z",
-  "lastScanAt": "2026-12-01T19:50:13.215Z",
-  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
+  "lastRunAt": "2026-12-02T00:08:19.909Z",
+  "lastScanAt": "2026-12-01T23:35:35.028Z",
+  "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -1321,10 +1321,15 @@
       "campus": "Caja Mágica",
       "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T12:33:53.072Z",
-      "updatedAt": "2026-12-01T17:58:57.462Z",
-      "manualBaseline": true
+      "updatedAt": "2026-12-01T23:55:23.944Z",
+      "manualBaseline": true,
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-11-12_1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg.txt",
+      "transcriptChars": 40970,
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C5DIG.md",
+      "topicTitle": "La nube y los servicios cloud en el desarrollo web"
     },
     "1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh": {
       "subject": "digitaliz",
@@ -1347,9 +1352,16 @@
       "campus": "Caja Mágica",
       "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-01T19:48:57.368Z",
-      "updatedAt": "2026-12-01T19:52:06.054Z"
+      "updatedAt": "2026-12-02T00:25:31.049Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-01_13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88.txt",
+      "transcriptChars": 58446,
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C10EC.md",
+      "topicTitle": "Validaciones avanzadas en formularios y expresiones regulares",
+      "audioPath": "entornoCliente/U6/U6C10EC.mp3",
+      "audioDurationSec": 413
     },
     "1F_hn-zaqFvmwCg4PXP8e-9lGmxt83siO": {
       "subject": "despliegue",
@@ -1761,6 +1773,26 @@
       "status": "detected",
       "detectedAt": "2026-12-01T19:50:13.198Z",
       "updatedAt": "2026-12-01T19:50:13.198Z"
+    },
+    "1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv": {
+      "subject": "interfaces",
+      "date": "2026-12-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T23:32:09.175Z",
+      "updatedAt": "2026-12-01T23:32:09.175Z"
+    },
+    "1QymzQj7r1iTPjirqicgkClvuRxGbopxG": {
+      "subject": "sostenib",
+      "date": "2026-12-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
+      "driveUrl": "https://drive.google.com/file/d/1QymzQj7r1iTPjirqicgkClvuRxGbopxG/view",
+      "status": "detected",
+      "detectedAt": "2026-12-01T23:32:19.769Z",
+      "updatedAt": "2026-12-01T23:32:19.769Z"
     }
   },
   "upcoming": [
@@ -2071,11 +2103,6 @@
     },
     {
       "subject": "interfaces",
-      "date": "2026-12-01",
-      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "interfaces",
       "date": "2026-12-15",
       "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
     },
@@ -2118,11 +2145,6 @@
       "subject": "interfaces",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "sostenib",
-      "date": "2026-12-01",
-      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
     },
     {
       "subject": "sostenib",

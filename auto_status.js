@@ -1,12 +1,19 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-01T21:17:02.248Z",
-  "lastRunAt": "2026-12-01T21:16:22.179Z",
-  "lastScanAt": "2026-12-01T19:50:13.215Z",
-  "lastError": "No se pudo conectar a Brave CDP (conexión rechazada). Comprueba brave://inspect/#remote-debugging y acepta el aviso en Brave.",
+  "generatedAt": "2026-12-02T00:25:54.606Z",
+  "lastRunAt": "2026-12-02T00:08:19.909Z",
+  "lastScanAt": "2026-12-01T23:35:35.028Z",
+  "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,
+  "audio": {
+    "enabled": true,
+    "voice": "es-ES-AlvaroNeural",
+    "rate": "+0%",
+    "targetMinutes": "6-8",
+    "embedInMd": true
+  },
   "subjects": {
     "nube": {
       "name": "Computación en la Nube",
@@ -47,10 +54,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e102ecfe90be9bfae31",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 23,
+      "localMdCount": 24,
       "localPdfCount": 4,
-      "done": 22,
-      "detected": 1,
+      "done": 23,
+      "detected": 0,
       "pending": 0,
       "ignored": 5,
       "errors": 0,
@@ -82,11 +89,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 1,
       "localPdfCount": 0,
       "done": 1,
-      "detected": 7,
+      "detected": 8,
       "pending": 0,
       "ignored": 1,
       "errors": 0,
-      "upcoming": 10
+      "upcoming": 9
     },
     "sostenib": {
       "name": "Sostenibilidad",
@@ -98,11 +105,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 8,
       "localPdfCount": 2,
       "done": 8,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
-      "upcoming": 10
+      "upcoming": 9
     },
     "ingles": {
       "name": "Inglés Profesional",
@@ -127,10 +134,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ebb52d5550bd8d16f85",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 10,
+      "localMdCount": 11,
       "localPdfCount": 0,
-      "done": 10,
-      "detected": 1,
+      "done": 11,
+      "detected": 0,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
@@ -161,11 +168,43 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88/view",
+      "status": "done",
+      "unit": "U6",
+      "docPath": "entornoCliente/U6/U6C10EC.md",
+      "audioPath": "entornoCliente/U6/U6C10EC.mp3",
+      "audioDurationSec": 413,
+      "error": "",
+      "updatedAt": "2026-12-02T00:25:31.049Z"
+    },
+    {
+      "fileId": "1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv",
+      "subject": "interfaces",
+      "date": "2026-12-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv/view",
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
-      "updatedAt": "2026-12-01T19:52:06.054Z"
+      "updatedAt": "2026-12-01T23:32:09.175Z"
+    },
+    {
+      "fileId": "1QymzQj7r1iTPjirqicgkClvuRxGbopxG",
+      "subject": "sostenib",
+      "date": "2026-12-01",
+      "campus": "Caja Mágica",
+      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
+      "driveUrl": "https://drive.google.com/file/d/1QymzQj7r1iTPjirqicgkClvuRxGbopxG/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-01T23:32:19.769Z"
     },
     {
       "fileId": "1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx",
@@ -177,6 +216,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "computacionNube/U5/U5C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T23:41:01.439Z"
     },
@@ -190,6 +231,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:09:45.827Z"
     },
@@ -203,6 +246,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:49:09.416Z"
     },
@@ -216,6 +261,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C9EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:07:44.821Z"
     },
@@ -229,6 +276,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:09:45.826Z"
     },
@@ -242,6 +291,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:09:45.825Z"
     },
@@ -255,6 +306,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Digitalizacion/U3/U3C1DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T17:21:58.262Z"
     },
@@ -268,6 +321,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.198Z"
     },
@@ -281,6 +336,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.457Z"
     },
@@ -294,6 +351,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U7",
       "docPath": "entornoCliente/U7/U7C2EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:52:06.054Z"
     },
@@ -307,6 +366,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -320,6 +381,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "sostenibilidad/U2/U2C5SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -333,6 +396,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "computacionNube/U6/U6C2CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -346,6 +411,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C6ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -359,6 +426,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:49:09.415Z"
     },
@@ -372,6 +441,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C8EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -385,6 +456,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C5ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -398,6 +471,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C4ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -411,6 +486,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.197Z"
     },
@@ -424,6 +501,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.457Z"
     },
@@ -437,6 +516,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C7EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -450,6 +531,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -463,6 +546,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "sostenibilidad/U2/U2C4SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -476,6 +561,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "computacionNube/U6/U6C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -489,6 +576,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C3ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -502,6 +591,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C2DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -515,6 +606,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U7",
       "docPath": "entornoCliente/U7/U7C1EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:52:06.054Z"
     },
@@ -528,6 +621,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C2ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -541,6 +636,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "entornoServidor/U5/U5C1ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -551,11 +648,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [12-11-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Digitalizacion/U2/U2C5DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
-      "updatedAt": "2026-12-01T17:58:57.462Z"
+      "updatedAt": "2026-12-01T23:55:23.944Z"
     },
     {
       "fileId": "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO",
@@ -567,6 +666,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -580,6 +681,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C5EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -593,6 +696,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -606,6 +711,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C4EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -619,6 +726,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C8ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -632,6 +741,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C7ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -645,6 +756,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Digitalizacion/U2/U2C4DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T17:20:29.917Z"
     },
@@ -658,6 +771,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -671,6 +786,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C3EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -684,6 +801,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C2EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -697,6 +816,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C6ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -710,6 +831,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C5ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -723,6 +846,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Digitalizacion/U1/U1C4DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T14:11:13.768Z"
     },
@@ -736,6 +861,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -749,6 +876,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "entornoCliente/U6/U6C1EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -762,6 +891,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C4ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -775,6 +906,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C1DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -788,6 +921,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoCliente/U3/U3C5EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -801,6 +936,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C3ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -814,6 +951,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C2ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -827,6 +966,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Digitalizacion/U2/U2C3DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T14:10:51.950Z"
     },
@@ -840,6 +981,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "IPE2/U2/U2C2IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -853,6 +996,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -866,6 +1011,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoCliente/U3/U3C4EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -879,6 +1026,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -892,6 +1041,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "sostenibilidad/U2/U2C3SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -905,6 +1056,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "computacionNube/U3/U3C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -918,6 +1071,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "entornoServidor/U4/U4C1ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -931,6 +1086,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C6DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -944,6 +1101,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoCliente/U3/U3C3EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -957,6 +1116,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C8ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -970,6 +1131,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C7ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -983,6 +1146,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Digitalizacion/U2/U2C2DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T14:05:06.070Z"
     },
@@ -996,6 +1161,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "IPE2/U2/U2C1IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -1009,6 +1176,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -1022,6 +1191,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoCliente/U3/U3C2EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
     },
@@ -1035,6 +1206,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C5DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1048,6 +1221,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "sostenibilidad/U2/U2C2SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1061,6 +1236,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoCliente/U3/U3C1EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1074,6 +1251,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C6ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1087,6 +1266,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C5ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1100,6 +1281,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Digitalizacion/U2/U2C1DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T14:04:16.558Z"
     },
@@ -1113,6 +1296,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C5IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -1126,6 +1311,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -1139,6 +1326,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoCliente/U2/U2C4EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1152,6 +1341,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -1165,6 +1356,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "sostenibilidad/U2/U2C1SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1178,6 +1371,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "computacionNube/U2/U2C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -1191,6 +1386,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C4ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1204,6 +1401,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C4DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1217,6 +1416,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoCliente/U2/U2C3EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1230,6 +1431,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C3ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1243,6 +1446,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C2ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1256,6 +1461,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Digitalizacion/U1/U1C3DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T14:02:57.770Z"
     },
@@ -1269,6 +1476,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C4IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -1282,6 +1491,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -1295,6 +1506,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoCliente/U2/U2C2EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1308,6 +1521,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T00:12:38.936Z"
     },
@@ -1321,6 +1536,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "sostenibilidad/U1/U1C3SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1334,6 +1551,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "computacionNube/U1/U1C2CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -1347,6 +1566,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "entornoServidor/U3/U3C1ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1360,6 +1581,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C3DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1373,6 +1596,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoCliente/U2/U2C1EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1386,6 +1611,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoServidor/U2/U2C4ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1399,6 +1626,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoServidor/U2/U2C3ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1412,6 +1641,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Digitalizacion/U1/U1C2DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T13:58:17.277Z"
     },
@@ -1425,6 +1656,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C3IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -1438,6 +1671,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -1451,6 +1686,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoCliente/U1/U1C3EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1464,6 +1701,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T17:58:57.461Z"
     },
@@ -1477,6 +1716,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "sostenibilidad/U1/U1C2SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1490,6 +1731,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "computacionNube/U1/U1C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -1503,6 +1746,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoServidor/U2/U2C2ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1516,6 +1761,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C2DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1529,6 +1776,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "entornoServidor/U2/U2C1ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1542,6 +1791,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoServidor/U1/U1C4ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1555,6 +1806,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Digitalizacion/U1/U1C1DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T13:54:20.587Z"
     },
@@ -1568,6 +1821,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C2IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
@@ -1581,6 +1836,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "detected",
       "unit": "",
       "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:32:44.456Z"
     },
@@ -1594,6 +1851,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoCliente/U1/U1C2EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1607,6 +1866,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Interfaces/U1/U1C1DIW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T11:55:48.562Z"
     },
@@ -1620,6 +1881,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "sostenibilidad/U1/U1C1SOS.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1633,6 +1896,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U0",
       "docPath": "computacionNube/U0/U0C1CN.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-11-30T19:06:00+01:00"
     },
@@ -1646,6 +1911,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoServidor/U1/U1C3ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1659,6 +1926,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Despliegue/U1/U1C1DAW.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
     },
@@ -1672,6 +1941,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoCliente/U1/U1C1EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.764Z"
     },
@@ -1685,6 +1956,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoServidor/U1/U1C2ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1698,6 +1971,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "entornoServidor/U1/U1C1ES.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.763Z"
     },
@@ -1711,6 +1986,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U0",
       "docPath": "Digitalizacion/U0/U0C1DIG.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T13:50:05.571Z"
     },
@@ -1724,6 +2001,8 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C1IPE2.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
     }
@@ -2037,11 +2316,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "interfaces",
-      "date": "2026-12-01",
-      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "interfaces",
       "date": "2026-12-15",
       "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
     },
@@ -2084,11 +2358,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "interfaces",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "sostenib",
-      "date": "2026-12-01",
-      "title": "1. [01-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
     },
     {
       "subject": "sostenib",

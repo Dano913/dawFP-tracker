@@ -600,6 +600,12 @@
             actState.subtitle = `Apunte guardado en ${evt.docPath}`;
             actState.needsReloadOnClose = true;
             scheduleActivityRender();
+          } else if (evt.type === "audio_ready") {
+            const sec = Number(evt.durationSec) || 0;
+            const durTxt = sec > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : "listo";
+            actState.subtitle = `🎧 Audio listo (${durTxt}) · ${evt.audioPath || ""}`;
+            actState.needsReloadOnClose = true;
+            scheduleActivityRender();
           } else if (evt.type === "log" || evt.type === "err") {
             actState.logLines.push(evt.line || "");
             if (!actState.isRedact && evt.line) {
@@ -993,6 +999,7 @@
       : `<div class="auto-empty">Aún no hay grabaciones redactadas por el motor.</div>`;
 
     const savedRemote = getSavedRemoteBridge();
+    const audioCfg = data.audio || { enabled: true, voice: "es-ES-AlvaroNeural", embedInMd: true };
     body.innerHTML = `
       <div class="prometeo-modal-status">
         <div class="pm-pills">
@@ -1014,6 +1021,25 @@
               `
               : `<span class="pm-stat">Conecta tu URL de Tailscale abajo o abre <code>127.0.0.1:4173</code> en tu PC</span>`
           }
+        </div>
+      </div>
+
+      <div class="auto-audio-box">
+        <div class="auto-audio-row">
+          <label class="auto-switch">
+            <input type="checkbox" id="pm-audio-enabled" ${audioCfg.enabled !== false ? "checked" : ""} ${localBridgeAvailable ? "" : "disabled"} />
+            <strong>🎧 Audio automático tras transcribir (6–8 min)</strong>
+          </label>
+          <div class="auto-audio-controls">
+            <select id="pm-audio-voice" class="reason-select" style="width:auto;" ${localBridgeAvailable ? "" : "disabled"}>
+              <option value="es-ES-AlvaroNeural" ${audioCfg.voice === "es-ES-AlvaroNeural" ? "selected" : ""}>Voz: Álvaro (ES)</option>
+              <option value="es-ES-ElviraNeural" ${audioCfg.voice === "es-ES-ElviraNeural" ? "selected" : ""}>Voz: Elvira (ES)</option>
+            </select>
+            <label class="auto-switch" style="font-size:0.78rem;color:var(--text-muted);">
+              <input type="checkbox" id="pm-audio-embed" ${audioCfg.embedInMd !== false ? "checked" : ""} ${localBridgeAvailable ? "" : "disabled"} />
+              <span>Incrustar en .md</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -1045,6 +1071,30 @@
     bind("pm-pdfs-all", () => triggerPdfs("ALL"));
     bind("pm-notify", () => triggerTestNotify());
     bind("pm-discover", () => triggerDiscover());
+
+    const saveAudioCfg = async () => {
+      if (!localBridgeAvailable) return;
+      const enabled = Boolean(document.getElementById("pm-audio-enabled")?.checked);
+      const voice = document.getElementById("pm-audio-voice")?.value || "es-ES-AlvaroNeural";
+      const embedInMd = Boolean(document.getElementById("pm-audio-embed")?.checked);
+      try {
+        const resp = await fetch(`${bridgeBaseUrl}/api/auto-config`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ audio: { enabled, voice, embedInMd } }),
+        });
+        const j = await resp.json();
+        if (!resp.ok || !j.ok) throw new Error(j.error || `HTTP ${resp.status}`);
+        if (window.TRACKER_AUTOTRANSCRIBE) window.TRACKER_AUTOTRANSCRIBE.audio = j.audio;
+        ctx.showToast(enabled ? `🎧 Audio automático activo (${voice.includes("Elvira") ? "Elvira" : "Álvaro"} · 6–8 min)` : "Audio automático pausado");
+      } catch (err) {
+        ctx.showToast(`Error guardando audio: ${err.message}`);
+      }
+    };
+    document.getElementById("pm-audio-enabled")?.addEventListener("change", saveAudioCfg);
+    document.getElementById("pm-audio-voice")?.addEventListener("change", saveAudioCfg);
+    document.getElementById("pm-audio-embed")?.addEventListener("change", saveAudioCfg);
+
     bind("pm-remote-save", async () => {
       const inp = document.getElementById("pm-remote-url");
       const val = inp ? inp.value.trim() : "";
@@ -1109,6 +1159,58 @@
     renderPrometeoModal(data);
   }
 
+  async function generateAudioForDoc(docPath, label = "") {
+    if (!localBridgeAvailable) {
+      openModal();
+      return;
+    }
+    const baseName = String(docPath || "").split("/").pop() || docPath;
+    await runStreamedAction("audio", { docPath }, {
+      title: `🎧 Generando audio · ${label || baseName}`,
+      subtitle: "Creando guion hablado (6–8 min) y sintetizando voz con Álvaro...",
+      isRedact: false,
+    });
+  }
+
+  function openAudioPlayer(mp3RelPath, label = "") {
+    if (!localBridgeAvailable) {
+      ctx.showToast("Conecta tu PC local o Tailscale para reproducir audios aquí (o ábrelo en Obsidian).");
+      return;
+    }
+    let bar = document.getElementById("audio-mini-player");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "audio-mini-player";
+      bar.className = "audio-mini-player";
+      document.body.appendChild(bar);
+    }
+    const srcUrl = `${bridgeBaseUrl}/vault/${encodeURI(mp3RelPath.replace(/^\/+/, ""))}?t=${Date.now()}`;
+    bar.innerHTML = `
+      <div class="amp-head">
+        <span class="amp-title">🎧 ${escapeHtml(label || mp3RelPath.split("/").pop())}</span>
+        <div class="amp-speeds">
+          <button type="button" class="amp-spd active" data-rate="1">1×</button>
+          <button type="button" class="amp-spd" data-rate="1.25">1.25×</button>
+          <button type="button" class="amp-spd" data-rate="1.5">1.5×</button>
+          <button type="button" class="amp-close" title="Cerrar reproductor">×</button>
+        </div>
+      </div>
+      <audio id="amp-audio-el" controls autoplay preload="metadata" src="${srcUrl}"></audio>
+    `;
+    const audioEl = bar.querySelector("#amp-audio-el");
+    bar.querySelectorAll(".amp-spd").forEach((b) => {
+      b.addEventListener("click", () => {
+        const rate = parseFloat(b.dataset.rate) || 1;
+        if (audioEl) audioEl.playbackRate = rate;
+        bar.querySelectorAll(".amp-spd").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+    bar.querySelector(".amp-close")?.addEventListener("click", () => {
+      try { audioEl?.pause(); } catch {}
+      bar.remove();
+    });
+  }
+
   function openModal() {
     const modal = document.getElementById("modal-prometeo");
     if (!modal) return;
@@ -1131,6 +1233,8 @@
     triggerWatch,
     triggerPdfs,
     transcribeSingleClass,
+    generateAudioForDoc,
+    openAudioPlayer,
     isLocalBridge: () => localBridgeAvailable,
   };
 })();

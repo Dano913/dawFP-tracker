@@ -5373,3 +5373,327 @@ select option {
     padding: 12px;
   }
 }
+
+
+/* =========================================================================
+   OFFICIAL EXAMS & DEFENSES BOARD (DAW 2º · SEDE CAJA MÁGICA)
+   ========================================================================= */
+.exams-board {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exams-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exams-board-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exams-sede-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+.exams-board-sub {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.exams-defenses-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.exam-defense-chip {
+  text-align: left;
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  border-left: 3px solid #a78bfa;
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.exam-defense-chip:hover {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.48);
+}
+
+.exam-def-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.exam-def-date {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: ui-monospace, monospace;
+  color: #ddd6fe;
+}
+
+.exam-def-lbl {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.exams-days-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.exam-day-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.exam-day-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s;
+}
+
+.exam-day-head:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.exam-slots-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.exam-slot-row {
+  display: grid;
+  grid-template-columns: 88px 8px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+}
+
+.exam-slot-row:last-child {
+  border-bottom: none;
+}
+
+.exam-slot-time {
+  font-family: ui-monospace, monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.exam-slot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.exam-slot-name {
+  color: var(--text);
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exam-slot-code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.cal-exam-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cal-exam-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.cal-exam-time {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #fda4af;
+  white-space: nowrap;
+}
+
+.cal-exam-sub {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+@media (max-width: 768px) {
+  .exams-board {
+    padding: 13px;
+  }
+
+  .exams-days-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================================================
+   AUTO-AUDIO CONFIG BOX & FLOATING MINI AUDIO PLAYER
+   ========================================================================= */
+.auto-audio-box {
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.auto-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.auto-audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.icon-btn.audio-ready-btn {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
+.audio-mini-player {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 950;
+  width: min(390px, calc(100vw - 24px));
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.amp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.amp-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amp-speeds {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.amp-spd,
+.amp-close {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.amp-spd.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.amp-close {
+  padding: 2px 7px;
+  font-size: 0.85rem;
+}
+
+.audio-mini-player audio {
+  width: 100%;
+  height: 36px;
+  color-scheme: dark;
+}
+
+@media (max-width: 900px) {
+  .audio-mini-player {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    width: auto;
+  }
+}

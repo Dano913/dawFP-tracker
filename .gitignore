@@ -3,4 +3,5 @@ __pycache__/
 .DS_Store
 .env
 .auto_cache/
+.venv-tts/
 auto_transcribe.log

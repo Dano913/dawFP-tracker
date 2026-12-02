@@ -13,7 +13,7 @@ OUT_FILES = ROOT / "tracker_clases" / "files_index.js"
 OUT_QUIZ = ROOT / "tracker_clases" / "quiz_daw2_bank.js"
 OUT_ACTS = ROOT / "tracker_clases" / "activities_bank.js"
 SKIP_DIRS = {"tracker_clases", "scripts", ".obsidian", ".git", "node_modules"}
-VALID_EXTS = {".md", ".pdf", ".svg"}
+VALID_EXTS = {".md", ".pdf", ".svg", ".mp3"}
 
 FOLDER_TO_SUBJECT = {
     "entornoServidor": "servidor",

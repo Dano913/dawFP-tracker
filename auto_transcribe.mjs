@@ -1299,7 +1299,213 @@ async function redactOneRecord(config, state, fileId) {
     finalMd,
   });
   console.log(`  ✓ Guardado en ${relDocPath}`);
+
+  // Optional Step 3: Auto-generate spoken 6-8 min class audio (.mp3) with Alvaro voice
+  if (config.audio?.enabled !== false) {
+    try {
+      const audioRes = await generateClassAudio(config, relDocPath, {
+        subjectName: subj.name,
+        unit: result.unit,
+        date: rec.date || "",
+      });
+      state.records[fileId].audioPath = audioRes.audioPath;
+      state.records[fileId].audioDurationSec = audioRes.durationSec || undefined;
+      state.records[fileId].updatedAt = nowISO();
+      writeJson(STATE_PATH, state);
+      emitEvt({
+        type: "audio_ready",
+        audioPath: audioRes.audioPath,
+        durationSec: audioRes.durationSec,
+        words: audioRes.words,
+      });
+    } catch (audioErr) {
+      console.warn(`  ⚠ Apunte guardado, pero falló la generación de audio: ${audioErr.message}`);
+    }
+  }
+
   return state.records[fileId];
+}
+
+// ---------- Stage 2.5: Spoken Class Audio Generation (6-8 min · Gemini Script + edge-tts) ----------
+
+const EDGE_TTS_BIN = path.join(__dirname, ".venv-tts", "bin", "edge-tts");
+
+function sanitizeSpokenText(raw) {
+  return String(raw || "")
+    .replace(/^```[\s\S]*?\n/, "")
+    .replace(/\n```\s*$/, "")
+    .replace(/[#*_`~>|]/g, " ")
+    .replace(/\[[^\]]+\]\([^\)]+\)/g, " ")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/\r/g, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function generateSpokenScriptWithGemini(config, mdContent, meta = {}) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("Falta GEMINI_API_KEY en .env para redactar el guion de audio.");
+
+  const candidateModels = [...new Set([
+    config.geminiModel || "gemini-3.8-flash",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+  ])];
+
+  const subjLabel = meta.subjectName || "2.º de DAW";
+  const unitLabel = meta.unit ? ` (${meta.unit})` : "";
+  const prompt = `Eres un profesor excelente de Desarrollo de Aplicaciones Web (2.º DAW) grabando una clase explicativa en audio tipo podcast en español de España (de tú a tú, natural, clara, amena y rigurosa).
+
+OBJETIVO DE DURACIÓN:
+- Escribe un guion hablado de entre 950 y 1.150 palabras (equivale a 6–8 minutos de audio a ritmo natural). Respeta ese rango: ni un resumen telegráfico de 3 minutos ni un ladrillo de 15 minutos.
+
+REGLAS ESTRICTAS PARA AUDIO:
+1. TEXTO HABLADO PURO: prohibido usar Markdown (#, *, **, listas con guiones, tablas, URLs, emojis, acotaciones entre corchetes como [pausa] o etiquetas como "Locutor:"). Solo párrafos naturales separados por saltos de línea y puntuación que marque bien las pausas al leer en voz alta.
+2. ADAPTA EL CÓDIGO AL OÍDO: NO recites código literal, llaves, etiquetas HTML, comandos largos ni sintaxis carácter por carácter. Explica en lenguaje natural qué hace cada mecanismo, cómo funciona por dentro, cuándo se usa y en qué se diferencia de las alternativas.
+3. CONTENIDO IMPRESCINDIBLE:
+   - Breve presentación de 1–2 frases ("Hoy repasamos ${subjLabel}${unitLabel}...").
+   - Explicación fluida y conectada de todos los conceptos importantes, sus porqués, comparativas y ejemplos concretos entendibles sin pantalla.
+   - Errores típicos, matices y trampas frecuentes de examen tipo test.
+   - Cierre breve (~30 segundos) resumiendo las 3–5 ideas clave que hay que llevar clavadas al examen.
+4. Escribe siglas o términos técnicos de forma que un sintetizador de voz en español los pronuncie bien (por ejemplo "A P I" o "API", "SQL", "JSON", "JavaScript").
+
+APUNTES DE LA CLASE (${meta.relDocPath || ""}):
+${mdContent.slice(0, 48000)}`;
+
+  const bodyStr = JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.35 },
+  });
+
+  let lastErr = null;
+  for (const model of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyStr,
+        signal: ctrl.signal,
+      });
+    } catch (netErr) {
+      clearTimeout(timer);
+      lastErr = `Red/timeout en ${model} (${netErr?.cause?.code || netErr.message})`;
+      continue;
+    }
+    clearTimeout(timer);
+
+    if (!resp.ok) {
+      const errText = await resp.text();
+      lastErr = `Gemini HTTP ${resp.status} (${model}): ${errText.slice(0, 180)}`;
+      if ([404, 429, 500, 502, 503, 504].includes(resp.status)) continue;
+      throw new Error(lastErr);
+    }
+
+    const data = await resp.json();
+    const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+    const cleaned = sanitizeSpokenText(text);
+    if (cleaned.length >= 400) return { script: cleaned, model };
+    lastErr = `Guion demasiado corto en ${model}`;
+  }
+  throw new Error(lastErr || "No se pudo generar el guion de audio con Gemini.");
+}
+
+function embedAudioInMarkdown(absDocPath, mp3BaseName, voiceLabel = "Álvaro") {
+  const md = fs.readFileSync(absDocPath, "utf8");
+  if (md.includes(`![[${mp3BaseName}]]`)) return false;
+  const block = `\n> [!tip] 🎧 Audio explicativo de la clase (6–8 min · ${voiceLabel})\n> ![[${mp3BaseName}]]\n`;
+  const lines = md.split(/\r?\n/);
+  const h1Idx = lines.findIndex((l) => /^#\s+/.test(l));
+  if (h1Idx !== -1) {
+    lines.splice(h1Idx + 1, 0, block);
+    fs.writeFileSync(absDocPath, lines.join("\n").replace(/\n{3,}/g, "\n\n"), "utf8");
+  } else {
+    fs.writeFileSync(absDocPath, block.trimStart() + "\n" + md, "utf8");
+  }
+  return true;
+}
+
+async function generateClassAudio(config, relDocPath, meta = {}) {
+  const cleanRel = String(relDocPath || "").replace(/^\/+/, "");
+  const absDocPath = path.resolve(config.vaultRoot, cleanRel);
+  if (!absDocPath.startsWith(path.resolve(config.vaultRoot)) || !fs.existsSync(absDocPath)) {
+    throw new Error(`No existe el apunte ${cleanRel}`);
+  }
+  if (!fs.existsSync(EDGE_TTS_BIN)) {
+    throw new Error(`No se encontró edge-tts en ${EDGE_TTS_BIN}`);
+  }
+
+  const audioCfg = config.audio || {};
+  const voice = audioCfg.voice || "es-ES-AlvaroNeural";
+  const rate = audioCfg.rate || "+0%";
+  const voiceShort = voice.includes("Elvira") ? "Elvira" : "Álvaro";
+
+  const mdContent = fs.readFileSync(absDocPath, "utf8");
+  emitEvt({ type: "stage", step: "audio", label: `Generando guion y audio (6–8 min · ${voiceShort})...` });
+  console.log(`🎧 Generando audio (6–8 min · ${voiceShort}) para ${cleanRel}...`);
+
+  const { script, model } = await generateSpokenScriptWithGemini(config, mdContent, {
+    ...meta,
+    relDocPath: cleanRel,
+  });
+  const words = script.split(/\s+/).filter(Boolean).length;
+  console.log(`  📝 Guion de voz listo (${words} palabras · ${model}), sintetizando MP3...`);
+
+  const relMp3Path = cleanRel.replace(/\.md$/i, ".mp3");
+  const absMp3Path = path.resolve(config.vaultRoot, relMp3Path);
+  const tmpScript = path.join(CACHE_DIR, `audio_script_${Date.now()}.txt`);
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  fs.writeFileSync(tmpScript, script, "utf8");
+
+  try {
+    await new Promise((resolve, reject) => {
+      const proc = spawn(
+        EDGE_TTS_BIN,
+        ["--voice", voice, "--rate", rate, "--file", tmpScript, "--write-media", absMp3Path],
+        { stdio: ["ignore", "pipe", "pipe"] }
+      );
+      let errOut = "";
+      proc.stderr.on("data", (d) => (errOut += d.toString()));
+      proc.on("error", reject);
+      proc.on("close", (code) => {
+        if (code === 0 && fs.existsSync(absMp3Path)) resolve();
+        else reject(new Error(`edge-tts salió con código ${code}: ${errOut.slice(0, 220)}`));
+      });
+    });
+  } finally {
+    try { fs.unlinkSync(tmpScript); } catch {}
+  }
+
+  let durationSec = 0;
+  try {
+    const durStr = execFileSync(
+      "ffprobe",
+      ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absMp3Path],
+      { encoding: "utf8", timeout: 5000 }
+    ).trim();
+    durationSec = Math.round(parseFloat(durStr) || 0);
+  } catch {}
+
+  const sizeBytes = fs.statSync(absMp3Path).size;
+  if (audioCfg.embedInMd !== false) {
+    embedAudioInMarkdown(absDocPath, path.basename(absMp3Path), voiceShort);
+  }
+
+  const mm = Math.floor(durationSec / 60);
+  const ss = String(durationSec % 60).padStart(2, "0");
+  console.log(`  ✓ Audio guardado en ${relMp3Path} (${mm}:${ss} · ${(sizeBytes / 1024 / 1024).toFixed(2)} MB)`);
+  return { audioPath: relMp3Path, words, durationSec, sizeBytes };
 }
 
 async function processSingleFile(config, state, fileId) {
@@ -1534,6 +1740,8 @@ function runSync(config, state, doPublish = false) {
       status: r.status || "unknown",
       unit: r.unit || "",
       docPath: r.docPath || "",
+      audioPath: r.audioPath || "",
+      audioDurationSec: r.audioDurationSec || 0,
       error: r.error || "",
       updatedAt: r.updatedAt || "",
     }))
@@ -1569,6 +1777,7 @@ function runSync(config, state, doPublish = false) {
     campusFilter: config.campusFilter || "Caja Mágica",
     geminiConfigured,
     ntfyConfigured,
+    audio: config.audio || { enabled: true, voice: "es-ES-AlvaroNeural", rate: "+0%", targetMinutes: "6-8", embedInMd: true },
     subjects: subjectsSummary,
     items: items.filter((i) => i.status !== "ignored_campus"),
     ignoredCount: items.filter((i) => i.status === "ignored_campus").length,
@@ -1605,6 +1814,7 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg",
   ".webmanifest": "application/manifest+json",
 };
 
@@ -1719,6 +1929,27 @@ function startLocalServer(port = 4173) {
         const patch = JSON.parse(body || "{}");
         const config = readJson(CONFIG_PATH, null);
         if (!config) throw new Error("auto_config.json no encontrado");
+        if (patch.audio && typeof patch.audio === "object") {
+          config.audio = {
+            enabled: true,
+            voice: "es-ES-AlvaroNeural",
+            rate: "+0%",
+            targetMinutes: "6-8",
+            embedInMd: true,
+            ...(config.audio || {}),
+          };
+          if (typeof patch.audio.enabled === "boolean") config.audio.enabled = patch.audio.enabled;
+          if (typeof patch.audio.embedInMd === "boolean") config.audio.embedInMd = patch.audio.embedInMd;
+          if (typeof patch.audio.voice === "string" && /^es-[A-Z]{2}-[A-Za-z]+Neural$/.test(patch.audio.voice.trim())) {
+            config.audio.voice = patch.audio.voice.trim();
+          }
+          writeJson(CONFIG_PATH, config);
+          const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
+          runSync(config, state, false);
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: true, audio: config.audio }));
+          return;
+        }
         const key = String(patch.subject || "");
         if (!config.subjects[key]) throw new Error(`Asignatura desconocida: ${key}`);
         if (typeof patch.enabled === "boolean") config.subjects[key].enabled = patch.enabled;
@@ -1772,6 +2003,12 @@ function startLocalServer(port = 4173) {
           }
         } else if (action === "discover") {
           args.push("--discover");
+        } else if (action === "audio") {
+          const docPath = String(parsed.docPath || "").trim();
+          if (!docPath || docPath.includes("..") || !/\.md$/i.test(docPath)) {
+            throw new Error("docPath inválido para generar audio");
+          }
+          args.push("--audio", docPath);
         } else {
           throw new Error(`Acción desconocida: ${action}`);
         }
@@ -1918,6 +2155,49 @@ function startLocalServer(port = 4173) {
       return;
     }
 
+    // Stream .mp3 audio files from Obsidian vault with HTTP Range support (for scrubbing in browser/mobile)
+    if (reqUrl.pathname.startsWith("/vault/") && (req.method === "GET" || req.method === "HEAD")) {
+      const config = readJson(CONFIG_PATH, null);
+      const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+      const rel = decodeURIComponent(reqUrl.pathname.slice("/vault/".length));
+      const absMp3 = path.resolve(vaultRoot, rel);
+      if (
+        !absMp3.startsWith(vaultRoot + path.sep) ||
+        path.extname(absMp3).toLowerCase() !== ".mp3" ||
+        !fs.existsSync(absMp3)
+      ) {
+        res.writeHead(404);
+        res.end("Audio not found");
+        return;
+      }
+      const stat = fs.statSync(absMp3);
+      const range = req.headers.range;
+      if (range) {
+        const m = range.match(/bytes=(\d*)-(\d*)/);
+        const start = m && m[1] ? parseInt(m[1], 10) : 0;
+        const end = m && m[2] ? Math.min(parseInt(m[2], 10), stat.size - 1) : stat.size - 1;
+        res.writeHead(206, {
+          "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+          "Accept-Ranges": "bytes",
+          "Content-Length": end - start + 1,
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "no-cache",
+        });
+        if (req.method === "HEAD") { res.end(); return; }
+        fs.createReadStream(absMp3, { start, end }).pipe(res);
+      } else {
+        res.writeHead(200, {
+          "Content-Length": stat.size,
+          "Accept-Ranges": "bytes",
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "no-cache",
+        });
+        if (req.method === "HEAD") { res.end(); return; }
+        fs.createReadStream(absMp3).pipe(res);
+      }
+      return;
+    }
+
     let relPath = reqUrl.pathname === "/" ? "/index.html" : reqUrl.pathname;
     const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, "");
     const absPath = path.join(__dirname, safePath);
@@ -1966,6 +2246,42 @@ async function main() {
     const port = Number(args[serveIdx + 1]) || 4173;
     runSync(config, state, false);
     startLocalServer(port);
+    return;
+  }
+
+  // Single note audio generation mode (--audio <relDocPath.md>)
+  const audioIdx = args.indexOf("--audio");
+  if (audioIdx !== -1 && args[audioIdx + 1]) {
+    const relDocPath = args[audioIdx + 1].trim();
+    const matchedSubj = Object.values(config.subjects || {}).find((s) =>
+      relDocPath.startsWith(`${s.folder}/`)
+    );
+    const unitM = relDocPath.match(/\/(U\d+)\//i);
+    try {
+      const audioRes = await generateClassAudio(config, relDocPath, {
+        subjectName: matchedSubj?.name || "2.º de DAW",
+        unit: unitM ? unitM[1].toUpperCase() : "",
+      });
+      for (const rec of Object.values(state.records || {})) {
+        if (rec.docPath === relDocPath) {
+          rec.audioPath = audioRes.audioPath;
+          rec.audioDurationSec = audioRes.durationSec || undefined;
+          rec.updatedAt = nowISO();
+        }
+      }
+      writeJson(STATE_PATH, state);
+      emitEvt({
+        type: "audio_ready",
+        audioPath: audioRes.audioPath,
+        durationSec: audioRes.durationSec,
+        words: audioRes.words,
+      });
+    } catch (err) {
+      console.error(`✗ Error generando audio para ${relDocPath}: ${err.message}`);
+      process.exitCode = 1;
+      return;
+    }
+    runSync(config, state, args.includes("--publish"));
     return;
   }
 

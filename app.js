@@ -78,6 +78,7 @@
     calMonth: initNow.getMonth(),
     calSelected: `${initNow.getFullYear()}-${String(initNow.getMonth() + 1).padStart(2, "0")}-${String(initNow.getDate()).padStart(2, "0")}`,
     milestoneFilter: savedNav.milestoneFilter || "ALL",
+    examCall: "ordinaria",
   };
 
   function saveNavState() {
@@ -1047,6 +1048,33 @@
 
     if (!skipped) {
       tools.appendChild(buildObsidianButton(s, false));
+      const docInfo = resolveSessionDoc(s);
+      if (docInfo.exists && /\.md$/i.test(docInfo.path) && window.TRACKER_AUTO_UI) {
+        const mp3Rel = docInfo.path.replace(/\.md$/i, ".mp3");
+        const hasMp3 = KNOWN_FILES.has(mp3Rel);
+        const isBridge = window.TRACKER_AUTO_UI.isLocalBridge();
+        if (hasMp3) {
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "icon-btn audio-ready-btn";
+          playBtn.title = `Escuchar audio de clase (${mp3Rel.split("/").pop()})`;
+          playBtn.textContent = "🎧";
+          playBtn.addEventListener("click", () => {
+            window.TRACKER_AUTO_UI.openAudioPlayer(mp3Rel, `${subj.short} · ${mp3Rel.split("/").pop()}`);
+          });
+          tools.appendChild(playBtn);
+        } else if (isBridge) {
+          const genBtn = document.createElement("button");
+          genBtn.type = "button";
+          genBtn.className = "icon-btn";
+          genBtn.title = `Generar audio explicativo (6–8 min · Álvaro) para ${docInfo.path.split("/").pop()}`;
+          genBtn.textContent = "🎙️";
+          genBtn.addEventListener("click", () => {
+            window.TRACKER_AUTO_UI.generateAudioForDoc(docInfo.path, `${subj.short} · ${docInfo.path.split("/").pop()}`);
+          });
+          tools.appendChild(genBtn);
+        }
+      }
     }
 
     if (autoRec && autoRec.driveUrl) {
@@ -2112,6 +2140,31 @@
       dlist.appendChild(ec);
     }
 
+    // Official DAW 2º Caja Mágica exams & defenses falling on the selected date
+    const oe = DATA.officialExams;
+    if (oe) {
+      const dayDefs = (oe.defenses || []).filter((d) => d.date === selDate);
+      for (const df of dayDefs) {
+        const dc = document.createElement("div");
+        dc.className = "cal-detail-card cal-exam-card";
+        dc.style.borderLeftColor = "#a78bfa";
+        dc.innerHTML = `<div class="cal-exam-row"><strong>🎓 ${df.label}</strong><span class="cal-exam-time">${df.time}</span></div><div class="cal-exam-sub">Sede ${oe.sede} · ${oe.cycle}</div>`;
+        dlist.appendChild(dc);
+      }
+      const allOffExams = [
+        ...(oe.ordinaria || []).map((x) => ({ ...x, callLabel: "Ordinaria" })),
+        ...(oe.extraordinaria || []).map((x) => ({ ...x, callLabel: "Extraordinaria" })),
+      ].filter((x) => x.date === selDate);
+      for (const ex of allOffExams) {
+        const subj = DATA.subjects[ex.subject];
+        const xc = document.createElement("div");
+        xc.className = "cal-detail-card cal-exam-card";
+        xc.style.borderLeftColor = subj?.bar || "#fb7185";
+        xc.innerHTML = `<div class="cal-exam-row"><strong style="color:${subj?.fg || "#f8fafc"}">📝 ${subj?.name || ex.module}</strong><span class="cal-exam-time">${ex.start}–${ex.end}</span></div><div class="cal-exam-sub">Examen ${ex.callLabel} · Sede ${oe.sede}</div>`;
+        dlist.appendChild(xc);
+      }
+    }
+
     const selSessions = (sessByDate.get(selDate) || []).filter((s) => !s.rec.skipped);
     if (selSessions.length > 0) {
       for (const s of selSessions) {
@@ -2191,9 +2244,125 @@
     detail.appendChild(dlist);
   }
 
+  function renderOfficialExams(now) {
+    const root = document.getElementById("official-exams-section");
+    const oe = DATA.officialExams;
+    if (!root || !oe) return;
+    root.replaceChildren();
+
+    const todayYMD = toYMD(now);
+    const todayD = parseYMD(todayYMD);
+    const call = ui.examCall === "extraordinaria" ? "extraordinaria" : "ordinaria";
+    const examsList = oe[call] || [];
+    const defensesList = (oe.defenses || []).filter((d) => d.call === call);
+
+    const jumpCalTo = (ymd) => {
+      const d = parseYMD(ymd);
+      ui.calYear = d.getFullYear();
+      ui.calMonth = d.getMonth();
+      ui.calSelected = ymd;
+      renderAll();
+      document.getElementById("cal-detail")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    // Header + Ordinaria/Extraordinaria segmented toggle
+    const head = document.createElement("div");
+    head.className = "exams-board-head";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.innerHTML = `<div class="exams-board-title">🎓 Exámenes y Defensas Oficiales · ${oe.cycle} <span class="exams-sede-pill">Sede ${oe.sede}</span></div><div class="exams-board-sub">Calendario oficial Prometeo 2026/27 · Pulsa cualquier fecha para verla en el calendario</div>`;
+    head.appendChild(titleWrap);
+
+    const toggle = document.createElement("div");
+    toggle.className = "segmented";
+    for (const [key, lbl] of [["ordinaria", "Ordinaria (May)"], ["extraordinaria", "Extraordinaria (Jun)"]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn" + (call === key ? " active" : "");
+      b.textContent = lbl;
+      b.addEventListener("click", () => {
+        ui.examCall = key;
+        renderOfficialExams(now);
+      });
+      toggle.appendChild(b);
+    }
+    head.appendChild(toggle);
+    root.appendChild(head);
+
+    // Defenses strip
+    if (defensesList.length > 0) {
+      const defStrip = document.createElement("div");
+      defStrip.className = "exams-defenses-strip";
+      for (const df of defensesList) {
+        const diff = Math.round((parseYMD(df.date) - todayD) / 86400000);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "exam-defense-chip";
+        card.addEventListener("click", () => jumpCalTo(df.date));
+        const dBadge = diff > 0 ? `en ${diff}d` : diff === 0 ? "Hoy" : "Pasada";
+        card.innerHTML = `
+          <div class="exam-def-top">
+            <span class="exam-def-date">${formatShortDate(df.date)} · ${df.time}</span>
+            <span class="days-badge">${dBadge}</span>
+          </div>
+          <div class="exam-def-lbl">${df.label}</div>
+        `;
+        defStrip.appendChild(card);
+      }
+      root.appendChild(defStrip);
+    }
+
+    // Group exams by date (Day 1 & Day 2)
+    const byDate = new Map();
+    for (const ex of examsList) {
+      if (!byDate.has(ex.date)) byDate.set(ex.date, []);
+      byDate.get(ex.date).push(ex);
+    }
+
+    const daysGrid = document.createElement("div");
+    daysGrid.className = "exams-days-grid";
+    let dayIdx = 1;
+    for (const [ymd, items] of byDate.entries()) {
+      const d = parseYMD(ymd);
+      const diff = Math.round((d - todayD) / 86400000);
+      const dayCard = document.createElement("div");
+      dayCard.className = "exam-day-card";
+
+      const dHead = document.createElement("button");
+      dHead.type = "button";
+      dHead.className = "exam-day-head";
+      dHead.title = "Ir a este día en el calendario";
+      dHead.addEventListener("click", () => jumpCalTo(ymd));
+      dHead.innerHTML = `
+        <span><strong>Día ${dayIdx++}</strong> · ${DAYS_FULL[d.getDay()]} ${formatFullDate(ymd)}</span>
+        <span class="days-badge">${diff > 0 ? `en ${diff}d` : diff === 0 ? "Hoy" : "Pasado"}</span>
+      `;
+      dayCard.appendChild(dHead);
+
+      const list = document.createElement("div");
+      list.className = "exam-slots-list";
+      for (const ex of items) {
+        const subj = DATA.subjects[ex.subject];
+        const row = document.createElement("div");
+        row.className = "exam-slot-row";
+        row.innerHTML = `
+          <span class="exam-slot-time">${ex.start}–${ex.end}</span>
+          <span class="exam-slot-dot" style="background:${subj?.bar || "#fb7185"}"></span>
+          <span class="exam-slot-name">${subj?.name || ex.module}</span>
+          <span class="exam-slot-code">${subj?.short || ""}</span>
+        `;
+        list.appendChild(row);
+      }
+      dayCard.appendChild(list);
+      daysGrid.appendChild(dayCard);
+    }
+    root.appendChild(daysGrid);
+  }
+
   // Render TAB 5: Monthly Calendar + Milestones & Custom Reminders
   function renderMilestones(allSessions, now) {
     renderCalendar(allSessions, now);
+    renderOfficialExams(now);
 
     document.querySelectorAll("#milestones-filter [data-mfilter]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mfilter === ui.milestoneFilter);
@@ -2220,6 +2389,7 @@
       const end = m.endDate || m.date;
       if (ui.milestoneFilter === "CUSTOM") return m.isCustom;
       if (ui.milestoneFilter === "OFFICIAL") return !m.isCustom;
+      if (ui.milestoneFilter === "EXAMS") return m.type === "exam";
       if (ui.milestoneFilter === "UPCOMING") return end >= todayYMD && !m.done;
       return true;
     });

@@ -1,6 +1,6 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-02T23:47:57.746Z",
+  "generatedAt": "2026-12-02T23:53:25.754Z",
   "lastRunAt": "2026-12-02T23:15:56.738Z",
   "lastScanAt": "2026-12-02T23:13:19.360Z",
   "lastError": null,
@@ -171,7 +171,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Ingles/U3/U3C5ING.md",
-      "audioPath": "Ingles/U3/U3C5ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C5ING.mp3",
       "audioDurationSec": 327,
       "error": "",
       "updatedAt": "2026-12-02T23:36:17.152Z"
@@ -186,7 +186,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U6",
       "docPath": "EntornoCliente/U6/U6C10EC.md",
-      "audioPath": "EntornoCliente/U6/U6C10EC.mp3",
+      "audioPath": "EntornoCliente/U6/Audio/U6C10EC.mp3",
       "audioDurationSec": 413,
       "error": "",
       "updatedAt": "2026-12-02T00:25:31.049Z"
@@ -201,7 +201,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C6DIW.md",
-      "audioPath": "Interfaces/U3/U3C6DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C6DIW.mp3",
       "audioDurationSec": 367,
       "error": "",
       "updatedAt": "2026-12-02T20:01:21.674Z"
@@ -216,7 +216,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Sostenibilidad/U1/U1C4SOS.md",
-      "audioPath": "Sostenibilidad/U1/U1C4SOS.mp3",
+      "audioPath": "Sostenibilidad/U1/Audio/U1C4SOS.mp3",
       "audioDurationSec": 359,
       "error": "",
       "updatedAt": "2026-12-02T00:34:20.670Z"
@@ -246,7 +246,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C9ES.md",
-      "audioPath": "EntornoServidor/U5/U5C9ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C9ES.mp3",
       "audioDurationSec": 383,
       "error": "",
       "updatedAt": "2026-12-02T19:21:41.671Z"
@@ -261,7 +261,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C3DAW.md",
-      "audioPath": "Despliegue/U2/U2C3DAW.mp3",
+      "audioPath": "Despliegue/U2/Audio/U2C3DAW.mp3",
       "audioDurationSec": 479,
       "error": "",
       "updatedAt": "2026-12-02T18:07:39.633Z"
@@ -291,7 +291,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C8ES.md",
-      "audioPath": "EntornoServidor/U5/U5C8ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C8ES.mp3",
       "audioDurationSec": 387,
       "error": "",
       "updatedAt": "2026-12-02T18:53:56.203Z"
@@ -306,7 +306,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C7ES.md",
-      "audioPath": "EntornoServidor/U5/U5C7ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C7ES.mp3",
       "audioDurationSec": 344,
       "error": "",
       "updatedAt": "2026-12-02T18:31:17.904Z"
@@ -336,7 +336,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "IPE2/U2/U2C3IPE2.md",
-      "audioPath": "IPE2/U2/U2C3IPE2.mp3",
+      "audioPath": "IPE2/U2/Audio/U2C3IPE2.mp3",
       "audioDurationSec": 512,
       "error": "",
       "updatedAt": "2026-12-02T17:53:08.192Z"
@@ -351,7 +351,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U4",
       "docPath": "Ingles/U4/U4C1ING.md",
-      "audioPath": "Ingles/U4/U4C1ING.mp3",
+      "audioPath": "Ingles/U4/Audio/U4C1ING.mp3",
       "audioDurationSec": 346,
       "error": "",
       "updatedAt": "2026-12-02T23:34:02.815Z"
@@ -381,7 +381,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C5DIW.md",
-      "audioPath": "Interfaces/U3/U3C5DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C5DIW.mp3",
       "audioDurationSec": 323,
       "error": "",
       "updatedAt": "2026-12-02T19:59:00.262Z"
@@ -441,7 +441,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C4DAW.md",
-      "audioPath": "Despliegue/U2/U2C4DAW.mp3",
+      "audioPath": "Despliegue/U2/Audio/U2C4DAW.mp3",
       "audioDurationSec": 457,
       "error": "",
       "updatedAt": "2026-12-02T18:22:48.145Z"
@@ -501,7 +501,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "IPE2/U1/U1C6IPE2.md",
-      "audioPath": "IPE2/U1/U1C6IPE2.mp3",
+      "audioPath": "IPE2/U1/Audio/U1C6IPE2.mp3",
       "audioDurationSec": 457,
       "error": "",
       "updatedAt": "2026-12-02T17:19:20.630Z"
@@ -516,7 +516,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Ingles/U3/U3C4ING.md",
-      "audioPath": "Ingles/U3/U3C4ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C4ING.mp3",
       "audioDurationSec": 303,
       "error": "",
       "updatedAt": "2026-12-02T23:32:24.051Z"
@@ -546,7 +546,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C4DIW.md",
-      "audioPath": "Interfaces/U3/U3C4DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C4DIW.mp3",
       "audioDurationSec": 348,
       "error": "",
       "updatedAt": "2026-12-02T19:49:07.718Z"
@@ -681,7 +681,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Ingles/U3/U3C3ING.md",
-      "audioPath": "Ingles/U3/U3C3ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C3ING.mp3",
       "audioDurationSec": 336,
       "error": "",
       "updatedAt": "2026-12-02T23:30:44.777Z"
@@ -711,7 +711,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C3DIW.md",
-      "audioPath": "Interfaces/U3/U3C3DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C3DIW.mp3",
       "audioDurationSec": 373,
       "error": "",
       "updatedAt": "2026-12-02T19:47:14.755Z"
@@ -786,7 +786,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Ingles/U3/U3C2ING.md",
-      "audioPath": "Ingles/U3/U3C2ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C2ING.mp3",
       "audioDurationSec": 284,
       "error": "",
       "updatedAt": "2026-12-02T23:29:40.287Z"
@@ -876,7 +876,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Ingles/U2/U2C3ING.md",
-      "audioPath": "Ingles/U2/U2C3ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C3ING.mp3",
       "audioDurationSec": 374,
       "error": "",
       "updatedAt": "2026-12-02T23:28:01.721Z"
@@ -1011,7 +1011,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Ingles/U2/U2C2ING.md",
-      "audioPath": "Ingles/U2/U2C2ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C2ING.mp3",
       "audioDurationSec": 434,
       "error": "",
       "updatedAt": "2026-12-02T23:26:08.453Z"
@@ -1041,7 +1041,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Interfaces/U2/U2C1DIW.md",
-      "audioPath": "Interfaces/U2/U2C1DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C1DIW.mp3",
       "audioDurationSec": 299,
       "error": "",
       "updatedAt": "2026-12-02T19:45:05.391Z"
@@ -1191,7 +1191,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Ingles/U3/U3C1ING.md",
-      "audioPath": "Ingles/U3/U3C1ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C1ING.mp3",
       "audioDurationSec": 404,
       "error": "",
       "updatedAt": "2026-12-02T23:23:49.011Z"
@@ -1326,7 +1326,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Ingles/U1/U1C3ING.md",
-      "audioPath": "Ingles/U1/U1C3ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C3ING.mp3",
       "audioDurationSec": 341,
       "error": "",
       "updatedAt": "2026-12-02T23:22:35.626Z"
@@ -1356,7 +1356,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C2DIW.md",
-      "audioPath": "Interfaces/U3/U3C2DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C2DIW.mp3",
       "audioDurationSec": 375,
       "error": "",
       "updatedAt": "2026-12-02T19:40:30.470Z"
@@ -1506,7 +1506,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U2",
       "docPath": "Ingles/U2/U2C1ING.md",
-      "audioPath": "Ingles/U2/U2C1ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C1ING.mp3",
       "audioDurationSec": 310,
       "error": "",
       "updatedAt": "2026-12-02T23:20:36.846Z"
@@ -1536,7 +1536,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C1DIW.md",
-      "audioPath": "Interfaces/U3/U3C1DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C1DIW.mp3",
       "audioDurationSec": 381,
       "error": "",
       "updatedAt": "2026-12-02T19:34:55.283Z"
@@ -1686,7 +1686,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Ingles/U1/U1C2ING.md",
-      "audioPath": "Ingles/U1/U1C2ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C2ING.mp3",
       "audioDurationSec": 361,
       "error": "",
       "updatedAt": "2026-12-02T23:19:23.522Z"
@@ -1716,7 +1716,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Interfaces/U1/U1C2DIW.md",
-      "audioPath": "Interfaces/U1/U1C2DIW.mp3",
+      "audioPath": "Interfaces/U1/Audio/U1C2DIW.mp3",
       "audioDurationSec": 330,
       "error": "",
       "updatedAt": "2026-12-02T19:29:32.241Z"
@@ -1851,7 +1851,7 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "Ingles/U1/U1C1ING.md",
-      "audioPath": "Ingles/U1/U1C1ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C1ING.mp3",
       "audioDurationSec": 347,
       "error": "",
       "updatedAt": "2026-12-02T23:17:48.535Z"

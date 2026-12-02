@@ -495,7 +495,7 @@
       "unit": "U1",
       "docPath": "Interfaces/U1/U1C2DIW.md",
       "topicTitle": "Interfaces de Usuario, Principios de Diseño y Prototipado con FigJam y Figma",
-      "audioPath": "Interfaces/U1/U1C2DIW.mp3",
+      "audioPath": "Interfaces/U1/Audio/U1C2DIW.mp3",
       "audioDurationSec": 330
     },
     "1gZi6vUdWqHl8nMCHYNQ57heaOFKglW5p": {
@@ -512,7 +512,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C1DIW.md",
       "topicTitle": "Prototipado avanzado en Figma, Accesibilidad y Fundamentos del Color",
-      "audioPath": "Interfaces/U3/U3C1DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C1DIW.mp3",
       "audioDurationSec": 381
     },
     "1OHgbpYKlGtzOsNsLpswXBSKoBAOU3zj_": {
@@ -529,7 +529,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C2DIW.md",
       "topicTitle": "Fundamentos de UI/UX, Principios de Usabilidad de Nielsen y Paletas de Color en Figma",
-      "audioPath": "Interfaces/U3/U3C2DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C2DIW.mp3",
       "audioDurationSec": 375
     },
     "1FpfFptAO_lnFhmugKxC4AVMJuX2Rk5R5": {
@@ -546,7 +546,7 @@
       "unit": "U2",
       "docPath": "Interfaces/U2/U2C1DIW.md",
       "topicTitle": "Prototipado avanzado, paletas de color y accesibilidad en Figma",
-      "audioPath": "Interfaces/U2/U2C1DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C1DIW.mp3",
       "audioDurationSec": 299
     },
     "1_niSXnMvPjiHQiwxrva4W8Jo3hISgeI_": {
@@ -563,7 +563,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C3DIW.md",
       "topicTitle": "Introducción a Sass y Preprocesadores CSS",
-      "audioPath": "Interfaces/U3/U3C3DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C3DIW.mp3",
       "audioDurationSec": 373
     },
     "1nRMyoLd0ATJGj3-oM4huDggexXXdiM0u": {
@@ -580,7 +580,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C4DIW.md",
       "topicTitle": "Práctica integral de Sass (Variables, Anidamiento, Mixins, Herencia y Estructuras de Control)",
-      "audioPath": "Interfaces/U3/U3C4DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C4DIW.mp3",
       "audioDurationSec": 348
     },
     "1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7": {
@@ -597,7 +597,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C5DIW.md",
       "topicTitle": "Automatización y Preprocesamiento CSS con Sass aplicado a Componentes Web",
-      "audioPath": "Interfaces/U3/U3C5DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C5DIW.mp3",
       "audioDurationSec": 323
     },
     "1R1eEqGV1aKZvN3aK0CbRYMqA3zMYE1Y4": {
@@ -1058,7 +1058,7 @@
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C7ES.md",
       "topicTitle": "Construcción de filtros dinámicos, sentencias preparadas con PDO y paginación en PHP",
-      "audioPath": "EntornoServidor/U5/U5C7ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C7ES.mp3",
       "audioDurationSec": 344
     },
     "13DRZfPNROrnTsFnbrDIIc5bOe0QHSgGV": {
@@ -1075,7 +1075,7 @@
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C8ES.md",
       "topicTitle": "Acceso a datos con PDO, sentencias preparadas y paginación en el servidor",
-      "audioPath": "EntornoServidor/U5/U5C8ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C8ES.mp3",
       "audioDurationSec": 387
     },
     "1cozB1jDVhG8lMiw5zI3xjjhamQPMK25r": {
@@ -1092,7 +1092,7 @@
       "unit": "U5",
       "docPath": "EntornoServidor/U5/U5C9ES.md",
       "topicTitle": "Acceso a datos con PDO, consultas preparadas por ID y renderizado dinámico de vistas",
-      "audioPath": "EntornoServidor/U5/U5C9ES.mp3",
+      "audioPath": "EntornoServidor/U5/Audio/U5C9ES.mp3",
       "audioDurationSec": 383
     },
     "1QZ0B4o-YxJWYvUoLnO5kowOvhFn5JmRK": {
@@ -1127,7 +1127,7 @@
       "unit": "U1",
       "docPath": "Ingles/U1/U1C1ING.md",
       "topicTitle": "Professional Introductions & Present Simple/Continuous",
-      "audioPath": "Ingles/U1/U1C1ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C1ING.mp3",
       "audioDurationSec": 347
     },
     "1AHSUxJDCDaLK44naqXgiYIFnMc5fFKHh": {
@@ -1153,7 +1153,7 @@
       "unit": "U1",
       "docPath": "Ingles/U1/U1C2ING.md",
       "topicTitle": "Clarification strategies, past simple and used to",
-      "audioPath": "Ingles/U1/U1C2ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C2ING.mp3",
       "audioDurationSec": 361
     },
     "1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE": {
@@ -1170,7 +1170,7 @@
       "unit": "U2",
       "docPath": "Ingles/U2/U2C1ING.md",
       "topicTitle": "Gestión eficaz de reuniones técnicas y vocabulario de desarrollo de software",
-      "audioPath": "Ingles/U2/U2C1ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C1ING.mp3",
       "audioDurationSec": 310
     },
     "1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7": {
@@ -1187,7 +1187,7 @@
       "unit": "U1",
       "docPath": "Ingles/U1/U1C3ING.md",
       "topicTitle": "Listening de incorporación laboral y repaso de verbos irregulares para Presente Perfecto",
-      "audioPath": "Ingles/U1/U1C3ING.mp3",
+      "audioPath": "Ingles/U1/Audio/U1C3ING.mp3",
       "audioDurationSec": 341
     },
     "1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk": {
@@ -1204,7 +1204,7 @@
       "unit": "U3",
       "docPath": "Ingles/U3/U3C1ING.md",
       "topicTitle": "Tiempos verbales avanzados en el ámbito IT: Presente Perfecto y Pasado Continuo",
-      "audioPath": "Ingles/U3/U3C1ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C1ING.mp3",
       "audioDurationSec": 404
     },
     "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4": {
@@ -1221,7 +1221,7 @@
       "unit": "U2",
       "docPath": "Ingles/U2/U2C2ING.md",
       "topicTitle": "Pasados Avanzados (Past Simple, Past Continuous y Past Perfect)",
-      "audioPath": "Ingles/U2/U2C2ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C2ING.mp3",
       "audioDurationSec": 434
     },
     "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D": {
@@ -1238,7 +1238,7 @@
       "unit": "U2",
       "docPath": "Ingles/U2/U2C3ING.md",
       "topicTitle": "Vocabulario técnico de desarrollo, inteligencia emocional e idioms de Halloween",
-      "audioPath": "Ingles/U2/U2C3ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C3ING.mp3",
       "audioDurationSec": 374
     },
     "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg": {
@@ -1255,7 +1255,7 @@
       "unit": "U3",
       "docPath": "Ingles/U3/U3C2ING.md",
       "topicTitle": "Expresión de Futuro en Inglés: Will vs. Be Going to y Present Continuous",
-      "audioPath": "Ingles/U3/U3C2ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C2ING.mp3",
       "audioDurationSec": 284
     },
     "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO": {
@@ -1272,7 +1272,7 @@
       "unit": "U3",
       "docPath": "Ingles/U3/U3C3ING.md",
       "topicTitle": "Future Continuous y Redacción de E-mails Profesionales (Polite Business Communication)",
-      "audioPath": "Ingles/U3/U3C3ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C3ING.mp3",
       "audioDurationSec": 336
     },
     "1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ": {
@@ -1289,7 +1289,7 @@
       "unit": "U3",
       "docPath": "Ingles/U3/U3C4ING.md",
       "topicTitle": "Conectores avanzados y vocabulario técnico para entornos ágiles",
-      "audioPath": "Ingles/U3/U3C4ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C4ING.mp3",
       "audioDurationSec": 303
     },
     "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ": {
@@ -1306,7 +1306,7 @@
       "unit": "U4",
       "docPath": "Ingles/U4/U4C1ING.md",
       "topicTitle": "Business Loans and Modal Verbs",
-      "audioPath": "Ingles/U4/U4C1ING.mp3",
+      "audioPath": "Ingles/U4/Audio/U4C1ING.mp3",
       "audioDurationSec": 346
     },
     "1A-vtWOgjzfOOtSoTzziSOhjiRA7FkYOh": {
@@ -1507,7 +1507,7 @@
       "unit": "U6",
       "docPath": "EntornoCliente/U6/U6C10EC.md",
       "topicTitle": "Validaciones avanzadas en formularios y expresiones regulares",
-      "audioPath": "EntornoCliente/U6/U6C10EC.mp3",
+      "audioPath": "EntornoCliente/U6/Audio/U6C10EC.mp3",
       "audioDurationSec": 413
     },
     "1F_hn-zaqFvmwCg4PXP8e-9lGmxt83siO": {
@@ -1655,7 +1655,7 @@
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C4DAW.md",
       "topicTitle": "Certificados SSL/HTTPS en profundidad y despliegue básico en el servidor",
-      "audioPath": "Despliegue/U2/U2C4DAW.mp3",
+      "audioPath": "Despliegue/U2/Audio/U2C4DAW.mp3",
       "audioDurationSec": 457
     },
     "1_k5nrRVFxSD0GnwSGExgbP_WzQoPQ_IT": {
@@ -1672,7 +1672,7 @@
       "unit": "U2",
       "docPath": "Despliegue/U2/U2C3DAW.md",
       "topicTitle": "Administración de Servidores Web, Permisos, Reescritura, Docker y Logs",
-      "audioPath": "Despliegue/U2/U2C3DAW.mp3",
+      "audioPath": "Despliegue/U2/Audio/U2C3DAW.mp3",
       "audioDurationSec": 479
     },
     "1DyLcGhQisMWXLNniv398QrVaaQ5uVcoh": {
@@ -1929,7 +1929,7 @@
       "unit": "U1",
       "docPath": "IPE2/U1/U1C6IPE2.md",
       "topicTitle": "Procesos selectivos de empleo y estrategias de inserción laboral",
-      "audioPath": "IPE2/U1/U1C6IPE2.mp3",
+      "audioPath": "IPE2/U1/Audio/U1C6IPE2.mp3",
       "audioDurationSec": 457
     },
     "13I197-NADP_cS1LH0VVD-IlWoS6rIleg": {
@@ -1946,7 +1946,7 @@
       "unit": "U2",
       "docPath": "IPE2/U2/U2C3IPE2.md",
       "topicTitle": "Inteligencia Emocional, Resolución de Conflictos y Estilos de Negociación en el Empleo",
-      "audioPath": "IPE2/U2/U2C3IPE2.mp3",
+      "audioPath": "IPE2/U2/Audio/U2C3IPE2.mp3",
       "audioDurationSec": 512
     },
     "1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv": {
@@ -1963,7 +1963,7 @@
       "unit": "U3",
       "docPath": "Interfaces/U3/U3C6DIW.md",
       "topicTitle": "Arquitectura avanzada y modularización de proyectos con Sass (SCSS)",
-      "audioPath": "Interfaces/U3/U3C6DIW.mp3",
+      "audioPath": "Interfaces/U3/Audio/U3C6DIW.mp3",
       "audioDurationSec": 367
     },
     "1QymzQj7r1iTPjirqicgkClvuRxGbopxG": {
@@ -1980,7 +1980,7 @@
       "unit": "U1",
       "docPath": "Sostenibilidad/U1/U1C4SOS.md",
       "topicTitle": "ODS en el Desarrollo Web, Criterios ASG y Riesgos Legales del Greenwashing",
-      "audioPath": "Sostenibilidad/U1/U1C4SOS.mp3",
+      "audioPath": "Sostenibilidad/U1/Audio/U1C4SOS.mp3",
       "audioDurationSec": 359
     },
     "1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF": {
@@ -1997,7 +1997,7 @@
       "unit": "U3",
       "docPath": "Ingles/U3/U3C5ING.md",
       "topicTitle": "Verbos Modales y Comprensión Lectora Profesional",
-      "audioPath": "Ingles/U3/U3C5ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C5ING.mp3",
       "audioDurationSec": 327
     }
   },

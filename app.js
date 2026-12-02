@@ -1057,8 +1057,12 @@
       tools.appendChild(buildObsidianButton(s, false));
       const docInfo = resolveSessionDoc(s);
       if (docInfo.exists && /\.md$/i.test(docInfo.path) && window.TRACKER_AUTO_UI) {
-        const mp3Rel = docInfo.path.replace(/\.md$/i, ".mp3");
-        const hasMp3 = KNOWN_FILES.has(mp3Rel);
+        const lastSlash = docInfo.path.lastIndexOf("/");
+        const mp3Base = docInfo.path.slice(lastSlash + 1).replace(/\.md$/i, ".mp3");
+        const mp3InAudioDir = lastSlash !== -1 ? `${docInfo.path.slice(0, lastSlash)}/Audio/${mp3Base}` : `Audio/${mp3Base}`;
+        const mp3Adjacent = docInfo.path.replace(/\.md$/i, ".mp3");
+        const mp3Rel = KNOWN_FILES.has(mp3InAudioDir) ? mp3InAudioDir : (KNOWN_FILES.has(mp3Adjacent) ? mp3Adjacent : "");
+        const hasMp3 = Boolean(mp3Rel);
         const isBridge = window.TRACKER_AUTO_UI.isLocalBridge();
         if (hasMp3) {
           const playBtn = document.createElement("button");

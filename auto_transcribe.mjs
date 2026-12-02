@@ -1467,8 +1467,11 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
   });
   console.log(`📝 [2/3] Guion de voz listo (${words} palabras · ${model}). Sintetizando MP3 con ${voiceShort}...`);
 
-  const relMp3Path = cleanRel.replace(/\.md$/i, ".mp3");
+  const mp3BaseName = path.basename(cleanRel).replace(/\.md$/i, ".mp3");
+  const relAudioDir = path.posix.join(path.posix.dirname(cleanRel.replace(/\\/g, "/")), "Audio");
+  const relMp3Path = path.posix.join(relAudioDir, mp3BaseName);
   const absMp3Path = path.resolve(config.vaultRoot, relMp3Path);
+  fs.mkdirSync(path.dirname(absMp3Path), { recursive: true });
   const tmpScript = path.join(CACHE_DIR, `audio_script_${Date.now()}.txt`);
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   fs.writeFileSync(tmpScript, script, "utf8");

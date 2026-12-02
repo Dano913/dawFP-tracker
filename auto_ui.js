@@ -274,6 +274,12 @@
   }
 
   function syncConfigIntoMemory(st) {
+    if (st?.liveStatus && typeof st.liveStatus === "object") {
+      window.TRACKER_AUTOTRANSCRIBE = st.liveStatus;
+    }
+    if (st?.liveFiles && typeof st.liveFiles === "object") {
+      window.TRACKER_FILES = st.liveFiles;
+    }
     const data = getAutoData();
     if (st?.config?.subjects && data.subjects) {
       for (const [k, cfg] of Object.entries(st.config.subjects)) {
@@ -283,6 +289,9 @@
           data.subjects[k].enabled = Boolean(cfg.enabled && cfg.promotionId);
         }
       }
+    }
+    if (st?.config?.audio) {
+      data.audio = st.config.audio;
     }
   }
 

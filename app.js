@@ -2,13 +2,34 @@
 
 (() => {
   const DATA = window.TRACKER_DATA;
-  const FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
-  const KNOWN_FILES = new Set(FILES_INDEX.files || []);
-  const AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
+  let FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
+  let KNOWN_FILES = new Set(FILES_INDEX.files || []);
+  let AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
   const AUTO_BY_SUBJ_DATE = new Map();
-  for (const it of AUTO_DATA.items || []) {
-    if (it.subject && it.date) AUTO_BY_SUBJ_DATE.set(`${it.subject}__${it.date}`, it);
+  let DISK_UNIT_KEYS = new Set();
+
+  function refreshLiveIndexes() {
+    FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
+    KNOWN_FILES = new Set(FILES_INDEX.files || []);
+    AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
+    AUTO_BY_SUBJ_DATE.clear();
+    for (const it of AUTO_DATA.items || []) {
+      if (it.subject && it.date) AUTO_BY_SUBJ_DATE.set(`${it.subject}__${it.date}`, it);
+    }
+    const folderToSubj = {};
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      if (subj.folder) folderToSubj[subj.folder] = key;
+    }
+    const found = new Set();
+    for (const rel of FILES_INDEX.files || []) {
+      const parts = rel.split("/");
+      if (parts.length >= 3 && folderToSubj[parts[0]] && /^U\d+$/i.test(parts[1])) {
+        found.add(`${folderToSubj[parts[0]]}__${parts[1].toUpperCase()}`);
+      }
+    }
+    DISK_UNIT_KEYS = found;
   }
+  refreshLiveIndexes();
   const STORAGE_KEY = "daw2_tracker_clases_v1";
 
   const DAYS_ES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -419,21 +440,7 @@
   }
 
   // Auto-discover unit folders present on disk (from files_index.js)
-  function getDiskUnitKeys() {
-    const folderToSubj = {};
-    for (const [key, subj] of Object.entries(DATA.subjects)) {
-      if (subj.folder) folderToSubj[subj.folder] = key;
-    }
-    const found = new Set();
-    for (const rel of FILES_INDEX.files || []) {
-      const parts = rel.split("/");
-      if (parts.length >= 3 && folderToSubj[parts[0]] && /^U\d+$/i.test(parts[1])) {
-        found.add(unitKey(folderToSubj[parts[0]], parts[1].toUpperCase()));
-      }
-    }
-    return found;
-  }
-  const DISK_UNIT_KEYS = getDiskUnitKeys();
+  // DISK_UNIT_KEYS is maintained by refreshLiveIndexes() above.
 
   // Generate all scheduled + extra sessions up to NOW
   function generateSessions(now = new Date()) {
@@ -3276,9 +3283,14 @@
       countUnappliedAuto: () => countUnappliedAutoSessions(generateSessions(new Date())),
       applyAutoToSessions: () => applyAutoTranscribedToSessions(generateSessions(new Date())),
       onBridgeReady: () => {
+        refreshLiveIndexes();
+        const applied = applyAutoTranscribedToSessions(generateSessions(new Date()), true);
         const activeEl = document.activeElement;
         const typingInModal = activeEl && activeEl.closest && activeEl.closest("#modal-prometeo");
         if (!typingInModal) renderAll();
+        if (applied > 0) {
+          showToast(`✓ Sincronizadas ${applied} clases redactadas desde tu PC`);
+        }
       },
     });
   }

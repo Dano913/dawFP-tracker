@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-02T19:01:56",
+  "generatedAt": "2026-12-02T20:57:11",
   "files": [
     "Despliegue/CUESTIONARIO_COMPLETO_U1_DESPLIEGUE.md",
     "Despliegue/SVGS/U1_01_Arquitecturas_Protocolos_HTTP_y_Servidores.svg",
@@ -16,6 +16,10 @@ window.TRACKER_FILES = {
     "Despliegue/U1/pdfPROM.pdf",
     "Despliegue/U2/U2C1DAW.md",
     "Despliegue/U2/U2C2DAW.md",
+    "Despliegue/U2/U2C3DAW.md",
+    "Despliegue/U2/U2C3DAW.mp3",
+    "Despliegue/U2/U2C4DAW.md",
+    "Despliegue/U2/U2C4DAW.mp3",
     "Despliegue/U2/pdfPROM.pdf",
     "Digitalizacion/U0/U0C1DIG.md",
     "Digitalizacion/U1/U1C1DIG.md",
@@ -43,6 +47,18 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C3IPE2.mp3",
     "IPE2/U2/pdfPROM.pdf",
     "Interfaces/U1/U1C1DIW.md",
+    "Interfaces/U1/U1C2DIW.md",
+    "Interfaces/U1/U1C2DIW.mp3",
+    "Interfaces/U2/U2C1DIW.md",
+    "Interfaces/U2/U2C1DIW.mp3",
+    "Interfaces/U3/U3C1DIW.md",
+    "Interfaces/U3/U3C1DIW.mp3",
+    "Interfaces/U3/U3C2DIW.md",
+    "Interfaces/U3/U3C2DIW.mp3",
+    "Interfaces/U3/U3C3DIW.md",
+    "Interfaces/U3/U3C3DIW.mp3",
+    "Interfaces/U3/U3C4DIW.md",
+    "Interfaces/U3/U3C4DIW.mp3",
     "computacionNube/U0/U0C1CN.md",
     "computacionNube/U0/pdfPROM.pdf",
     "computacionNube/U1/U1C1CN.md",
@@ -162,6 +178,12 @@ window.TRACKER_FILES = {
     "entornoServidor/U5/U5C4ES.md",
     "entornoServidor/U5/U5C5ES.md",
     "entornoServidor/U5/U5C6ES.md",
+    "entornoServidor/U5/U5C7ES.md",
+    "entornoServidor/U5/U5C7ES.mp3",
+    "entornoServidor/U5/U5C8ES.md",
+    "entornoServidor/U5/U5C8ES.mp3",
+    "entornoServidor/U5/U5C9ES.md",
+    "entornoServidor/U5/U5C9ES.mp3",
     "entornoServidor/U5/pdfPROM.pdf",
     "sostenibilidad/U1/U1C1SOS.md",
     "sostenibilidad/U1/U1C2SOS.md",
@@ -499,6 +521,27 @@ window.TRACKER_FILES = {
         "seq": 6,
         "path": "entornoServidor/U5/U5C6ES.md",
         "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 7,
+        "path": "entornoServidor/U5/U5C7ES.md",
+        "date": "2026-11-26"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 8,
+        "path": "entornoServidor/U5/U5C8ES.md",
+        "date": "2026-11-27"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 9,
+        "path": "entornoServidor/U5/U5C9ES.md",
+        "date": "2026-11-30"
       }
     ],
     "cliente": [
@@ -727,6 +770,20 @@ window.TRACKER_FILES = {
         "seq": 2,
         "path": "Despliegue/U2/U2C2DAW.md",
         "date": null
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "Despliegue/U2/U2C3DAW.md",
+        "date": "2026-11-30"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "Despliegue/U2/U2C4DAW.md",
+        "date": "2026-11-23"
       }
     ],
     "interfaces": [
@@ -736,6 +793,48 @@ window.TRACKER_FILES = {
         "seq": 1,
         "path": "Interfaces/U1/U1C1DIW.md",
         "date": "2026-09-15"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "Interfaces/U1/U1C2DIW.md",
+        "date": "2026-09-22"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "Interfaces/U2/U2C1DIW.md",
+        "date": null
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "Interfaces/U3/U3C1DIW.md",
+        "date": "2026-09-29"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "Interfaces/U3/U3C2DIW.md",
+        "date": "2026-10-06"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 3,
+        "path": "Interfaces/U3/U3C3DIW.md",
+        "date": "2026-11-10"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 4,
+        "path": "Interfaces/U3/U3C4DIW.md",
+        "date": "2026-11-17"
       }
     ],
     "nube": [

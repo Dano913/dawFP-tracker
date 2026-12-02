@@ -1990,6 +1990,20 @@ function startStreamJob(args, initialRes, setRunning, meta = {}) {
   return job;
 }
 
+function readWindowJsonJs(filePath, varName) {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, "utf8");
+    const prefix = `window.${varName} = `;
+    const idx = raw.indexOf(prefix);
+    if (idx === -1) return null;
+    const jsonPart = raw.slice(idx + prefix.length).trim().replace(/;\s*$/, "");
+    return JSON.parse(jsonPart);
+  } catch {
+    return null;
+  }
+}
+
 function startLocalServer(port = 4173) {
   let running = false;
   let currentJob = null;
@@ -2027,6 +2041,8 @@ function startLocalServer(port = 4173) {
     if (reqUrl.pathname === "/api/auto-status" && req.method === "GET") {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
       const config = readJson(CONFIG_PATH, { subjects: {} });
+      const liveStatus = readWindowJsonJs(STATUS_JS_PATH, "TRACKER_AUTOTRANSCRIBE");
+      const liveFiles = readWindowJsonJs(path.join(__dirname, "files_index.js"), "TRACKER_FILES");
       const activeJob = currentJob
         ? {
             id: currentJob.id,
@@ -2038,7 +2054,7 @@ function startLocalServer(port = 4173) {
           }
         : null;
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(JSON.stringify({ ok: true, localBridge: true, running, activeJob, state, config }));
+      res.end(JSON.stringify({ ok: true, localBridge: true, running, activeJob, state, config, liveStatus, liveFiles }));
       return;
     }
 

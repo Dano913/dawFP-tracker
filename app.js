@@ -81,7 +81,7 @@
   try {
     savedNav = JSON.parse(sessionStorage.getItem(NAV_STORAGE_KEY) || "{}") || {};
   } catch {}
-  const VALID_TABS = new Set(["today", "sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]);
+  const VALID_TABS = new Set(["today", "sessions", "units", "subjects", "vault", "schedule", "milestones", "quizzes", "activities"]);
 
   let ui = {
     tab: VALID_TABS.has(savedNav.tab) ? savedNav.tab : "today",
@@ -91,6 +91,10 @@
     subject: savedNav.subject || "ALL",
     unitsSubject: savedNav.unitsSubject || "ALL",
     unitsReviewFilter: savedNav.unitsReviewFilter || "ALL",
+    vaultSubject: savedNav.vaultSubject || "ALL",
+    vaultFilter: savedNav.vaultFilter || "ALL",
+    vaultSearch: "",
+    vaultOpen: new Set(),
     sort: savedNav.sort || "DESC",
     search: "",
     bulkOpen: false,
@@ -132,6 +136,7 @@
         { id: "sessions", label: "Clases" },
         { id: "units", label: "Unidades" },
         { id: "subjects", label: "Progreso" },
+        { id: "vault", label: "📂 Directorio" },
       ],
     },
     agenda: {
@@ -1861,6 +1866,445 @@
     }
   }
 
+  // Render AREA 2 · SUBTAB 4: Directorio DAW2 (Vault Explorer & Missing Files Audit)
+  function renderVaultDirectory() {
+    const kpiRoot = document.getElementById("vault-kpis");
+    const treeRoot = document.getElementById("vault-tree");
+    if (!kpiRoot || !treeRoot) return;
+
+    renderChipStrip("vault-subject-chips", ui.vaultSubject, (key) => {
+      ui.vaultSubject = key;
+      renderVaultDirectory();
+    });
+    document.querySelectorAll("#vault-filter-pills [data-vfilter]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vfilter === ui.vaultFilter);
+    });
+
+    const allFiles = FILES_INDEX.files || [];
+    const isBridge = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
+    const q = (ui.vaultSearch || "").trim().toLowerCase();
+
+    // Build structured vault model per subject (DAW2 subjects only)
+    const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
+    const model = [];
+    let gClasses = 0, gAudios = 0, gUnits = 0, gTemarios = 0, gPdfs = 0, gQuizzes = 0, gPacks = 0;
+
+    for (const subjKey of subjKeys) {
+      const subj = DATA.subjects[subjKey];
+      const folder = subj.folder;
+      const code = subj.code;
+      const prefix = `${folder}/`;
+      const sFiles = allFiles.filter((f) => f.startsWith(prefix));
+
+      const unitMap = new Map();
+      const ensureUnit = (uId) => {
+        if (!unitMap.has(uId)) {
+          unitMap.set(uId, {
+            id: uId,
+            num: Number(uId.slice(1)),
+            classes: [],
+            audios: new Map(), // baseName -> relPath
+            temario: null,
+            pdf: null,
+            activity: null,
+            exercises: [],
+            other: [],
+          });
+        }
+        return unitMap.get(uId);
+      };
+
+      const quizzes = [];
+      const svgs = [];
+      const pizarra = [];
+      const rootOther = [];
+      const classRe = new RegExp(`^(U\\d+)C(\\d+)${code}\\.md$`, "i");
+      const temarioRe = /^(?:u\d+tema[a-z0-9]+|.*temario.*)\.md$/i;
+      const ejRe = new RegExp(`^(U\\d+)EJ(\\d+)${code}\\.md$`, "i");
+
+      for (const rel of sFiles) {
+        const parts = rel.slice(prefix.length).split("/");
+        const top = parts[0];
+        const fname = parts[parts.length - 1];
+        const lower = fname.toLowerCase();
+
+        if (parts.length === 1) {
+          if (lower.endsWith(".md") && lower.includes("cuestionario")) quizzes.push(rel);
+          else rootOther.push(rel);
+          continue;
+        }
+        if (/^svgs?$/i.test(top)) {
+          svgs.push(rel);
+          continue;
+        }
+        if (/^pizarra$/i.test(top)) {
+          pizarra.push(rel);
+          continue;
+        }
+        if (/^U\d+$/i.test(top)) {
+          const u = ensureUnit(top.toUpperCase());
+          if (parts.length === 3 && /^audio$/i.test(parts[1]) && lower.endsWith(".mp3")) {
+            u.audios.set(fname.replace(/\.mp3$/i, "").toUpperCase(), rel);
+          } else if (parts.length === 2 && lower.endsWith(".mp3")) {
+            u.audios.set(fname.replace(/\.mp3$/i, "").toUpperCase(), rel);
+          } else if (parts.length === 2 && classRe.test(fname)) {
+            const cm = fname.match(classRe);
+            u.classes.push({ rel, name: fname, seq: Number(cm[2]), key: fname.replace(/\.md$/i, "").toUpperCase() });
+          } else if (parts.length === 2 && temarioRe.test(fname)) {
+            u.temario = rel;
+          } else if (parts.length === 2 && lower.endsWith(".pdf")) {
+            if (lower === "pdfprom.pdf" || !u.pdf) u.pdf = rel;
+          } else if (parts.length === 2 && lower.endsWith(".json") && lower.includes("actividades")) {
+            u.activity = rel;
+          } else if (parts.length === 2 && ejRe.test(fname)) {
+            u.exercises.push(rel);
+          } else {
+            u.other.push(rel);
+          }
+          continue;
+        }
+        rootOther.push(rel);
+      }
+
+      const units = Array.from(unitMap.values()).sort((a, b) => a.num - b.num);
+      let sClasses = 0, sAudios = 0, sTemarios = 0, sPdfs = 0, sPacks = 0;
+      for (const u of units) {
+        u.classes.sort((a, b) => a.seq - b.seq);
+        u.classesWithAudio = 0;
+        for (const c of u.classes) {
+          c.audio = u.audios.get(c.key) || null;
+          if (c.audio) u.classesWithAudio++;
+        }
+        u.missingAudio = u.classes.length - u.classesWithAudio;
+        u.missingTemario = u.classes.length > 0 && !u.temario;
+        u.missingPdf = !u.pdf;
+        u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingPdf;
+        sClasses += u.classes.length;
+        sAudios += u.classesWithAudio;
+        if (u.temario) sTemarios++;
+        if (u.pdf) sPdfs++;
+        if (u.activity) sPacks++;
+      }
+
+      gClasses += sClasses;
+      gAudios += sAudios;
+      gUnits += units.length;
+      gTemarios += sTemarios;
+      gPdfs += sPdfs;
+      if (quizzes.length > 0) gQuizzes++;
+      gPacks += sPacks;
+
+      model.push({
+        key: subjKey,
+        subj,
+        units,
+        quizzes,
+        svgs,
+        pizarra,
+        rootOther,
+        sClasses,
+        sAudios,
+        sTemarios,
+        sPdfs,
+        sPacks,
+        missingQuiz: quizzes.length === 0,
+      });
+    }
+
+    // Top summary KPIs
+    const kpiCards = [
+      { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
+      { lbl: "Audios .mp3", val: `${gAudios}/${gClasses}`, sub: gClasses - gAudios > 0 ? `Faltan ${gClasses - gAudios}` : "Todos cubiertos", color: gAudios === gClasses ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
+      { lbl: "Temarios", val: `${gTemarios}/${gUnits}`, sub: `Faltan ${Math.max(0, gUnits - gTemarios)} unidades`, color: "#38bdf8", filter: "NO_TEMARIO" },
+      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnits}`, sub: `Faltan ${Math.max(0, gUnits - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
+      { lbl: "Cuestionarios", val: `${gQuizzes}/${subjKeys.length}`, sub: `${gPacks} packs prácticas`, color: "#2dd4bf", filter: "MISSING" },
+    ];
+    kpiRoot.replaceChildren();
+    for (const k of kpiCards) {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "vault-kpi-card" + (ui.vaultFilter === k.filter && k.filter !== "ALL" ? " is-active" : "");
+      c.innerHTML = `<span class="vk-lbl">${k.lbl}</span><strong class="vk-val" style="color:${k.color}">${k.val}</strong><span class="vk-sub">${k.sub}</span>`;
+      c.addEventListener("click", () => {
+        ui.vaultFilter = ui.vaultFilter === k.filter ? "ALL" : k.filter;
+        renderVaultDirectory();
+      });
+      kpiRoot.appendChild(c);
+    }
+
+    // Filter & render subject directory cards
+    treeRoot.replaceChildren();
+    let renderedCount = 0;
+
+    for (const entry of model) {
+      if (ui.vaultSubject !== "ALL" && entry.key !== ui.vaultSubject) continue;
+
+      const filteredUnits = entry.units.filter((u) => {
+        if (ui.vaultFilter === "MISSING" && !u.hasMissing) return false;
+        if (ui.vaultFilter === "NO_AUDIO" && u.missingAudio === 0) return false;
+        if (ui.vaultFilter === "NO_TEMARIO" && !u.missingTemario) return false;
+        if (ui.vaultFilter === "NO_PDF" && !u.missingPdf) return false;
+        if (q) {
+          const hay = [
+            entry.subj.name,
+            entry.subj.folder,
+            u.id,
+            u.temario || "",
+            u.pdf || "",
+            u.activity || "",
+            ...u.classes.map((c) => c.name),
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const showSubject =
+        filteredUnits.length > 0 ||
+        (ui.vaultFilter === "MISSING" && entry.missingQuiz) ||
+        (ui.vaultFilter === "ALL" && !q);
+
+      if (!showSubject) continue;
+      renderedCount++;
+
+      const card = document.createElement("div");
+      card.className = "vault-subj-card";
+      card.style.borderLeftColor = entry.subj.bar;
+
+      // Subject header
+      const head = document.createElement("div");
+      head.className = "vault-subj-head";
+
+      const titleSide = document.createElement("div");
+      titleSide.className = "vault-subj-title";
+      titleSide.innerHTML = `<span class="vault-folder-ico">📁</span><strong style="color:${entry.subj.fg}">${entry.subj.folder}/</strong><span class="vault-subj-sub">${entry.subj.name}</span>`;
+      head.appendChild(titleSide);
+
+      const badgesSide = document.createElement("div");
+      badgesSide.className = "vault-subj-badges";
+
+      // Cuestionario pill
+      if (entry.quizzes.length > 0) {
+        const ql = document.createElement("a");
+        ql.className = "vault-pill is-ok";
+        ql.href = obsidianOpenUrl(entry.quizzes[0]);
+        ql.title = `Abrir en Obsidian: ${entry.quizzes[0]}`;
+        ql.textContent = `🧪 Cuestionario ✓`;
+        badgesSide.appendChild(ql);
+      } else {
+        const qm = document.createElement("span");
+        qm.className = "vault-pill is-miss";
+        qm.textContent = "⚠ Sin cuestionario";
+        badgesSide.appendChild(qm);
+      }
+
+      if (entry.svgs.length > 0) {
+        const sp = document.createElement("span");
+        sp.className = "vault-pill is-dim";
+        sp.textContent = `🎨 SVGs (${entry.svgs.length})`;
+        badgesSide.appendChild(sp);
+      }
+      if (entry.pizarra.length > 0) {
+        const pp = document.createElement("span");
+        pp.className = "vault-pill is-dim";
+        pp.textContent = `🖼️ Pizarra (${entry.pizarra.length})`;
+        badgesSide.appendChild(pp);
+      }
+
+      const sumPill = document.createElement("span");
+      sumPill.className = "vault-pill is-dim";
+      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClasses} 🎧 · ${entry.sTemarios}/${entry.units.length} 📖 · ${entry.sPdfs}/${entry.units.length} 📕`;
+      badgesSide.appendChild(sumPill);
+
+      if (isBridge && entry.sPdfs < entry.units.length) {
+        const pdfBtn = document.createElement("button");
+        pdfBtn.type = "button";
+        pdfBtn.className = "btn btn-sm btn-ghost";
+        pdfBtn.title = `Descargar PDFs oficiales de ${entry.subj.name}`;
+        pdfBtn.textContent = "📥 PDFs";
+        pdfBtn.addEventListener("click", () => window.TRACKER_AUTO_UI.triggerPdfs(entry.key));
+        badgesSide.appendChild(pdfBtn);
+      }
+
+      head.appendChild(badgesSide);
+      card.appendChild(head);
+
+      // Units list
+      const uList = document.createElement("div");
+      uList.className = "vault-units-list";
+
+      if (filteredUnits.length === 0) {
+        const emptyU = document.createElement("div");
+        emptyU.className = "vault-empty-row";
+        emptyU.textContent = entry.units.length === 0 ? "Carpeta sin unidades todavía." : "Sin faltantes en las unidades de esta asignatura.";
+        uList.appendChild(emptyU);
+      }
+
+      for (const u of filteredUnits) {
+        const uKey = `${entry.key}__${u.id}`;
+        const autoExpand = ui.vaultSubject !== "ALL" || Boolean(q) || ui.vaultFilter === "NO_AUDIO";
+        const isOpen = ui.vaultOpen.has(uKey) || autoExpand;
+
+        const uWrap = document.createElement("div");
+        uWrap.className = "vault-unit-row";
+
+        const uHead = document.createElement("div");
+        uHead.className = "vault-unit-head";
+        uHead.addEventListener("click", (ev) => {
+          if (ev.target.closest("a, button")) return;
+          if (ui.vaultOpen.has(uKey)) ui.vaultOpen.delete(uKey);
+          else ui.vaultOpen.add(uKey);
+          renderVaultDirectory();
+        });
+
+        const uLeft = document.createElement("div");
+        uLeft.className = "vault-unit-left";
+        uLeft.innerHTML = `<span class="vault-caret">${isOpen ? "▾" : "▸"}</span><strong class="vault-unit-tag">${u.id}/</strong><span class="vault-unit-count">${u.classes.length} ${u.classes.length === 1 ? "clase" : "clases"}</span>`;
+        uHead.appendChild(uLeft);
+
+        const uRight = document.createElement("div");
+        uRight.className = "vault-unit-pills";
+
+        // Audio status pill
+        const aCls = u.classes.length === 0 ? "is-dim" : u.missingAudio === 0 ? "is-ok" : u.classesWithAudio > 0 ? "is-warn" : "is-miss";
+        const aPill = document.createElement("span");
+        aPill.className = `vault-pill ${aCls}`;
+        aPill.textContent = `🎧 ${u.classesWithAudio}/${u.classes.length}`;
+        uRight.appendChild(aPill);
+
+        // Temario pill
+        if (u.temario) {
+          const tl = document.createElement("a");
+          tl.className = "vault-pill is-ok";
+          tl.href = obsidianOpenUrl(u.temario);
+          tl.title = `Abrir en Obsidian: ${u.temario}`;
+          tl.textContent = `📖 ${u.temario.split("/").pop()}`;
+          uRight.appendChild(tl);
+        } else if (u.classes.length > 0) {
+          const tm = document.createElement("span");
+          tm.className = "vault-pill is-miss";
+          tm.textContent = "✗ Falta temario";
+          uRight.appendChild(tm);
+        }
+
+        // PDF pill
+        if (u.pdf) {
+          const pl = document.createElement("a");
+          pl.className = "vault-pill is-ok";
+          pl.href = obsidianOpenUrl(u.pdf);
+          pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
+          pl.textContent = "📕 pdfPROM";
+          uRight.appendChild(pl);
+        } else {
+          const pm = document.createElement("span");
+          pm.className = "vault-pill is-warn";
+          pm.textContent = "✗ Sin PDF";
+          uRight.appendChild(pm);
+        }
+
+        if (u.activity) {
+          const ac = document.createElement("span");
+          ac.className = "vault-pill is-accent";
+          ac.textContent = "🎮 Práctica";
+          uRight.appendChild(ac);
+        }
+
+        uHead.appendChild(uRight);
+        uWrap.appendChild(uHead);
+
+        // Expanded file tree inside unit
+        if (isOpen) {
+          const fList = document.createElement("div");
+          fList.className = "vault-files-list";
+
+          for (const c of u.classes) {
+            if (ui.vaultFilter === "NO_AUDIO" && c.audio) continue;
+            const fRow = document.createElement("div");
+            fRow.className = "vault-file-row";
+
+            const link = document.createElement("a");
+            link.className = "vault-file-link";
+            link.href = obsidianOpenUrl(c.rel);
+            link.title = `Abrir en Obsidian: ${c.rel}`;
+            link.innerHTML = `<span>🟣</span><span>${c.name}</span>`;
+            fRow.appendChild(link);
+
+            const fActs = document.createElement("div");
+            fActs.className = "vault-file-actions";
+            if (c.audio) {
+              const playB = document.createElement("button");
+              playB.type = "button";
+              playB.className = "vault-mini-btn is-ok";
+              playB.textContent = "🎧 Escuchar";
+              playB.addEventListener("click", () => window.TRACKER_AUTO_UI?.openAudioPlayer(c.audio, `${entry.subj.short} · ${c.name}`));
+              fActs.appendChild(playB);
+            } else {
+              const noA = document.createElement("span");
+              noA.className = "vault-miss-txt";
+              noA.textContent = "Sin audio";
+              fActs.appendChild(noA);
+              if (isBridge) {
+                const genB = document.createElement("button");
+                genB.type = "button";
+                genB.className = "vault-mini-btn";
+                genB.textContent = "🎙️ Generar";
+                genB.addEventListener("click", () => window.TRACKER_AUTO_UI.generateAudioForDoc(c.rel, `${entry.subj.short} · ${c.name}`));
+                fActs.appendChild(genB);
+              }
+            }
+            fRow.appendChild(fActs);
+            fList.appendChild(fRow);
+          }
+
+          for (const ej of u.exercises) {
+            const fRow = document.createElement("div");
+            fRow.className = "vault-file-row";
+            fRow.innerHTML = `<a class="vault-file-link" href="${obsidianOpenUrl(ej)}"><span>💻</span><span>${ej.split("/").pop()}</span></a><span class="vault-pill is-dim">Ejercicio</span>`;
+            fList.appendChild(fRow);
+          }
+
+          if (fList.children.length === 0) {
+            const emp = document.createElement("div");
+            emp.className = "vault-empty-row";
+            emp.textContent = "Solo PDF oficial en esta carpeta (sin clases todavía).";
+            fList.appendChild(emp);
+          }
+          uWrap.appendChild(fList);
+        }
+
+        uList.appendChild(uWrap);
+      }
+
+      // Optional collapsible SVGs & Pizarra assets
+      if (ui.vaultFilter === "ALL" && (entry.svgs.length > 0 || entry.pizarra.length > 0)) {
+        const extrasDet = document.createElement("details");
+        extrasDet.className = "vault-extras-det";
+        extrasDet.innerHTML = `<summary>🎨 Recursos extra (${entry.svgs.length} SVGs · ${entry.pizarra.length} Pizarra)</summary>`;
+        const gridEx = document.createElement("div");
+        gridEx.className = "vault-extras-list";
+        for (const r of [...entry.svgs, ...entry.pizarra]) {
+          const a = document.createElement("a");
+          a.className = "vault-extra-link";
+          a.href = obsidianOpenUrl(r);
+          a.textContent = (r.endsWith(".svg") ? "🎨 " : "🖼️ ") + r.split("/").pop();
+          gridEx.appendChild(a);
+        }
+        extrasDet.appendChild(gridEx);
+        uList.appendChild(extrasDet);
+      }
+
+      card.appendChild(uList);
+      treeRoot.appendChild(card);
+    }
+
+    if (renderedCount === 0) {
+      const emp = document.createElement("div");
+      emp.className = "empty-state";
+      emp.textContent = "No hay elementos que coincidan con este filtro en tu directorio DAW2.";
+      treeRoot.appendChild(emp);
+    }
+  }
+
   // Render TAB 4: Live Weekly Schedule
   function renderSchedule(now) {
     const wrap = document.getElementById("schedule-wrap");
@@ -2534,7 +2978,7 @@
     }
 
     // Show active section only
-    for (const name of ["today", "sessions", "units", "subjects", "schedule", "milestones", "quizzes", "activities"]) {
+    for (const name of ["today", "sessions", "units", "subjects", "vault", "schedule", "milestones", "quizzes", "activities"]) {
       const sec = document.getElementById(`view-${name}`);
       if (sec) sec.style.display = ui.tab === name ? "" : "none";
     }
@@ -2630,6 +3074,7 @@
     }
     if (ui.tab === "units") renderUnits(allSessions);
     if (ui.tab === "subjects") renderSubjects(allSessions);
+    if (ui.tab === "vault") renderVaultDirectory();
     if (ui.tab === "schedule") renderSchedule(now);
     if (ui.tab === "milestones") renderMilestones(allSessions, now);
     if (ui.tab === "quizzes" && !fromClock && window.TRACKER_QUIZ) {
@@ -3132,6 +3577,18 @@
       if (!btn) return;
       ui.unitsReviewFilter = btn.dataset.ufilter;
       renderAll();
+    });
+
+    document.getElementById("vault-filter-pills")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vfilter]");
+      if (!btn) return;
+      ui.vaultFilter = btn.dataset.vfilter;
+      renderVaultDirectory();
+    });
+
+    document.getElementById("vault-search")?.addEventListener("input", (e) => {
+      ui.vaultSearch = e.target.value;
+      renderVaultDirectory();
     });
 
     // Custom Reminder Modal

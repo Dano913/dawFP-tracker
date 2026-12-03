@@ -308,6 +308,30 @@
         <div class="subjects-grid" id="subjects-grid"></div>
       </section>
 
+      <!-- AREA 2 · SUBTAB 4: DIRECTORIO VAULT (DAW2 Explorer & Missing Audit) -->
+      <section id="view-vault" class="view-section" style="display:none">
+        <div class="vault-kpis" id="vault-kpis"></div>
+        <div class="sessions-controls">
+          <div class="controls-row">
+            <div class="search-box">
+              <span class="search-ico" aria-hidden="true">⌕</span>
+              <input type="search" id="vault-search" class="search-input" placeholder="Buscar archivo, unidad o asignatura..." />
+            </div>
+            <div class="controls-right">
+              <div class="segmented" id="vault-filter-pills">
+                <button type="button" class="seg-btn active" data-vfilter="ALL">Todo</button>
+                <button type="button" class="seg-btn" data-vfilter="MISSING">⚠ Faltantes</button>
+                <button type="button" class="seg-btn" data-vfilter="NO_AUDIO">🎙️ Sin audio</button>
+                <button type="button" class="seg-btn" data-vfilter="NO_TEMARIO">📖 Sin temario</button>
+                <button type="button" class="seg-btn" data-vfilter="NO_PDF">📕 Sin PDF</button>
+              </div>
+            </div>
+          </div>
+          <div class="subject-chips" id="vault-subject-chips"></div>
+        </div>
+        <div class="vault-tree" id="vault-tree"></div>
+      </section>
+
       <!-- AREA 3 · SUBTAB 1: CALENDARIO Y ENTREGAS -->
       <section id="view-milestones" class="view-section" style="display:none">
         <div class="calendar-layout">

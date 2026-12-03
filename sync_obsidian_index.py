@@ -13,7 +13,7 @@ OUT_FILES = ROOT / "tracker_clases" / "files_index.js"
 OUT_QUIZ = ROOT / "tracker_clases" / "quiz_daw2_bank.js"
 OUT_ACTS = ROOT / "tracker_clases" / "activities_bank.js"
 SKIP_DIRS = {"tracker_clases", "scripts", ".obsidian", ".git", "node_modules"}
-VALID_EXTS = {".md", ".pdf", ".svg", ".mp3"}
+VALID_EXTS = {".md", ".pdf", ".svg", ".mp3", ".jpg", ".jpeg", ".png", ".webp"}
 
 FOLDER_TO_SUBJECT = {
     "EntornoServidor": "servidor",
@@ -178,6 +178,7 @@ def scan():
 
         # Bundle interactive workbook packs (Actividades*.json)
         if path.suffix.lower() == ".json" and "actividades" in path.name.lower():
+            files.append(rel.as_posix())
             try:
                 pack = json.loads(path.read_text(encoding="utf-8"))
                 if isinstance(pack, dict) and isinstance(pack.get("activities"), list):

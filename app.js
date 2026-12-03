@@ -1467,9 +1467,11 @@
       const badges = document.createElement("div");
       badges.className = "unit-card-badges";
 
+      const isPresUnit = (subj.presentationUnits || []).includes(item.unitId);
+
       const uBadge = document.createElement("span");
       uBadge.className = "unit-badge";
-      uBadge.textContent = unitLabel(item.unitId);
+      uBadge.textContent = isPresUnit ? `${unitLabel(item.unitId)} · Presentación` : unitLabel(item.unitId);
       badges.appendChild(uBadge);
 
       const sBadge = document.createElement("span");
@@ -1483,11 +1485,15 @@
 
       const stBadge = document.createElement("span");
       stBadge.className = "unit-status-badge" + (rc === 3 ? " closed" : "");
-      if (rc > 0 && rc < 3) {
-        stBadge.style.color = mInfo.color;
-        stBadge.style.borderColor = `${mInfo.color}66`;
+      if (isPresUnit && rc === 0) {
+        stBadge.textContent = "👋 Presentación · Sin docs";
+      } else {
+        if (rc > 0 && rc < 3) {
+          stBadge.style.color = mInfo.color;
+          stBadge.style.borderColor = `${mInfo.color}66`;
+        }
+        stBadge.textContent = rc === 0 ? "0/3 vueltas" : mInfo.short;
       }
-      stBadge.textContent = rc === 0 ? "0/3 vueltas" : mInfo.short;
       top.appendChild(stBadge);
       card.appendChild(top);
 
@@ -1496,7 +1502,9 @@
       titleInput.type = "text";
       titleInput.className = "unit-title-input";
       titleInput.value = meta.title;
-      titleInput.placeholder = "Nombre de la unidad (ej. Sesiones, Cookies y ElectroLatino)...";
+      titleInput.placeholder = isPresUnit
+        ? "Presentación del módulo (no requiere documentos)"
+        : "Nombre de la unidad (ej. Sesiones, Cookies y ElectroLatino)...";
       titleInput.addEventListener("change", () => {
         updateUnitMeta(item.subject, item.unitId, { title: titleInput.value.trim() });
       });
@@ -1887,7 +1895,7 @@
     // Build structured vault model per subject (DAW2 subjects only)
     const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
     const model = [];
-    let gClasses = 0, gAudios = 0, gUnits = 0, gUnitsWithClasses = 0, gTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
+    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
 
     for (const subjKey of subjKeys) {
       const subj = DATA.subjects[subjKey];
@@ -1895,6 +1903,7 @@
       const code = subj.code;
       const prefix = `${folder}/`;
       const sFiles = allFiles.filter((f) => f.startsWith(prefix));
+      const presSet = new Set((subj.presentationUnits || []).map((x) => x.toUpperCase()));
 
       const unitMap = new Map();
       const ensureUnit = (uId) => {
@@ -1974,8 +1983,9 @@
       }
 
       const units = Array.from(unitMap.values()).sort((a, b) => a.num - b.num);
-      let sClasses = 0, sAudios = 0, sUnitsWithClasses = 0, sTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
+      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
       for (const u of units) {
+        u.isPresentation = presSet.has(u.id);
         u.classes.sort((a, b) => a.seq - b.seq);
         u.svgs.sort();
         u.classesWithAudio = 0;
@@ -1984,26 +1994,42 @@
           if (c.audio) u.classesWithAudio++;
         }
         const hasClasses = u.classes.length > 0;
-        u.missingAudio = u.classes.length - u.classesWithAudio;
-        u.missingTemario = hasClasses && !u.temario;
-        u.missingQuiz = hasClasses && !u.quiz;
-        u.missingSvg = hasClasses && u.svgs.length === 0;
-        u.missingPdf = !u.pdf;
-        u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingQuiz || u.missingSvg || u.missingPdf;
+        if (u.isPresentation) {
+          // Unidad de presentación: no requiere temario, cuestionario, SVGs, audio ni PDF
+          u.missingAudio = 0;
+          u.missingTemario = false;
+          u.missingQuiz = false;
+          u.missingSvg = false;
+          u.missingPdf = false;
+          u.hasMissing = false;
+        } else {
+          u.missingAudio = u.classes.length - u.classesWithAudio;
+          u.missingTemario = hasClasses && !u.temario;
+          u.missingQuiz = hasClasses && !u.quiz;
+          u.missingSvg = hasClasses && u.svgs.length === 0;
+          u.missingPdf = !u.pdf;
+          u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingQuiz || u.missingSvg || u.missingPdf;
+        }
         sClasses += u.classes.length;
-        sAudios += u.classesWithAudio;
-        if (hasClasses) sUnitsWithClasses++;
-        if (u.temario) sTemarios++;
-        if (u.quiz) sQuizUnits++;
-        if (u.svgs.length > 0) sSvgUnits++;
+        if (!u.isPresentation) {
+          sClassesForAudio += u.classes.length;
+          sAudios += u.classesWithAudio;
+          sUnitsForPdf++;
+          if (hasClasses) sUnitsWithClasses++;
+          if (u.temario) sTemarios++;
+          if (u.quiz) sQuizUnits++;
+          if (u.svgs.length > 0) sSvgUnits++;
+          if (u.pdf) sPdfs++;
+        }
         sSvgFiles += u.svgs.length;
-        if (u.pdf) sPdfs++;
         if (u.activity) sPacks++;
       }
 
       gClasses += sClasses;
+      gClassesForAudio += sClassesForAudio;
       gAudios += sAudios;
       gUnits += units.length;
+      gUnitsForPdf += sUnitsForPdf;
       gUnitsWithClasses += sUnitsWithClasses;
       gTemarios += sTemarios;
       gPdfs += sPdfs;
@@ -2021,7 +2047,9 @@
         pizarra,
         rootOther,
         sClasses,
+        sClassesForAudio,
         sAudios,
+        sUnitsForPdf,
         sUnitsWithClasses,
         sTemarios,
         sQuizUnits,
@@ -2035,11 +2063,11 @@
     // Top summary KPIs
     const kpiCards = [
       { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
-      { lbl: "Audios .mp3", val: `${gAudios}/${gClasses}`, sub: gClasses - gAudios > 0 ? `Faltan ${gClasses - gAudios}` : "Todos cubiertos", color: gAudios === gClasses ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
+      { lbl: "Audios .mp3", val: `${gAudios}/${gClassesForAudio}`, sub: gClassesForAudio - gAudios > 0 ? `Faltan ${gClassesForAudio - gAudios}` : "Todos cubiertos", color: gAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
       { lbl: "Temarios", val: `${gTemarios}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gTemarios)} unidades`, color: "#38bdf8", filter: "NO_TEMARIO" },
       { lbl: "Cuestionarios", val: `${gQuizUnits}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gQuizUnits)} unidades`, color: "#2dd4bf", filter: "NO_QUIZ" },
       { lbl: "SVGs", val: `${gSvgUnits}/${gUnitsWithClasses}`, sub: `${gSvgFiles} diagramas`, color: "#f472b6", filter: "NO_SVG" },
-      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnits}`, sub: `Faltan ${Math.max(0, gUnits - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
+      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnitsForPdf}`, sub: `Faltan ${Math.max(0, gUnitsForPdf - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
     ];
     kpiRoot.replaceChildren();
     for (const k of kpiCards) {
@@ -2115,13 +2143,13 @@
         badgesSide.appendChild(pp);
       }
 
-      const uDen = entry.sUnitsWithClasses || entry.units.length;
+      const uDen = entry.sUnitsWithClasses || entry.sUnitsForPdf || entry.units.length;
       const sumPill = document.createElement("span");
       sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClasses} 🎧 · ${entry.sTemarios}/${uDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.units.length} 📕`;
+      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${uDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
       badgesSide.appendChild(sumPill);
 
-      if (isBridge && entry.sPdfs < entry.units.length) {
+      if (isBridge && entry.sPdfs < entry.sUnitsForPdf) {
         const pdfBtn = document.createElement("button");
         pdfBtn.type = "button";
         pdfBtn.className = "btn btn-sm btn-ghost";
@@ -2164,83 +2192,100 @@
 
         const uLeft = document.createElement("div");
         uLeft.className = "vault-unit-left";
-        uLeft.innerHTML = `<span class="vault-caret">${isOpen ? "▾" : "▸"}</span><strong class="vault-unit-tag">${u.id}/</strong><span class="vault-unit-count">${u.classes.length} ${u.classes.length === 1 ? "clase" : "clases"}</span>`;
+        uLeft.innerHTML = `<span class="vault-caret">${isOpen ? "▾" : "▸"}</span><strong class="vault-unit-tag">${u.id}/</strong>${u.isPresentation ? `<span class="vault-pill is-accent">👋 Presentación</span>` : ""}<span class="vault-unit-count">${u.classes.length} ${u.classes.length === 1 ? "clase" : "clases"}</span>`;
         uHead.appendChild(uLeft);
 
         const uRight = document.createElement("div");
         uRight.className = "vault-unit-pills";
 
-        // Audio status pill
-        const aCls = u.classes.length === 0 ? "is-dim" : u.missingAudio === 0 ? "is-ok" : u.classesWithAudio > 0 ? "is-warn" : "is-miss";
-        const aPill = document.createElement("span");
-        aPill.className = `vault-pill ${aCls}`;
-        aPill.textContent = `🎧 ${u.classesWithAudio}/${u.classes.length}`;
-        uRight.appendChild(aPill);
+        if (u.isPresentation) {
+          const pInfo = document.createElement("span");
+          pInfo.className = "vault-pill is-dim";
+          pInfo.title = "Unidad de presentación: no es necesario tener temario, cuestionario, SVGs, audio ni PDF";
+          pInfo.textContent = "✓ Presentación · No requiere documentos";
+          uRight.appendChild(pInfo);
 
-        // Temario pill
-        if (u.temario) {
-          const tl = document.createElement("a");
-          tl.className = "vault-pill is-ok";
-          tl.href = obsidianOpenUrl(u.temario);
-          tl.title = `Abrir en Obsidian: ${u.temario}`;
-          tl.textContent = `📖 ${u.temario.split("/").pop()}`;
-          uRight.appendChild(tl);
-        } else if (u.classes.length > 0) {
-          const tm = document.createElement("span");
-          tm.className = "vault-pill is-miss";
-          tm.textContent = "✗ Sin temario";
-          uRight.appendChild(tm);
-        }
-
-        // Cuestionario pill (per unit)
-        if (u.quiz) {
-          const ql = document.createElement("a");
-          ql.className = "vault-pill is-ok";
-          ql.href = obsidianOpenUrl(u.quiz);
-          ql.title = `Abrir cuestionario en Obsidian: ${u.quiz}`;
-          ql.textContent = `🧪 ${u.quiz.split("/").pop()}`;
-          uRight.appendChild(ql);
-        } else if (u.classes.length > 0) {
-          const qm = document.createElement("span");
-          qm.className = "vault-pill is-miss";
-          qm.textContent = "✗ Sin cuest.";
-          uRight.appendChild(qm);
-        }
-
-        // SVGs pill (per unit)
-        if (u.svgs.length > 0) {
-          const sp = document.createElement("span");
-          sp.className = "vault-pill is-ok";
-          sp.title = `${u.svgs.length} diagramas en ${entry.subj.folder}/${u.id}/SVGs/`;
-          sp.textContent = `🎨 ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"}`;
-          uRight.appendChild(sp);
-        } else if (u.classes.length > 0) {
-          const sm = document.createElement("span");
-          sm.className = "vault-pill is-warn";
-          sm.textContent = "✗ Sin SVGs";
-          uRight.appendChild(sm);
-        }
-
-        // PDF pill
-        if (u.pdf) {
-          const pl = document.createElement("a");
-          pl.className = "vault-pill is-ok";
-          pl.href = obsidianOpenUrl(u.pdf);
-          pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
-          pl.textContent = "📕 pdfPROM";
-          uRight.appendChild(pl);
+          if (u.pdf) {
+            const pl = document.createElement("a");
+            pl.className = "vault-pill is-ok";
+            pl.href = obsidianOpenUrl(u.pdf);
+            pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
+            pl.textContent = "📕 pdfPROM";
+            uRight.appendChild(pl);
+          }
         } else {
-          const pm = document.createElement("span");
-          pm.className = "vault-pill is-warn";
-          pm.textContent = "✗ Sin PDF";
-          uRight.appendChild(pm);
-        }
+          // Audio status pill
+          const aCls = u.classes.length === 0 ? "is-dim" : u.missingAudio === 0 ? "is-ok" : u.classesWithAudio > 0 ? "is-warn" : "is-miss";
+          const aPill = document.createElement("span");
+          aPill.className = `vault-pill ${aCls}`;
+          aPill.textContent = `🎧 ${u.classesWithAudio}/${u.classes.length}`;
+          uRight.appendChild(aPill);
 
-        if (u.activity) {
-          const ac = document.createElement("span");
-          ac.className = "vault-pill is-accent";
-          ac.textContent = "🎮 Práctica";
-          uRight.appendChild(ac);
+          // Temario pill
+          if (u.temario) {
+            const tl = document.createElement("a");
+            tl.className = "vault-pill is-ok";
+            tl.href = obsidianOpenUrl(u.temario);
+            tl.title = `Abrir en Obsidian: ${u.temario}`;
+            tl.textContent = `📖 ${u.temario.split("/").pop()}`;
+            uRight.appendChild(tl);
+          } else if (u.classes.length > 0) {
+            const tm = document.createElement("span");
+            tm.className = "vault-pill is-miss";
+            tm.textContent = "✗ Sin temario";
+            uRight.appendChild(tm);
+          }
+
+          // Cuestionario pill (per unit)
+          if (u.quiz) {
+            const ql = document.createElement("a");
+            ql.className = "vault-pill is-ok";
+            ql.href = obsidianOpenUrl(u.quiz);
+            ql.title = `Abrir cuestionario en Obsidian: ${u.quiz}`;
+            ql.textContent = `🧪 ${u.quiz.split("/").pop()}`;
+            uRight.appendChild(ql);
+          } else if (u.classes.length > 0) {
+            const qm = document.createElement("span");
+            qm.className = "vault-pill is-miss";
+            qm.textContent = "✗ Sin cuest.";
+            uRight.appendChild(qm);
+          }
+
+          // SVGs pill (per unit)
+          if (u.svgs.length > 0) {
+            const sp = document.createElement("span");
+            sp.className = "vault-pill is-ok";
+            sp.title = `${u.svgs.length} diagramas en ${entry.subj.folder}/${u.id}/SVGs/`;
+            sp.textContent = `🎨 ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"}`;
+            uRight.appendChild(sp);
+          } else if (u.classes.length > 0) {
+            const sm = document.createElement("span");
+            sm.className = "vault-pill is-warn";
+            sm.textContent = "✗ Sin SVGs";
+            uRight.appendChild(sm);
+          }
+
+          // PDF pill
+          if (u.pdf) {
+            const pl = document.createElement("a");
+            pl.className = "vault-pill is-ok";
+            pl.href = obsidianOpenUrl(u.pdf);
+            pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
+            pl.textContent = "📕 pdfPROM";
+            uRight.appendChild(pl);
+          } else {
+            const pm = document.createElement("span");
+            pm.className = "vault-pill is-warn";
+            pm.textContent = "✗ Sin PDF";
+            uRight.appendChild(pm);
+          }
+
+          if (u.activity) {
+            const ac = document.createElement("span");
+            ac.className = "vault-pill is-accent";
+            ac.textContent = "🎮 Práctica";
+            uRight.appendChild(ac);
+          }
         }
 
         uHead.appendChild(uRight);
@@ -2272,6 +2317,11 @@
               playB.textContent = "🎧 Escuchar";
               playB.addEventListener("click", () => window.TRACKER_AUTO_UI?.openAudioPlayer(c.audio, `${entry.subj.short} · ${c.name}`));
               fActs.appendChild(playB);
+            } else if (u.isPresentation) {
+              const optA = document.createElement("span");
+              optA.className = "vault-pill is-dim";
+              optA.textContent = "Opcional (presentación)";
+              fActs.appendChild(optA);
             } else {
               const noA = document.createElement("span");
               noA.className = "vault-miss-txt";

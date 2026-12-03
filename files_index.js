@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-03T01:12:09",
+  "generatedAt": "2026-12-03T01:16:08",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -43,18 +43,25 @@ window.TRACKER_FILES = {
     "Despliegue/U2/U2C4DAW.md",
     "Despliegue/U2/pdfPROM.pdf",
     "Digitalizacion/U0/U0C1DIG.md",
+    "Digitalizacion/U0/pdfPROM.pdf",
     "Digitalizacion/U1/U1C1DIG.md",
     "Digitalizacion/U1/U1C2DIG.md",
     "Digitalizacion/U1/U1C3DIG.md",
     "Digitalizacion/U1/U1C4DIG.md",
+    "Digitalizacion/U1/pdfPROM.pdf",
     "Digitalizacion/U2/U2C1DIG.md",
     "Digitalizacion/U2/U2C2DIG.md",
     "Digitalizacion/U2/U2C3DIG.md",
     "Digitalizacion/U2/U2C4DIG.md",
     "Digitalizacion/U2/U2C5DIG.md",
+    "Digitalizacion/U2/pdfPROM.pdf",
     "Digitalizacion/U3/U3C1DIG.md",
+    "Digitalizacion/U3/pdfPROM.pdf",
+    "Digitalizacion/U4/pdfPROM.pdf",
+    "Digitalizacion/U5/pdfPROM.pdf",
     "EntornoCliente/Pizarra/U1_20261103_161457_Arquitectura_Cliente_Web_y_Entorno.jpg",
     "EntornoCliente/Pizarra/U3_20261107_141621_Objetos_Predefinidos_y_DOM.jpg",
+    "EntornoCliente/U0/pdfPROM.pdf",
     "EntornoCliente/U1/SVGs/U1_01_Navegador_Renderizado_Motor_JS_y_EventLoop.svg",
     "EntornoCliente/U1/SVGs/U1_02_Seguridad_WebAPIs_Ecosistema_y_Saludo_Interactivo.svg",
     "EntornoCliente/U1/U1C1EC.md",
@@ -84,6 +91,8 @@ window.TRACKER_FILES = {
     "EntornoCliente/U3/U3CuestEC.md",
     "EntornoCliente/U3/U3TemaEC.md",
     "EntornoCliente/U3/pdfPROM.pdf",
+    "EntornoCliente/U4/pdfPROM.pdf",
+    "EntornoCliente/U5/pdfPROM.pdf",
     "EntornoCliente/U6/Audio/U6C10EC.mp3",
     "EntornoCliente/U6/SVGs/U6_01_Modelo_Eventos_Propagacion_Opciones_y_Tipos.svg",
     "EntornoCliente/U6/SVGs/U6_02_Delegacion_Rendimiento_CustomEvent_Accesibilidad_y_Kanban.svg",
@@ -102,6 +111,9 @@ window.TRACKER_FILES = {
     "EntornoCliente/U6/pdfPROM.pdf",
     "EntornoCliente/U7/U7C1EC.md",
     "EntornoCliente/U7/U7C2EC.md",
+    "EntornoCliente/U7/pdfPROM.pdf",
+    "EntornoCliente/U8/pdfPROM.pdf",
+    "EntornoCliente/U9/pdfPROM.pdf",
     "EntornoServidor/Pizarra/U1_20261006_115222_Presentacion_y_Mapa_Modulo.jpg",
     "EntornoServidor/Pizarra/U1_20261006_144712_Arquitectura_Cliente_Servidor_y_HTTP.jpg",
     "EntornoServidor/Pizarra/U1_20261007_133959_Puertos_Cache_y_Codigos_HTTP.jpg",
@@ -196,18 +208,21 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C2IPE2.md",
     "IPE2/U2/U2C3IPE2.md",
     "IPE2/U2/pdfPROM.pdf",
+    "Ingles/U0/pdfPROM.pdf",
     "Ingles/U1/Audio/U1C1ING.mp3",
     "Ingles/U1/Audio/U1C2ING.mp3",
     "Ingles/U1/Audio/U1C3ING.mp3",
     "Ingles/U1/U1C1ING.md",
     "Ingles/U1/U1C2ING.md",
     "Ingles/U1/U1C3ING.md",
+    "Ingles/U1/pdfPROM.pdf",
     "Ingles/U2/Audio/U2C1ING.mp3",
     "Ingles/U2/Audio/U2C2ING.mp3",
     "Ingles/U2/Audio/U2C3ING.mp3",
     "Ingles/U2/U2C1ING.md",
     "Ingles/U2/U2C2ING.md",
     "Ingles/U2/U2C3ING.md",
+    "Ingles/U2/pdfPROM.pdf",
     "Ingles/U3/Audio/U3C1ING.mp3",
     "Ingles/U3/Audio/U3C2ING.mp3",
     "Ingles/U3/Audio/U3C3ING.mp3",
@@ -218,13 +233,23 @@ window.TRACKER_FILES = {
     "Ingles/U3/U3C3ING.md",
     "Ingles/U3/U3C4ING.md",
     "Ingles/U3/U3C5ING.md",
+    "Ingles/U3/pdfPROM.pdf",
     "Ingles/U4/Audio/U4C1ING.mp3",
     "Ingles/U4/U4C1ING.md",
+    "Ingles/U4/pdfPROM.pdf",
+    "Ingles/U5/pdfPROM.pdf",
+    "Ingles/U6/pdfPROM.pdf",
+    "Ingles/U7/pdfPROM.pdf",
+    "Ingles/U8/pdfPROM.pdf",
+    "Ingles/U9/pdfPROM.pdf",
+    "Interfaces/U0/pdfPROM.pdf",
     "Interfaces/U1/Audio/U1C2DIW.mp3",
     "Interfaces/U1/U1C1DIW.md",
     "Interfaces/U1/U1C2DIW.md",
+    "Interfaces/U1/pdfPROM.pdf",
     "Interfaces/U2/Audio/U2C1DIW.mp3",
     "Interfaces/U2/U2C1DIW.md",
+    "Interfaces/U2/pdfPROM.pdf",
     "Interfaces/U3/Audio/U3C1DIW.mp3",
     "Interfaces/U3/Audio/U3C2DIW.mp3",
     "Interfaces/U3/Audio/U3C3DIW.mp3",
@@ -237,6 +262,10 @@ window.TRACKER_FILES = {
     "Interfaces/U3/U3C4DIW.md",
     "Interfaces/U3/U3C5DIW.md",
     "Interfaces/U3/U3C6DIW.md",
+    "Interfaces/U3/pdfPROM.pdf",
+    "Interfaces/U4/pdfPROM.pdf",
+    "Interfaces/U5/pdfPROM.pdf",
+    "Interfaces/U6/pdfPROM.pdf",
     "Sostenibilidad/U1/Actividades_U1.json",
     "Sostenibilidad/U1/Audio/00_1.0_Resultados_de_aprendizaje.mp3",
     "Sostenibilidad/U1/Audio/01_1.1_Introduccion_sostenibilidad_desarrollo_web.mp3",
@@ -313,6 +342,27 @@ window.TRACKER_FILES = {
     "Despliegue/U2": {
       "pdf": "Despliegue/U2/pdfPROM.pdf"
     },
+    "Digitalizacion/U0": {
+      "pdf": "Digitalizacion/U0/pdfPROM.pdf"
+    },
+    "Digitalizacion/U1": {
+      "pdf": "Digitalizacion/U1/pdfPROM.pdf"
+    },
+    "Digitalizacion/U2": {
+      "pdf": "Digitalizacion/U2/pdfPROM.pdf"
+    },
+    "Digitalizacion/U3": {
+      "pdf": "Digitalizacion/U3/pdfPROM.pdf"
+    },
+    "Digitalizacion/U4": {
+      "pdf": "Digitalizacion/U4/pdfPROM.pdf"
+    },
+    "Digitalizacion/U5": {
+      "pdf": "Digitalizacion/U5/pdfPROM.pdf"
+    },
+    "EntornoCliente/U0": {
+      "pdf": "EntornoCliente/U0/pdfPROM.pdf"
+    },
     "EntornoCliente/U1": {
       "temario": "EntornoCliente/U1/U1TemaEC.md",
       "pdf": "EntornoCliente/U1/pdfPROM.pdf"
@@ -325,9 +375,24 @@ window.TRACKER_FILES = {
       "temario": "EntornoCliente/U3/U3TemaEC.md",
       "pdf": "EntornoCliente/U3/pdfPROM.pdf"
     },
+    "EntornoCliente/U4": {
+      "pdf": "EntornoCliente/U4/pdfPROM.pdf"
+    },
+    "EntornoCliente/U5": {
+      "pdf": "EntornoCliente/U5/pdfPROM.pdf"
+    },
     "EntornoCliente/U6": {
       "temario": "EntornoCliente/U6/U6TemaEC.md",
       "pdf": "EntornoCliente/U6/pdfPROM.pdf"
+    },
+    "EntornoCliente/U7": {
+      "pdf": "EntornoCliente/U7/pdfPROM.pdf"
+    },
+    "EntornoCliente/U8": {
+      "pdf": "EntornoCliente/U8/pdfPROM.pdf"
+    },
+    "EntornoCliente/U9": {
+      "pdf": "EntornoCliente/U9/pdfPROM.pdf"
     },
     "EntornoServidor/U1": {
       "temario": "EntornoServidor/U1/U1TemaES.md",
@@ -354,6 +419,57 @@ window.TRACKER_FILES = {
     },
     "IPE2/U2": {
       "pdf": "IPE2/U2/pdfPROM.pdf"
+    },
+    "Ingles/U0": {
+      "pdf": "Ingles/U0/pdfPROM.pdf"
+    },
+    "Ingles/U1": {
+      "pdf": "Ingles/U1/pdfPROM.pdf"
+    },
+    "Ingles/U2": {
+      "pdf": "Ingles/U2/pdfPROM.pdf"
+    },
+    "Ingles/U3": {
+      "pdf": "Ingles/U3/pdfPROM.pdf"
+    },
+    "Ingles/U4": {
+      "pdf": "Ingles/U4/pdfPROM.pdf"
+    },
+    "Ingles/U5": {
+      "pdf": "Ingles/U5/pdfPROM.pdf"
+    },
+    "Ingles/U6": {
+      "pdf": "Ingles/U6/pdfPROM.pdf"
+    },
+    "Ingles/U7": {
+      "pdf": "Ingles/U7/pdfPROM.pdf"
+    },
+    "Ingles/U8": {
+      "pdf": "Ingles/U8/pdfPROM.pdf"
+    },
+    "Ingles/U9": {
+      "pdf": "Ingles/U9/pdfPROM.pdf"
+    },
+    "Interfaces/U0": {
+      "pdf": "Interfaces/U0/pdfPROM.pdf"
+    },
+    "Interfaces/U1": {
+      "pdf": "Interfaces/U1/pdfPROM.pdf"
+    },
+    "Interfaces/U2": {
+      "pdf": "Interfaces/U2/pdfPROM.pdf"
+    },
+    "Interfaces/U3": {
+      "pdf": "Interfaces/U3/pdfPROM.pdf"
+    },
+    "Interfaces/U4": {
+      "pdf": "Interfaces/U4/pdfPROM.pdf"
+    },
+    "Interfaces/U5": {
+      "pdf": "Interfaces/U5/pdfPROM.pdf"
+    },
+    "Interfaces/U6": {
+      "pdf": "Interfaces/U6/pdfPROM.pdf"
     },
     "Sostenibilidad/U1": {
       "temario": "Sostenibilidad/U1/U1TemaSOS.md",

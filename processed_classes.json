@@ -617,10 +617,12 @@
       "driveUrl": "https://drive.google.com/file/d/1kfo2gKtPbGwSwNxEdTOxKtjN56YDEqJo/view",
       "status": "done",
       "detectedAt": "2026-12-01T12:09:45.785Z",
-      "updatedAt": "2026-12-01T12:15:40.763Z",
+      "updatedAt": "2026-12-03T00:27:13.507Z",
       "unit": "U1",
       "docPath": "EntornoServidor/U1/U1C1ES.md",
-      "reconciledFromDisk": true
+      "reconciledFromDisk": true,
+      "audioPath": "EntornoServidor/U1/Audio/U1C1ES.mp3",
+      "audioDurationSec": 287
     },
     "1pjGdILxIzIKXEF4bvwWX5EC10XDH9L2m": {
       "subject": "servidor",

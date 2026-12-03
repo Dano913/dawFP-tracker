@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-03T01:25:37",
+  "generatedAt": "2026-12-03T01:31:14",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -135,6 +135,7 @@ window.TRACKER_FILES = {
     "EntornoServidor/Pizarra/U3_20261023_165714_GET_POST_PRG_CSRF_Matematicas_y_Arrays.jpg",
     "EntornoServidor/Pizarra/U4_20261024_221323_Proyecto_ElectroLatino_Sesiones_Cookies_CSRF.jpg",
     "EntornoServidor/U0/pdfPROM.pdf",
+    "EntornoServidor/U1/Audio/U1C1ES.mp3",
     "EntornoServidor/U1/SVGs/U1_20261006_115222_Presentacion_y_Mapa_Modulo.svg",
     "EntornoServidor/U1/SVGs/U1_20261006_144712_Arquitectura_Cliente_Servidor_y_HTTP.svg",
     "EntornoServidor/U1/SVGs/U1_20261007_133959_Puertos_Cache_y_Codigos_HTTP.svg",

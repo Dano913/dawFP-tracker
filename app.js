@@ -336,8 +336,50 @@
   }
 
   function vaultAssetUrl(relPath) {
-    return `/vault/${relPath.split("/").map(encodeURIComponent).join("/")}`;
+    return `/vault-view?file=${encodeURIComponent(relPath)}`;
   }
+
+  function isDesktopBridge() {
+    const isBridge = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    return isBridge && !isMobile;
+  }
+
+  async function openVaultFileDesktop(relPath) {
+    try {
+      const resp = await fetch("/api/open-vault-file", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ relPath }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        const fname = relPath.split("/").pop();
+        showToast(`Abriendo ${fname} en ${data.app || "app nativa"}...`);
+        return true;
+      }
+      showToast(data.error || "No se pudo abrir el archivo");
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  // Intercept vault & Obsidian links on desktop PC to launch Obsidian / Loupe natively via local bridge
+  document.addEventListener("click", (ev) => {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target.closest("a");
+    if (!a || !isDesktopBridge()) return;
+    let rel = a.dataset.vaultRel || "";
+    if (!rel && a.getAttribute("href") && a.getAttribute("href").startsWith("obsidian://open?")) {
+      try {
+        rel = new URL(a.href).searchParams.get("file") || "";
+      } catch {}
+    }
+    if (!rel) return;
+    ev.preventDefault();
+    openVaultFileDesktop(rel);
+  });
 
   function obsidianNewUrl(relPath) {
     const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
@@ -2294,7 +2336,11 @@
             sp.textContent = `🎨 ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"}`;
             sp.addEventListener("click", () => {
               if (u.svgs.length === 1) {
-                window.open(isBridge ? vaultAssetUrl(u.svgs[0]) : obsidianOpenUrl(u.svgs[0]), "_blank", "noopener");
+                if (isDesktopBridge()) {
+                  openVaultFileDesktop(u.svgs[0]);
+                } else {
+                  window.open(isBridge ? vaultAssetUrl(u.svgs[0]) : obsidianOpenUrl(u.svgs[0]), "_blank", "noopener");
+                }
                 return;
               }
               ui.vaultSvgOpen.add(uKey);
@@ -2402,30 +2448,22 @@
             const svgGrid = document.createElement("div");
             svgGrid.className = "vault-extras-list";
             for (const s of u.svgs) {
-              const chip = document.createElement("span");
-              chip.className = "vault-extra-chip";
               const a = document.createElement("a");
               a.className = "vault-extra-link";
+              a.dataset.vaultRel = s;
               if (isBridge) {
                 a.href = vaultAssetUrl(s);
                 a.target = "_blank";
                 a.rel = "noopener";
-                a.title = `Ver diagrama SVG en el navegador: ${s}`;
+                a.title = isDesktopBridge()
+                  ? `Abrir SVG en Visor de imágenes (Loupe): ${s}`
+                  : `Ver diagrama SVG: ${s}`;
               } else {
                 a.href = obsidianOpenUrl(s);
                 a.title = `Abrir SVG en Obsidian: ${s}`;
               }
               a.textContent = `🎨 ${s.split("/").pop()}`;
-              chip.appendChild(a);
-              if (isBridge) {
-                const ob = document.createElement("a");
-                ob.className = "vault-extra-obs";
-                ob.href = obsidianOpenUrl(s);
-                ob.title = `Abrir en Obsidian: ${s}`;
-                ob.textContent = "🟣";
-                chip.appendChild(ob);
-              }
-              svgGrid.appendChild(chip);
+              svgGrid.appendChild(a);
             }
             svgDet.appendChild(svgGrid);
             fList.appendChild(svgDet);
@@ -2454,6 +2492,7 @@
         for (const r of rootAssets) {
           const a = document.createElement("a");
           a.className = "vault-extra-link";
+          a.dataset.vaultRel = r;
           if (isBridge) {
             a.href = vaultAssetUrl(r);
             a.target = "_blank";

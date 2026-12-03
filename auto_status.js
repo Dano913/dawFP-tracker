@@ -1,6 +1,6 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-03T00:25:36.182Z",
+  "generatedAt": "2026-12-03T00:31:13.633Z",
   "lastRunAt": "2026-12-02T23:15:56.738Z",
   "lastScanAt": "2026-12-02T23:13:19.360Z",
   "lastError": null,
@@ -1986,10 +1986,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "status": "done",
       "unit": "U1",
       "docPath": "EntornoServidor/U1/U1C1ES.md",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "audioPath": "EntornoServidor/U1/Audio/U1C1ES.mp3",
+      "audioDurationSec": 287,
       "error": "",
-      "updatedAt": "2026-12-01T12:15:40.763Z"
+      "updatedAt": "2026-12-03T00:27:13.507Z"
     },
     {
       "fileId": "1T6gsBcAx_33Nwj3_l-u6ZVl_glnPaUf1",

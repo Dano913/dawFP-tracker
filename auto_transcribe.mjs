@@ -2381,6 +2381,62 @@ function startLocalServer(port = 4173) {
       return;
     }
 
+    // Open a vault file directly in its native desktop app (Obsidian for .md/.pdf, Loupe for .svg/images)
+    if (reqUrl.pathname === "/api/open-vault-file" && req.method === "POST") {
+      try {
+        const body = await readBodyJson(req);
+        const rel = String(body?.relPath || "").trim();
+        const config = readJson(CONFIG_PATH, null);
+        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const absFile = path.resolve(vaultRoot, rel);
+        if (!rel || !absFile.startsWith(vaultRoot + path.sep) || !fs.existsSync(absFile)) {
+          res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: false, error: "Archivo no encontrado en el vault" }));
+          return;
+        }
+        const ext = path.extname(absFile).toLowerCase();
+        const isImage = [".svg", ".png", ".jpg", ".jpeg", ".webp"].includes(ext);
+        let cmd, args, appLabel;
+        if (isImage) {
+          cmd = "loupe";
+          args = [absFile];
+          appLabel = "Visor de imágenes (Loupe)";
+        } else {
+          const uri = `obsidian://open?vault=${encodeURIComponent("DAW2")}&file=${encodeURIComponent(rel)}`;
+          cmd = "obsidian";
+          args = [uri];
+          appLabel = "Obsidian";
+        }
+        const child = spawn(cmd, args, {
+          detached: true,
+          stdio: "ignore",
+          env: process.env,
+        });
+        child.on("error", () => {
+          const fb = spawn("xdg-open", [absFile], { detached: true, stdio: "ignore", env: process.env });
+          fb.unref();
+        });
+        child.unref();
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, relPath: rel, app: appLabel }));
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    // Responsive dark HTML viewer for SVGs & images (used on mobile / remote browser)
+    if (reqUrl.pathname === "/vault-view" && req.method === "GET") {
+      const rel = String(reqUrl.searchParams.get("file") || "").trim();
+      const safeUrl = "/vault/" + rel.split("/").map(encodeURIComponent).join("/");
+      const title = rel.split("/").pop() || "Visor";
+      const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.replace(/[<>&"]/g, "")}</title><style>html,body{margin:0;height:100%;background:#11131a;display:flex;align-items:center;justify-content:center;overflow:auto}img{max-width:100vw;max-height:100vh;object-fit:contain;display:block;cursor:zoom-in}img.zoomed{max-width:none;max-height:none;cursor:zoom-out}</style></head><body><img src="${safeUrl}" alt="" onclick="this.classList.toggle('zoomed')"></body></html>`;
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+      res.end(html);
+      return;
+    }
+
     // Serve media & document assets (.mp3, .svg, .png, .jpg, .webp, .pdf) from Obsidian vault
     if (reqUrl.pathname.startsWith("/vault/") && (req.method === "GET" || req.method === "HEAD")) {
       const VAULT_MIME = {

@@ -219,8 +219,10 @@ def scan():
                         }
                     )
 
-        # Parse CUESTIONARIO*.md files anywhere inside a subject folder
-        if path.suffix.lower() == ".md" and "cuestionario" in path.name.lower():
+        # Parse CUESTIONARIO*.md and U<N>Cuest<SIGLAS>.md files anywhere inside a subject folder
+        if path.suffix.lower() == ".md" and (
+            "cuestionario" in path.name.lower() or re.match(r"^u\d+cuest[a-z0-9]+\.md$", path.name, re.IGNORECASE)
+        ):
             subj_key = FOLDER_TO_SUBJECT.get(rel.parts[0])
             if subj_key:
                 parsed = parse_questionnaire_md(path, subj_key)

@@ -1887,7 +1887,7 @@
     // Build structured vault model per subject (DAW2 subjects only)
     const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
     const model = [];
-    let gClasses = 0, gAudios = 0, gUnits = 0, gTemarios = 0, gPdfs = 0, gQuizzes = 0, gPacks = 0;
+    let gClasses = 0, gAudios = 0, gUnits = 0, gUnitsWithClasses = 0, gTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
 
     for (const subjKey of subjKeys) {
       const subj = DATA.subjects[subjKey];
@@ -1905,6 +1905,8 @@
             classes: [],
             audios: new Map(), // baseName -> relPath
             temario: null,
+            quiz: null,
+            svgs: [],
             pdf: null,
             activity: null,
             exercises: [],
@@ -1914,12 +1916,13 @@
         return unitMap.get(uId);
       };
 
-      const quizzes = [];
-      const svgs = [];
+      const rootQuizzes = [];
+      const rootSvgs = [];
       const pizarra = [];
       const rootOther = [];
       const classRe = new RegExp(`^(U\\d+)C(\\d+)${code}\\.md$`, "i");
       const temarioRe = /^(?:u\d+tema[a-z0-9]+|.*temario.*)\.md$/i;
+      const quizRe = /^(?:u\d+cuest[a-z0-9]+|.*cuestionario.*)\.md$/i;
       const ejRe = new RegExp(`^(U\\d+)EJ(\\d+)${code}\\.md$`, "i");
 
       for (const rel of sFiles) {
@@ -1929,12 +1932,12 @@
         const lower = fname.toLowerCase();
 
         if (parts.length === 1) {
-          if (lower.endsWith(".md") && lower.includes("cuestionario")) quizzes.push(rel);
+          if (quizRe.test(fname)) rootQuizzes.push(rel);
           else rootOther.push(rel);
           continue;
         }
         if (/^svgs?$/i.test(top)) {
-          svgs.push(rel);
+          rootSvgs.push(rel);
           continue;
         }
         if (/^pizarra$/i.test(top)) {
@@ -1947,11 +1950,15 @@
             u.audios.set(fname.replace(/\.mp3$/i, "").toUpperCase(), rel);
           } else if (parts.length === 2 && lower.endsWith(".mp3")) {
             u.audios.set(fname.replace(/\.mp3$/i, "").toUpperCase(), rel);
+          } else if (parts.length === 3 && /^svgs?$/i.test(parts[1]) && lower.endsWith(".svg")) {
+            u.svgs.push(rel);
           } else if (parts.length === 2 && classRe.test(fname)) {
             const cm = fname.match(classRe);
             u.classes.push({ rel, name: fname, seq: Number(cm[2]), key: fname.replace(/\.md$/i, "").toUpperCase() });
           } else if (parts.length === 2 && temarioRe.test(fname)) {
             u.temario = rel;
+          } else if (parts.length === 2 && quizRe.test(fname)) {
+            u.quiz = rel;
           } else if (parts.length === 2 && lower.endsWith(".pdf")) {
             if (lower === "pdfprom.pdf" || !u.pdf) u.pdf = rel;
           } else if (parts.length === 2 && lower.endsWith(".json") && lower.includes("actividades")) {
@@ -1967,21 +1974,29 @@
       }
 
       const units = Array.from(unitMap.values()).sort((a, b) => a.num - b.num);
-      let sClasses = 0, sAudios = 0, sTemarios = 0, sPdfs = 0, sPacks = 0;
+      let sClasses = 0, sAudios = 0, sUnitsWithClasses = 0, sTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
       for (const u of units) {
         u.classes.sort((a, b) => a.seq - b.seq);
+        u.svgs.sort();
         u.classesWithAudio = 0;
         for (const c of u.classes) {
           c.audio = u.audios.get(c.key) || null;
           if (c.audio) u.classesWithAudio++;
         }
+        const hasClasses = u.classes.length > 0;
         u.missingAudio = u.classes.length - u.classesWithAudio;
-        u.missingTemario = u.classes.length > 0 && !u.temario;
+        u.missingTemario = hasClasses && !u.temario;
+        u.missingQuiz = hasClasses && !u.quiz;
+        u.missingSvg = hasClasses && u.svgs.length === 0;
         u.missingPdf = !u.pdf;
-        u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingPdf;
+        u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingQuiz || u.missingSvg || u.missingPdf;
         sClasses += u.classes.length;
         sAudios += u.classesWithAudio;
+        if (hasClasses) sUnitsWithClasses++;
         if (u.temario) sTemarios++;
+        if (u.quiz) sQuizUnits++;
+        if (u.svgs.length > 0) sSvgUnits++;
+        sSvgFiles += u.svgs.length;
         if (u.pdf) sPdfs++;
         if (u.activity) sPacks++;
       }
@@ -1989,25 +2004,31 @@
       gClasses += sClasses;
       gAudios += sAudios;
       gUnits += units.length;
+      gUnitsWithClasses += sUnitsWithClasses;
       gTemarios += sTemarios;
       gPdfs += sPdfs;
-      if (quizzes.length > 0) gQuizzes++;
+      gQuizUnits += sQuizUnits;
+      gSvgUnits += sSvgUnits;
+      gSvgFiles += sSvgFiles;
       gPacks += sPacks;
 
       model.push({
         key: subjKey,
         subj,
         units,
-        quizzes,
-        svgs,
+        rootQuizzes,
+        rootSvgs,
         pizarra,
         rootOther,
         sClasses,
         sAudios,
+        sUnitsWithClasses,
         sTemarios,
+        sQuizUnits,
+        sSvgUnits,
+        sSvgFiles,
         sPdfs,
         sPacks,
-        missingQuiz: quizzes.length === 0,
       });
     }
 
@@ -2015,9 +2036,10 @@
     const kpiCards = [
       { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
       { lbl: "Audios .mp3", val: `${gAudios}/${gClasses}`, sub: gClasses - gAudios > 0 ? `Faltan ${gClasses - gAudios}` : "Todos cubiertos", color: gAudios === gClasses ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
-      { lbl: "Temarios", val: `${gTemarios}/${gUnits}`, sub: `Faltan ${Math.max(0, gUnits - gTemarios)} unidades`, color: "#38bdf8", filter: "NO_TEMARIO" },
+      { lbl: "Temarios", val: `${gTemarios}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gTemarios)} unidades`, color: "#38bdf8", filter: "NO_TEMARIO" },
+      { lbl: "Cuestionarios", val: `${gQuizUnits}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gQuizUnits)} unidades`, color: "#2dd4bf", filter: "NO_QUIZ" },
+      { lbl: "SVGs", val: `${gSvgUnits}/${gUnitsWithClasses}`, sub: `${gSvgFiles} diagramas`, color: "#f472b6", filter: "NO_SVG" },
       { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnits}`, sub: `Faltan ${Math.max(0, gUnits - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
-      { lbl: "Cuestionarios", val: `${gQuizzes}/${subjKeys.length}`, sub: `${gPacks} packs prácticas`, color: "#2dd4bf", filter: "MISSING" },
     ];
     kpiRoot.replaceChildren();
     for (const k of kpiCards) {
@@ -2043,6 +2065,8 @@
         if (ui.vaultFilter === "MISSING" && !u.hasMissing) return false;
         if (ui.vaultFilter === "NO_AUDIO" && u.missingAudio === 0) return false;
         if (ui.vaultFilter === "NO_TEMARIO" && !u.missingTemario) return false;
+        if (ui.vaultFilter === "NO_QUIZ" && !u.missingQuiz) return false;
+        if (ui.vaultFilter === "NO_SVG" && !u.missingSvg) return false;
         if (ui.vaultFilter === "NO_PDF" && !u.missingPdf) return false;
         if (q) {
           const hay = [
@@ -2050,8 +2074,10 @@
             entry.subj.folder,
             u.id,
             u.temario || "",
+            u.quiz || "",
             u.pdf || "",
             u.activity || "",
+            ...u.svgs,
             ...u.classes.map((c) => c.name),
           ].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2061,7 +2087,6 @@
 
       const showSubject =
         filteredUnits.length > 0 ||
-        (ui.vaultFilter === "MISSING" && entry.missingQuiz) ||
         (ui.vaultFilter === "ALL" && !q);
 
       if (!showSubject) continue;
@@ -2083,27 +2108,6 @@
       const badgesSide = document.createElement("div");
       badgesSide.className = "vault-subj-badges";
 
-      // Cuestionario pill
-      if (entry.quizzes.length > 0) {
-        const ql = document.createElement("a");
-        ql.className = "vault-pill is-ok";
-        ql.href = obsidianOpenUrl(entry.quizzes[0]);
-        ql.title = `Abrir en Obsidian: ${entry.quizzes[0]}`;
-        ql.textContent = `🧪 Cuestionario ✓`;
-        badgesSide.appendChild(ql);
-      } else {
-        const qm = document.createElement("span");
-        qm.className = "vault-pill is-miss";
-        qm.textContent = "⚠ Sin cuestionario";
-        badgesSide.appendChild(qm);
-      }
-
-      if (entry.svgs.length > 0) {
-        const sp = document.createElement("span");
-        sp.className = "vault-pill is-dim";
-        sp.textContent = `🎨 SVGs (${entry.svgs.length})`;
-        badgesSide.appendChild(sp);
-      }
       if (entry.pizarra.length > 0) {
         const pp = document.createElement("span");
         pp.className = "vault-pill is-dim";
@@ -2111,9 +2115,10 @@
         badgesSide.appendChild(pp);
       }
 
+      const uDen = entry.sUnitsWithClasses || entry.units.length;
       const sumPill = document.createElement("span");
       sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClasses} 🎧 · ${entry.sTemarios}/${entry.units.length} 📖 · ${entry.sPdfs}/${entry.units.length} 📕`;
+      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClasses} 🎧 · ${entry.sTemarios}/${uDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.units.length} 📕`;
       badgesSide.appendChild(sumPill);
 
       if (isBridge && entry.sPdfs < entry.units.length) {
@@ -2183,8 +2188,37 @@
         } else if (u.classes.length > 0) {
           const tm = document.createElement("span");
           tm.className = "vault-pill is-miss";
-          tm.textContent = "✗ Falta temario";
+          tm.textContent = "✗ Sin temario";
           uRight.appendChild(tm);
+        }
+
+        // Cuestionario pill (per unit)
+        if (u.quiz) {
+          const ql = document.createElement("a");
+          ql.className = "vault-pill is-ok";
+          ql.href = obsidianOpenUrl(u.quiz);
+          ql.title = `Abrir cuestionario en Obsidian: ${u.quiz}`;
+          ql.textContent = `🧪 ${u.quiz.split("/").pop()}`;
+          uRight.appendChild(ql);
+        } else if (u.classes.length > 0) {
+          const qm = document.createElement("span");
+          qm.className = "vault-pill is-miss";
+          qm.textContent = "✗ Sin cuest.";
+          uRight.appendChild(qm);
+        }
+
+        // SVGs pill (per unit)
+        if (u.svgs.length > 0) {
+          const sp = document.createElement("span");
+          sp.className = "vault-pill is-ok";
+          sp.title = `${u.svgs.length} diagramas en ${entry.subj.folder}/${u.id}/SVGs/`;
+          sp.textContent = `🎨 ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"}`;
+          uRight.appendChild(sp);
+        } else if (u.classes.length > 0) {
+          const sm = document.createElement("span");
+          sm.className = "vault-pill is-warn";
+          sm.textContent = "✗ Sin SVGs";
+          uRight.appendChild(sm);
         }
 
         // PDF pill
@@ -2263,6 +2297,24 @@
             fList.appendChild(fRow);
           }
 
+          if (u.svgs.length > 0 && ui.vaultFilter !== "NO_AUDIO") {
+            const svgDet = document.createElement("details");
+            svgDet.className = "vault-extras-det";
+            svgDet.innerHTML = `<summary>🎨 SVGs/ (${u.svgs.length})</summary>`;
+            const svgGrid = document.createElement("div");
+            svgGrid.className = "vault-extras-list";
+            for (const s of u.svgs) {
+              const a = document.createElement("a");
+              a.className = "vault-extra-link";
+              a.href = obsidianOpenUrl(s);
+              a.title = `Abrir SVG en Obsidian: ${s}`;
+              a.textContent = `🎨 ${s.split("/").pop()}`;
+              svgGrid.appendChild(a);
+            }
+            svgDet.appendChild(svgGrid);
+            fList.appendChild(svgDet);
+          }
+
           if (fList.children.length === 0) {
             const emp = document.createElement("div");
             emp.className = "vault-empty-row";
@@ -2275,14 +2327,15 @@
         uList.appendChild(uWrap);
       }
 
-      // Optional collapsible SVGs & Pizarra assets
-      if (ui.vaultFilter === "ALL" && (entry.svgs.length > 0 || entry.pizarra.length > 0)) {
+      // Optional collapsible Pizarra (or legacy root SVGs) assets
+      const rootAssets = [...entry.rootSvgs, ...entry.pizarra];
+      if (ui.vaultFilter === "ALL" && rootAssets.length > 0) {
         const extrasDet = document.createElement("details");
         extrasDet.className = "vault-extras-det";
-        extrasDet.innerHTML = `<summary>🎨 Recursos extra (${entry.svgs.length} SVGs · ${entry.pizarra.length} Pizarra)</summary>`;
+        extrasDet.innerHTML = `<summary>🖼️ Pizarra (${entry.pizarra.length}${entry.rootSvgs.length ? ` · ${entry.rootSvgs.length} SVGs raíz` : ""})</summary>`;
         const gridEx = document.createElement("div");
         gridEx.className = "vault-extras-list";
-        for (const r of [...entry.svgs, ...entry.pizarra]) {
+        for (const r of rootAssets) {
           const a = document.createElement("a");
           a.className = "vault-extra-link";
           a.href = obsidianOpenUrl(r);

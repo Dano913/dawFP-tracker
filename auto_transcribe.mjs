@@ -2383,8 +2383,10 @@ function startLocalServer(port = 4173) {
 
     // Open a vault file directly in its native desktop app (Obsidian for .md/.pdf, Loupe for .svg/images)
     if (reqUrl.pathname === "/api/open-vault-file" && req.method === "POST") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
       try {
-        const body = await readBodyJson(req);
+        const body = JSON.parse(raw || "{}");
         const rel = String(body?.relPath || "").trim();
         const config = readJson(CONFIG_PATH, null);
         const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");

@@ -1,6 +1,6 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-03T00:31:13.633Z",
+  "generatedAt": "2026-12-03T00:31:45.079Z",
   "lastRunAt": "2026-12-02T23:15:56.738Z",
   "lastScanAt": "2026-12-02T23:13:19.360Z",
   "lastError": null,

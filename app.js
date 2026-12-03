@@ -95,6 +95,8 @@
     vaultFilter: savedNav.vaultFilter || "ALL",
     vaultSearch: "",
     vaultOpen: new Set(),
+    vaultCollapsed: new Set(),
+    vaultSvgOpen: new Set(),
     sort: savedNav.sort || "DESC",
     search: "",
     bulkOpen: false,
@@ -331,6 +333,10 @@
   function obsidianOpenUrl(relPath) {
     const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
     return `obsidian://open?vault=${vault}&file=${encodeURIComponent(relPath)}`;
+  }
+
+  function vaultAssetUrl(relPath) {
+    return `/vault/${relPath.split("/").map(encodeURIComponent).join("/")}`;
   }
 
   function obsidianNewUrl(relPath) {
@@ -2176,7 +2182,19 @@
       for (const u of filteredUnits) {
         const uKey = `${entry.key}__${u.id}`;
         const autoExpand = ui.vaultSubject !== "ALL" || Boolean(q) || ui.vaultFilter === "NO_AUDIO";
-        const isOpen = ui.vaultOpen.has(uKey) || autoExpand;
+        const isOpen = autoExpand ? !ui.vaultCollapsed.has(uKey) : ui.vaultOpen.has(uKey);
+
+        const toggleUnitOpen = (forceOpen = null) => {
+          const next = forceOpen === null ? !isOpen : forceOpen;
+          if (next) {
+            ui.vaultOpen.add(uKey);
+            ui.vaultCollapsed.delete(uKey);
+          } else {
+            ui.vaultOpen.delete(uKey);
+            if (autoExpand) ui.vaultCollapsed.add(uKey);
+          }
+          renderVaultDirectory();
+        };
 
         const uWrap = document.createElement("div");
         uWrap.className = "vault-unit-row";
@@ -2185,14 +2203,27 @@
         uHead.className = "vault-unit-head";
         uHead.addEventListener("click", (ev) => {
           if (ev.target.closest("a, button")) return;
-          if (ui.vaultOpen.has(uKey)) ui.vaultOpen.delete(uKey);
-          else ui.vaultOpen.add(uKey);
-          renderVaultDirectory();
+          toggleUnitOpen();
         });
 
         const uLeft = document.createElement("div");
         uLeft.className = "vault-unit-left";
-        uLeft.innerHTML = `<span class="vault-caret">${isOpen ? "▾" : "▸"}</span><strong class="vault-unit-tag">${u.id}/</strong>${u.isPresentation ? `<span class="vault-pill is-accent">👋 Presentación</span>` : ""}<span class="vault-unit-count">${u.classes.length} ${u.classes.length === 1 ? "clase" : "clases"}</span>`;
+        uLeft.innerHTML = `<span class="vault-caret">${isOpen ? "▾" : "▸"}</span><strong class="vault-unit-tag">${u.id}/</strong>${u.isPresentation ? `<span class="vault-pill is-accent">👋 Presentación</span>` : ""}`;
+
+        if (u.classes.length > 0) {
+          const clsBtn = document.createElement("button");
+          clsBtn.type = "button";
+          clsBtn.className = "vault-pill is-dim is-clickable";
+          clsBtn.title = isOpen ? "Ocultar apuntes de clase" : `Ver y abrir las ${u.classes.length} clases de ${u.id}`;
+          clsBtn.textContent = `${u.classes.length} ${u.classes.length === 1 ? "clase" : "clases"}`;
+          clsBtn.addEventListener("click", () => toggleUnitOpen());
+          uLeft.appendChild(clsBtn);
+        } else {
+          const cnt = document.createElement("span");
+          cnt.className = "vault-unit-count";
+          cnt.textContent = "0 clases";
+          uLeft.appendChild(cnt);
+        }
         uHead.appendChild(uLeft);
 
         const uRight = document.createElement("div");
@@ -2207,24 +2238,27 @@
 
           if (u.pdf) {
             const pl = document.createElement("a");
-            pl.className = "vault-pill is-ok";
+            pl.className = "vault-pill is-ok is-clickable";
             pl.href = obsidianOpenUrl(u.pdf);
             pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
             pl.textContent = "📕 pdfPROM";
             uRight.appendChild(pl);
           }
         } else {
-          // Audio status pill
+          // Audio status pill (clickable -> expands unit classes/audios)
           const aCls = u.classes.length === 0 ? "is-dim" : u.missingAudio === 0 ? "is-ok" : u.classesWithAudio > 0 ? "is-warn" : "is-miss";
-          const aPill = document.createElement("span");
-          aPill.className = `vault-pill ${aCls}`;
+          const aPill = document.createElement("button");
+          aPill.type = "button";
+          aPill.className = `vault-pill ${aCls} is-clickable`;
+          aPill.title = "Desplegar clases y audios de esta unidad";
           aPill.textContent = `🎧 ${u.classesWithAudio}/${u.classes.length}`;
+          aPill.addEventListener("click", () => toggleUnitOpen(true));
           uRight.appendChild(aPill);
 
           // Temario pill
           if (u.temario) {
             const tl = document.createElement("a");
-            tl.className = "vault-pill is-ok";
+            tl.className = "vault-pill is-ok is-clickable";
             tl.href = obsidianOpenUrl(u.temario);
             tl.title = `Abrir en Obsidian: ${u.temario}`;
             tl.textContent = `📖 ${u.temario.split("/").pop()}`;
@@ -2239,7 +2273,7 @@
           // Cuestionario pill (per unit)
           if (u.quiz) {
             const ql = document.createElement("a");
-            ql.className = "vault-pill is-ok";
+            ql.className = "vault-pill is-ok is-clickable";
             ql.href = obsidianOpenUrl(u.quiz);
             ql.title = `Abrir cuestionario en Obsidian: ${u.quiz}`;
             ql.textContent = `🧪 ${u.quiz.split("/").pop()}`;
@@ -2251,12 +2285,21 @@
             uRight.appendChild(qm);
           }
 
-          // SVGs pill (per unit)
+          // SVGs pill (per unit) — clickable: opens single SVG or expands SVG gallery
           if (u.svgs.length > 0) {
-            const sp = document.createElement("span");
-            sp.className = "vault-pill is-ok";
-            sp.title = `${u.svgs.length} diagramas en ${entry.subj.folder}/${u.id}/SVGs/`;
+            const sp = document.createElement("button");
+            sp.type = "button";
+            sp.className = "vault-pill is-ok is-clickable";
+            sp.title = `Abrir/desplegar ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"} de ${entry.subj.folder}/${u.id}/SVGs/`;
             sp.textContent = `🎨 ${u.svgs.length} SVG${u.svgs.length === 1 ? "" : "s"}`;
+            sp.addEventListener("click", () => {
+              if (u.svgs.length === 1) {
+                window.open(isBridge ? vaultAssetUrl(u.svgs[0]) : obsidianOpenUrl(u.svgs[0]), "_blank", "noopener");
+                return;
+              }
+              ui.vaultSvgOpen.add(uKey);
+              toggleUnitOpen(true);
+            });
             uRight.appendChild(sp);
           } else if (u.classes.length > 0) {
             const sm = document.createElement("span");
@@ -2268,7 +2311,7 @@
           // PDF pill
           if (u.pdf) {
             const pl = document.createElement("a");
-            pl.className = "vault-pill is-ok";
+            pl.className = "vault-pill is-ok is-clickable";
             pl.href = obsidianOpenUrl(u.pdf);
             pl.title = `Abrir PDF en Obsidian: ${u.pdf}`;
             pl.textContent = "📕 pdfPROM";
@@ -2350,16 +2393,39 @@
           if (u.svgs.length > 0 && ui.vaultFilter !== "NO_AUDIO") {
             const svgDet = document.createElement("details");
             svgDet.className = "vault-extras-det";
+            svgDet.open = ui.vaultSvgOpen.has(uKey);
+            svgDet.addEventListener("toggle", () => {
+              if (svgDet.open) ui.vaultSvgOpen.add(uKey);
+              else ui.vaultSvgOpen.delete(uKey);
+            });
             svgDet.innerHTML = `<summary>🎨 SVGs/ (${u.svgs.length})</summary>`;
             const svgGrid = document.createElement("div");
             svgGrid.className = "vault-extras-list";
             for (const s of u.svgs) {
+              const chip = document.createElement("span");
+              chip.className = "vault-extra-chip";
               const a = document.createElement("a");
               a.className = "vault-extra-link";
-              a.href = obsidianOpenUrl(s);
-              a.title = `Abrir SVG en Obsidian: ${s}`;
+              if (isBridge) {
+                a.href = vaultAssetUrl(s);
+                a.target = "_blank";
+                a.rel = "noopener";
+                a.title = `Ver diagrama SVG en el navegador: ${s}`;
+              } else {
+                a.href = obsidianOpenUrl(s);
+                a.title = `Abrir SVG en Obsidian: ${s}`;
+              }
               a.textContent = `🎨 ${s.split("/").pop()}`;
-              svgGrid.appendChild(a);
+              chip.appendChild(a);
+              if (isBridge) {
+                const ob = document.createElement("a");
+                ob.className = "vault-extra-obs";
+                ob.href = obsidianOpenUrl(s);
+                ob.title = `Abrir en Obsidian: ${s}`;
+                ob.textContent = "🟣";
+                chip.appendChild(ob);
+              }
+              svgGrid.appendChild(chip);
             }
             svgDet.appendChild(svgGrid);
             fList.appendChild(svgDet);
@@ -2388,7 +2454,13 @@
         for (const r of rootAssets) {
           const a = document.createElement("a");
           a.className = "vault-extra-link";
-          a.href = obsidianOpenUrl(r);
+          if (isBridge) {
+            a.href = vaultAssetUrl(r);
+            a.target = "_blank";
+            a.rel = "noopener";
+          } else {
+            a.href = obsidianOpenUrl(r);
+          }
           a.textContent = (r.endsWith(".svg") ? "🎨 " : "🖼️ ") + r.split("/").pop();
           gridEx.appendChild(a);
         }

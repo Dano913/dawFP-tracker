@@ -5937,6 +5937,19 @@ select option {
   color: #7dd3fc;
 }
 
+.vault-pill.is-clickable,
+a.vault-pill {
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.vault-pill.is-clickable:hover,
+a.vault-pill:hover {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+
 .vault-units-list {
   display: flex;
   flex-direction: column;
@@ -6084,6 +6097,12 @@ select option {
   margin-top: 8px;
 }
 
+.vault-extra-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .vault-extra-link {
   font-size: 0.73rem;
   padding: 3px 8px;
@@ -6097,4 +6116,18 @@ select option {
 .vault-extra-link:hover {
   border-color: rgba(167, 139, 250, 0.5);
   color: var(--text);
+}
+
+.vault-extra-obs {
+  font-size: 0.72rem;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  opacity: 0.78;
+}
+
+.vault-extra-obs:hover {
+  opacity: 1;
+  border-color: rgba(167, 139, 250, 0.45);
 }

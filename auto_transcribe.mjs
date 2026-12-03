@@ -2381,24 +2381,35 @@ function startLocalServer(port = 4173) {
       return;
     }
 
-    // Stream .mp3 audio files from Obsidian vault with HTTP Range support (for scrubbing in browser/mobile)
+    // Serve media & document assets (.mp3, .svg, .png, .jpg, .webp, .pdf) from Obsidian vault
     if (reqUrl.pathname.startsWith("/vault/") && (req.method === "GET" || req.method === "HEAD")) {
+      const VAULT_MIME = {
+        ".mp3": "audio/mpeg",
+        ".svg": "image/svg+xml; charset=utf-8",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".pdf": "application/pdf",
+      };
       const config = readJson(CONFIG_PATH, null);
       const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
       const rel = decodeURIComponent(reqUrl.pathname.slice("/vault/".length));
-      const absMp3 = path.resolve(vaultRoot, rel);
+      const absFile = path.resolve(vaultRoot, rel);
+      const ext = path.extname(absFile).toLowerCase();
+      const mime = VAULT_MIME[ext];
       if (
-        !absMp3.startsWith(vaultRoot + path.sep) ||
-        path.extname(absMp3).toLowerCase() !== ".mp3" ||
-        !fs.existsSync(absMp3)
+        !absFile.startsWith(vaultRoot + path.sep) ||
+        !mime ||
+        !fs.existsSync(absFile)
       ) {
         res.writeHead(404);
-        res.end("Audio not found");
+        res.end("Vault file not found");
         return;
       }
-      const stat = fs.statSync(absMp3);
+      const stat = fs.statSync(absFile);
       const range = req.headers.range;
-      if (range) {
+      if (range && ext === ".mp3") {
         const m = range.match(/bytes=(\d*)-(\d*)/);
         const start = m && m[1] ? parseInt(m[1], 10) : 0;
         const end = m && m[2] ? Math.min(parseInt(m[2], 10), stat.size - 1) : stat.size - 1;
@@ -2406,20 +2417,20 @@ function startLocalServer(port = 4173) {
           "Content-Range": `bytes ${start}-${end}/${stat.size}`,
           "Accept-Ranges": "bytes",
           "Content-Length": end - start + 1,
-          "Content-Type": "audio/mpeg",
+          "Content-Type": mime,
           "Cache-Control": "no-cache",
         });
         if (req.method === "HEAD") { res.end(); return; }
-        fs.createReadStream(absMp3, { start, end }).pipe(res);
+        fs.createReadStream(absFile, { start, end }).pipe(res);
       } else {
         res.writeHead(200, {
           "Content-Length": stat.size,
           "Accept-Ranges": "bytes",
-          "Content-Type": "audio/mpeg",
+          "Content-Type": mime,
           "Cache-Control": "no-cache",
         });
         if (req.method === "HEAD") { res.end(); return; }
-        fs.createReadStream(absMp3).pipe(res);
+        fs.createReadStream(absFile).pipe(res);
       }
       return;
     }

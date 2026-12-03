@@ -70,15 +70,15 @@ window.TRACKER_DATA = {
   },
 
   subjects: {
-    servidor:   { name: "Entorno Servidor",             full: "Desarrollo web en entorno servidor",                           short: "DWES",   folder: "EntornoServidor", code: "ES",   bg: "#1e1633", bar: "#a78bfa", fg: "#ede9fe" },
-    cliente:    { name: "Entorno Cliente",              full: "Desarrollo web en entorno cliente",                            short: "DWEC",   folder: "EntornoCliente",  code: "EC",   bg: "#132817", bar: "#4ade80", fg: "#dcfce7" },
-    despliegue: { name: "Despliegue Web",               full: "Despliegue de aplicaciones web",                               short: "DAW",    folder: "Despliegue",      code: "DAW",  bg: "#0e2a2a", bar: "#2dd4bf", fg: "#ccfbf1" },
-    interfaces: { name: "Diseño de Interfaces",         full: "Diseño de interfaces web",                                     short: "DIW",    folder: "Interfaces",      code: "DIW",  bg: "#0e2236", bar: "#38bdf8", fg: "#e0f2fe" },
+    servidor:   { name: "Entorno Servidor",             full: "Desarrollo web en entorno servidor",                           short: "DWES",   folder: "EntornoServidor", code: "ES",   bg: "#1e1633", bar: "#a78bfa", fg: "#ede9fe", presentationUnits: ["U0"] },
+    cliente:    { name: "Entorno Cliente",              full: "Desarrollo web en entorno cliente",                            short: "DWEC",   folder: "EntornoCliente",  code: "EC",   bg: "#132817", bar: "#4ade80", fg: "#dcfce7", presentationUnits: ["U0"] },
+    despliegue: { name: "Despliegue Web",               full: "Despliegue de aplicaciones web",                               short: "DAW",    folder: "Despliegue",      code: "DAW",  bg: "#0e2a2a", bar: "#2dd4bf", fg: "#ccfbf1", presentationUnits: ["U0"] },
+    interfaces: { name: "Diseño de Interfaces",         full: "Diseño de interfaces web",                                     short: "DIW",    folder: "Interfaces",      code: "DIW",  bg: "#0e2236", bar: "#38bdf8", fg: "#e0f2fe", presentationUnits: ["U0"] },
     nube:       { name: "Computación en la Nube",       full: "Módulo profesional optativo (Computación en la nube)",         short: "Nube",   folder: "ComputacionNube", code: "CN",   bg: "#2d1424", bar: "#f472b6", fg: "#fce7f3", presentationUnits: ["U0"] },
-    sostenib:   { name: "Sostenibilidad",               full: "Sostenibilidad aplicada al sistema productivo",                short: "Sost.",  folder: "Sostenibilidad",  code: "SOS",  bg: "#2e1719", bar: "#fb7185", fg: "#ffe4e6" },
-    ingles:     { name: "Inglés Profesional",           full: "Inglés profesional",                                           short: "Inglés", folder: "Ingles",          code: "ING",  bg: "#2c1d10", bar: "#fb923c", fg: "#ffedd5", startDate: "2026-09-16" },
+    sostenib:   { name: "Sostenibilidad",               full: "Sostenibilidad aplicada al sistema productivo",                short: "Sost.",  folder: "Sostenibilidad",  code: "SOS",  bg: "#2e1719", bar: "#fb7185", fg: "#ffe4e6", presentationUnits: ["U0"] },
+    ingles:     { name: "Inglés Profesional",           full: "Inglés profesional",                                           short: "Inglés", folder: "Ingles",          code: "ING",  bg: "#2c1d10", bar: "#fb923c", fg: "#ffedd5", startDate: "2026-09-16", presentationUnits: ["U0"] },
     digitaliz:  { name: "Digitalización",               full: "Digitalización aplicada al sector productivo",                 short: "Digit.", folder: "Digitalizacion",  code: "DIG",  bg: "#2a240e", bar: "#facc15", fg: "#fef9c3", presentationUnits: ["U0"] },
-    ipe:        { name: "IPE II",                       full: "Itinerario personal para la empleabilidad II",                 short: "IPE II", folder: "IPE2",            code: "IPE2", bg: "#141f38", bar: "#60a5fa", fg: "#dbeafe" },
+    ipe:        { name: "IPE II",                       full: "Itinerario personal para la empleabilidad II",                 short: "IPE II", folder: "IPE2",            code: "IPE2", bg: "#141f38", bar: "#60a5fa", fg: "#dbeafe", presentationUnits: ["U0"] },
     master:     { name: "Máster Data Analytics",        full: "Máster Data Analytics",                                        short: "Máster", folder: "Master",          code: "MDA",  bg: "#082433", bar: "#06b6d4", fg: "#cffafe", startDate: "2026-09-29" },
   },
 

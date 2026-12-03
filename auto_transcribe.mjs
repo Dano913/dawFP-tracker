@@ -1721,7 +1721,7 @@ async function fetchPrometeoUnitPdfs(cdp, sessionId, promotionId) {
 
     for (const mod of modList) {
       const mName = mod.title || mod.name || '';
-      if (/clases?\\s+grabadas?|grabaciones|proyecto|test|tutor[ií]a/i.test(mName)) continue;
+      if (/clases?\\s+grabadas?|grabaciones|plataforma\\s+de\\s+test|tutor[ií]a/i.test(mName)) continue;
       const uMatch = mName.match(/\\b(?:unidad|ut|ud|m[oó]dulo|tema|unit)\\s*(\\d+)\\b/i);
       if (!uMatch) continue;
       const unit = 'U' + Number(uMatch[1]);

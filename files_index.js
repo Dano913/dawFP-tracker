@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-03T01:50:09",
+  "generatedAt": "2026-12-04T16:18:06",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -60,7 +60,9 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C4DIG.md",
     "Digitalizacion/U2/U2C5DIG.md",
     "Digitalizacion/U2/pdfPROM.pdf",
+    "Digitalizacion/U3/Audio/U3C2DIG.mp3",
     "Digitalizacion/U3/U3C1DIG.md",
+    "Digitalizacion/U3/U3C2DIG.md",
     "Digitalizacion/U3/pdfPROM.pdf",
     "Digitalizacion/U4/pdfPROM.pdf",
     "Digitalizacion/U5/pdfPROM.pdf",
@@ -189,9 +191,11 @@ window.TRACKER_FILES = {
     "EntornoServidor/U4/U4CuestES.md",
     "EntornoServidor/U4/U4TemaES.md",
     "EntornoServidor/U4/pdfPROM.pdf",
+    "EntornoServidor/U5/Audio/U5C10ES.mp3",
     "EntornoServidor/U5/Audio/U5C7ES.mp3",
     "EntornoServidor/U5/Audio/U5C8ES.mp3",
     "EntornoServidor/U5/Audio/U5C9ES.mp3",
+    "EntornoServidor/U5/U5C10ES.md",
     "EntornoServidor/U5/U5C1ES.md",
     "EntornoServidor/U5/U5C2ES.md",
     "EntornoServidor/U5/U5C3ES.md",
@@ -222,6 +226,8 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C2IPE2.md",
     "IPE2/U2/U2C3IPE2.md",
     "IPE2/U2/pdfPROM.pdf",
+    "IPE2/U3/Audio/U3C1IPE2.mp3",
+    "IPE2/U3/U3C1IPE2.md",
     "IPE2/U3/pdfPROM.pdf",
     "IPE2/U4/pdfPROM.pdf",
     "IPE2/U5/pdfPROM.pdf",
@@ -796,6 +802,13 @@ window.TRACKER_FILES = {
         "seq": 9,
         "path": "EntornoServidor/U5/U5C9ES.md",
         "date": "2026-11-30"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 10,
+        "path": "EntornoServidor/U5/U5C10ES.md",
+        "date": null
       }
     ],
     "cliente": [
@@ -1391,6 +1404,13 @@ window.TRACKER_FILES = {
         "seq": 1,
         "path": "Digitalizacion/U3/U3C1DIG.md",
         "date": "2026-11-26"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "Digitalizacion/U3/U3C2DIG.md",
+        "date": "2026-12-03"
       }
     ],
     "ipe": [
@@ -1456,6 +1476,13 @@ window.TRACKER_FILES = {
         "seq": 3,
         "path": "IPE2/U2/U2C3IPE2.md",
         "date": "2026-11-26"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "IPE2/U3/U3C1IPE2.md",
+        "date": "2026-12-03"
       }
     ]
   }

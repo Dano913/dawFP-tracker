@@ -102,7 +102,7 @@ window.TRACKER_DATA = {
     { day: 4, start: "18:00", end: "19:00", subject: "ipe",        meet: "https://meet.google.com/kxq-uxht-wxj" },
     // Viernes
     { day: 5, start: "15:00", end: "16:00", subject: "servidor",   meet: "https://meet.google.com/cte-mtmk-xpa" },
-    { day: 5, start: "16:00", end: "17:00", subject: "cliente",    meet: "https://meet.google.com/cte-mtmk-xpa" },
+    { day: 5, start: "16:00", end: "17:00", subject: "cliente",    meet: "https://meet.google.com/san-tjvm-bbg" },
   ],
 
   // Clases oficiales fuera del horario habitual (p.ej. recuperaciones de festivos confirmadas en Prometeo)

@@ -1,8 +1,8 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-03T00:31:45.079Z",
-  "lastRunAt": "2026-12-02T23:15:56.738Z",
-  "lastScanAt": "2026-12-02T23:13:19.360Z",
+  "generatedAt": "2026-12-04T15:18:05.992Z",
+  "lastRunAt": "2026-12-04T12:02:03.240Z",
+  "lastScanAt": "2026-12-03T23:18:41.278Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
@@ -38,14 +38,14 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e592ecfe90be9bfae4d",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 33,
+      "localMdCount": 34,
       "localPdfCount": 11,
-      "done": 33,
+      "done": 34,
       "detected": 0,
       "pending": 0,
       "ignored": 6,
       "errors": 0,
-      "upcoming": 27
+      "upcoming": 26
     },
     "cliente": {
       "name": "Entorno Cliente",
@@ -134,14 +134,14 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ebb52d5550bd8d16f85",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 11,
+      "localMdCount": 12,
       "localPdfCount": 7,
-      "done": 11,
+      "done": 12,
       "detected": 0,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
-      "upcoming": 10
+      "upcoming": 9
     },
     "ipe": {
       "name": "IPE II",
@@ -150,17 +150,62 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8f4e52d5550bd8d16fa1",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 9,
+      "localMdCount": 10,
       "localPdfCount": 6,
-      "done": 9,
+      "done": 10,
       "detected": 0,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
-      "upcoming": 10
+      "upcoming": 9
     }
   },
   "items": [
+    {
+      "fileId": "16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7",
+      "subject": "servidor",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7/view",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C10ES.md",
+      "audioPath": "EntornoServidor/U5/Audio/U5C10ES.mp3",
+      "audioDurationSec": 458,
+      "error": "",
+      "updatedAt": "2026-12-04T12:06:41.193Z"
+    },
+    {
+      "fileId": "13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7",
+      "subject": "digitaliz",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7/view",
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Digitalizacion/U3/U3C2DIG.md",
+      "audioPath": "Digitalizacion/U3/Audio/U3C2DIG.mp3",
+      "audioDurationSec": 444,
+      "error": "",
+      "updatedAt": "2026-12-04T12:10:15.508Z"
+    },
+    {
+      "fileId": "1P5c_ria4fOZZWvvFcAH0R2vlCugturPW",
+      "subject": "ipe",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
+      "driveUrl": "https://drive.google.com/file/d/1P5c_ria4fOZZWvvFcAH0R2vlCugturPW/view",
+      "status": "done",
+      "unit": "U3",
+      "docPath": "IPE2/U3/U3C1IPE2.md",
+      "audioPath": "IPE2/U3/Audio/U3C1IPE2.mp3",
+      "audioDurationSec": 402,
+      "error": "",
+      "updatedAt": "2026-12-04T12:15:04.254Z"
+    },
     {
       "fileId": "1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF",
       "subject": "ingles",
@@ -2066,11 +2111,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "servidor",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "servidor",
       "date": "2026-12-04",
       "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
@@ -2466,11 +2506,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "digitaliz",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "digitaliz",
       "date": "2026-12-10",
       "title": "1. [10-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
     },
@@ -2513,11 +2548,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "digitaliz",
       "date": "2027-02-25",
       "title": "1. [25-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "ipe",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II"
     },
     {
       "subject": "ipe",

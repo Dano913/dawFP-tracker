@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T23:15:56.738Z",
-  "lastScanAt": "2026-12-02T23:13:19.360Z",
+  "lastRunAt": "2026-12-04T12:02:03.240Z",
+  "lastScanAt": "2026-12-03T23:18:41.278Z",
   "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
@@ -2001,6 +2001,57 @@
       "topicTitle": "Verbos Modales y Comprensión Lectora Profesional",
       "audioPath": "Ingles/U3/Audio/U3C5ING.mp3",
       "audioDurationSec": 327
+    },
+    "16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7": {
+      "subject": "servidor",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7/view",
+      "status": "done",
+      "detectedAt": "2026-12-03T23:17:08.824Z",
+      "updatedAt": "2026-12-04T12:06:41.193Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-12-03_16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7.txt",
+      "transcriptChars": 51653,
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C10ES.md",
+      "topicTitle": "Operaciones de modificación de datos con PDO (INSERT, UPDATE) y estrategias de borrado lógico vs. físico",
+      "audioPath": "EntornoServidor/U5/Audio/U5C10ES.mp3",
+      "audioDurationSec": 458
+    },
+    "13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7": {
+      "subject": "digitaliz",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7/view",
+      "status": "done",
+      "detectedAt": "2026-12-03T23:18:31.690Z",
+      "updatedAt": "2026-12-04T12:10:15.508Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-12-03_13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7.txt",
+      "transcriptChars": 39287,
+      "unit": "U3",
+      "docPath": "Digitalizacion/U3/U3C2DIG.md",
+      "topicTitle": "Modelos de procesamiento distribuido (Mist, Edge, Fog y Cloud), viabilidad económica, soberanía del dato y caso práctico de despliegue cloud",
+      "audioPath": "Digitalizacion/U3/Audio/U3C2DIG.mp3",
+      "audioDurationSec": 444
+    },
+    "1P5c_ria4fOZZWvvFcAH0R2vlCugturPW": {
+      "subject": "ipe",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
+      "driveUrl": "https://drive.google.com/file/d/1P5c_ria4fOZZWvvFcAH0R2vlCugturPW/view",
+      "status": "done",
+      "detectedAt": "2026-12-03T23:18:41.266Z",
+      "updatedAt": "2026-12-04T12:15:04.254Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ipe_2026-12-03_1P5c_ria4fOZZWvvFcAH0R2vlCugturPW.txt",
+      "transcriptChars": 52602,
+      "unit": "U3",
+      "docPath": "IPE2/U3/U3C1IPE2.md",
+      "topicTitle": "Innovación, Metodologías Emprendedoras e Intraemprendimiento",
+      "audioPath": "IPE2/U3/Audio/U3C1IPE2.mp3",
+      "audioDurationSec": 402
     }
   },
   "upcoming": [
@@ -2043,11 +2094,6 @@
       "subject": "nube",
       "date": "2027-02-22",
       "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
-    },
-    {
-      "subject": "servidor",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
     {
       "subject": "servidor",
@@ -2446,11 +2492,6 @@
     },
     {
       "subject": "digitaliz",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "digitaliz",
       "date": "2026-12-10",
       "title": "1. [10-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
     },
@@ -2493,11 +2534,6 @@
       "subject": "digitaliz",
       "date": "2027-02-25",
       "title": "1. [25-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "ipe",
-      "date": "2026-12-03",
-      "title": "1. [03-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II"
     },
     {
       "subject": "ipe",

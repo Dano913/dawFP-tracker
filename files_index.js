@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-06T21:01:18",
+  "generatedAt": "2026-12-06T21:06:54",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -57,6 +57,7 @@ window.TRACKER_FILES = {
     "Digitalizacion/U1/U1C2DIG.md",
     "Digitalizacion/U1/U1C3DIG.md",
     "Digitalizacion/U1/U1C4DIG.md",
+    "Digitalizacion/U1/U1CuestDIG.md",
     "Digitalizacion/U1/U1TemaDIG.md",
     "Digitalizacion/U1/pdfPROM.pdf",
     "Digitalizacion/U2/U2C1DIG.md",
@@ -64,6 +65,7 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C3DIG.md",
     "Digitalizacion/U2/U2C4DIG.md",
     "Digitalizacion/U2/U2C5DIG.md",
+    "Digitalizacion/U2/U2CuestDIG.md",
     "Digitalizacion/U2/U2TemaDIG.md",
     "Digitalizacion/U2/pdfPROM.pdf",
     "Digitalizacion/U3/Audio/U3C2DIG.mp3",
@@ -247,6 +249,7 @@ window.TRACKER_FILES = {
     "Ingles/U1/U1C1ING.md",
     "Ingles/U1/U1C2ING.md",
     "Ingles/U1/U1C3ING.md",
+    "Ingles/U1/U1CuestING.md",
     "Ingles/U1/U1TemaING.md",
     "Ingles/U1/pdfPROM.pdf",
     "Ingles/U2/Audio/U2C1ING.mp3",
@@ -255,6 +258,7 @@ window.TRACKER_FILES = {
     "Ingles/U2/U2C1ING.md",
     "Ingles/U2/U2C2ING.md",
     "Ingles/U2/U2C3ING.md",
+    "Ingles/U2/U2CuestING.md",
     "Ingles/U2/U2TemaING.md",
     "Ingles/U2/pdfPROM.pdf",
     "Ingles/U3/Audio/U3C1ING.mp3",
@@ -267,6 +271,7 @@ window.TRACKER_FILES = {
     "Ingles/U3/U3C3ING.md",
     "Ingles/U3/U3C4ING.md",
     "Ingles/U3/U3C5ING.md",
+    "Ingles/U3/U3CuestING.md",
     "Ingles/U3/U3TemaING.md",
     "Ingles/U3/pdfPROM.pdf",
     "Ingles/U4/Audio/U4C1ING.mp3",

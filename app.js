@@ -1635,7 +1635,7 @@
       const unitCons = window.TRACKER_QUIZ && /^U\d+$/i.test(item.unitId) && !isPresUnit
         ? window.TRACKER_QUIZ.getUnitConsolidation(item.subject, item.unitId)
         : null;
-      const canGenUnitQuiz = Boolean(isBridgeLocal && !isPresUnit && /^U\d+$/i.test(item.unitId) && item.subject !== "master" && (n > 0 || uDocs.temario));
+      const canGenUnitQuiz = Boolean(!isPresUnit && /^U\d+$/i.test(item.unitId) && item.subject !== "master" && (n > 0 || uDocs.temario));
 
       if (uDocs.temario || uDocs.pdf || qCounts.total > 0 || actCount > 0 || canGenUnitQuiz || (unitCons && unitCons.indexK !== null)) {
         const docsRow = document.createElement("div");
@@ -2431,7 +2431,7 @@
 
             const fActs = document.createElement("div");
             fActs.className = "vault-file-actions";
-            if (isBridge && !u.isPresentation && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
+            if (!u.isPresentation && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
               const qClsBtn = document.createElement("button");
               qClsBtn.type = "button";
               qClsBtn.className = "vault-mini-btn";

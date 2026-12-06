@@ -2697,11 +2697,9 @@
       const genBtn = document.createElement("button");
       genBtn.type = "button";
       genBtn.className = "btn btn-sm btn-primary";
-      genBtn.disabled = qui.generatingQuiz || !isBridge;
+      genBtn.disabled = qui.generatingQuiz;
       genBtn.textContent = qui.generatingQuiz ? "⏳ Generando con Gemini..." : `✨ ${formatQuizActionLabel(unitCompleted, "unit")}`;
-      genBtn.title = isBridge
-        ? "Genera un cuestionario NUEVO de 30 preguntas con Gemini a partir de tus apuntes/temario"
-        : "Conecta desde el servidor local para generar cuestionarios con IA";
+      genBtn.title = "Genera un cuestionario NUEVO de 30 preguntas con Gemini a partir de tus apuntes/temario";
       genBtn.addEventListener("click", () => generateAndLaunchQuiz({ scope: "unit", subject, unit: unitId, mode: "exam" }));
       acts.appendChild(genBtn);
       card.appendChild(acts);

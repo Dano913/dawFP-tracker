@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-07T00:15:24",
+  "generatedAt": "2026-12-07T00:20:37",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -338,6 +338,7 @@ window.TRACKER_FILES = {
     "Sostenibilidad/U1/U1C2SOS.md",
     "Sostenibilidad/U1/U1C3SOS.md",
     "Sostenibilidad/U1/U1C4SOS.md",
+    "Sostenibilidad/U1/U1CuestSOS.md",
     "Sostenibilidad/U1/U1TemaSOS.md",
     "Sostenibilidad/U1/pdfPROM.pdf",
     "Sostenibilidad/U2/U2C1SOS.md",

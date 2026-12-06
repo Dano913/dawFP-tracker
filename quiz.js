@@ -17,12 +17,15 @@
 
   // Volatile UI state
   const qui = {
-    view: "setup", // setup | active | results | history | mistakes
+    view: "setup", // setup | active | results | history | mistakes | consolidation
     sources: { daw2: true, exalumno: true, custom: true },
     selectedSubjects: [], // subject keys
     // moduleCounts[moduleKey] = number of selected questions
     moduleCounts: {},
     mode: "practice", // practice | exam
+    evalTypeSetup: "auto", // auto | kahoot | exalumno | ai_unit | ai_class
+    consolidationSubject: "ALL",
+    generatingQuiz: false,
     mistakesMode: "exam", // practice | exam
     mistakesSubject: "ALL",
     mistakesLimit: 0, // 0 = all
@@ -31,9 +34,372 @@
     navigatorOpen: false,
     navOnlyUnanswered: false,
     reviewFilter: "ALL", // ALL | WRONG | CORRECT | FAV
-    activeRun: null, // { id, title, mode, subjectKeys, unitId, questions, currentIndex, answers, elapsed, startedAt }
+    activeRun: null, // { id, title, mode, subjectKeys, unitId, classDoc, evalType, quizVersionId, attemptNumber, questions, currentIndex, answers, elapsed, startedAt }
     lastResult: null,
   };
+
+  // ==================== INDICE K (CONSOLIDACIÓN DE CONOCIMIENTOS) ====================
+  const EVAL_TYPES = {
+    kahoot:   { key: "kahoot",   label: "Kahoot del profesor",             short: "Kahoot",    weight: 1.00, isGlobal: true,  color: "#f472b6" },
+    ai_unit:  { key: "ai_unit",  label: "Examen IA de unidad (30 preg.)",  short: "IA Unidad", weight: 0.90, isGlobal: true,  color: "#a78bfa" },
+    exalumno: { key: "exalumno", label: "Examen de exalumno",              short: "Exalumno",  weight: 0.70, isGlobal: true,  color: "#38bdf8" },
+    ai_class: { key: "ai_class", label: "Examen IA de clase (10 preg.)",   short: "IA Clase",  weight: 0.30, isGlobal: false, color: "#2dd4bf" },
+  };
+
+  function getAttemptMultiplier(attemptNum) {
+    const n = Math.max(1, Number(attemptNum) || 1);
+    if (n === 1) return 1.00;
+    if (n === 2) return 0.50;
+    if (n === 3) return 0.25;
+    return 0.15;
+  }
+
+  function getAgeFactor(dateIso, nowMs = Date.now()) {
+    const ts = Date.parse(dateIso || "");
+    if (!Number.isFinite(ts)) return 1.00;
+    const days = Math.max(0, (nowMs - ts) / 86400000);
+    if (days <= 7) return 1.00;
+    if (days <= 14) return 0.90;
+    if (days <= 30) return 0.75;
+    if (days <= 60) return 0.60;
+    return Math.max(0.35, Number((0.60 * Math.pow(0.85, (days - 60) / 30)).toFixed(2)));
+  }
+
+  function inferEvalType(rec) {
+    if (rec?.evalType && EVAL_TYPES[rec.evalType]) return rec.evalType;
+    const ttl = String(rec?.title || "").toLowerCase();
+    if (ttl.includes("kahoot")) return "kahoot";
+    const details = Array.isArray(rec?.details) ? rec.details : [];
+    const sources = new Set(details.map((d) => d?.q?.source).filter(Boolean));
+    if (sources.size === 1 && sources.has("exalumno")) return "exalumno";
+    if (rec?.classDoc) return "ai_class";
+    if ((rec?.total || 0) <= 12 && !ttl.includes("unidad")) return "ai_class";
+    return "ai_unit";
+  }
+
+  function formatQuizActionLabel(completedCount, scope) {
+    const n = Math.max(0, Number(completedCount) || 0);
+    const ordinals = ["primer", "segundo", "tercer", "cuarto"];
+    const suffix = scope === "class" ? "de clase" : "de la unidad";
+    if (n < ordinals.length) {
+      return `Realizar ${ordinals[n]} cuestionario ${suffix}`;
+    }
+    return `Realizar cuestionario ${n + 1}`;
+  }
+
+  function countCompletedForTarget({ subject, unitId = "", classDoc = "", evalType = null }) {
+    const normUnit = String(unitId || "").toUpperCase();
+    const normClass = String(classDoc || "");
+    return qState.history.filter((r) => {
+      const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
+      if (sKeys.length !== 1 || sKeys[0] !== subject) return false;
+      if (normUnit && String(r.unitId || "").toUpperCase() !== normUnit) return false;
+      if (evalType && inferEvalType(r) !== evalType) return false;
+      if (normClass) return String(r.classDoc || "") === normClass;
+      return true;
+    }).length;
+  }
+
+  function collectPreviousQuestionStems({ subject, unitId = "", classDoc = "" }) {
+    const normUnit = String(unitId || "").toUpperCase();
+    const normClass = String(classDoc || "");
+    const stems = [];
+    for (const r of qState.history) {
+      const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
+      if (!sKeys.includes(subject)) continue;
+      if (normUnit && String(r.unitId || "").toUpperCase() !== normUnit) continue;
+      if (normClass && String(r.classDoc || "") !== normClass) continue;
+      for (const d of (r.details || [])) {
+        if (d?.q?.q) stems.push(d.q.q);
+      }
+    }
+    return stems;
+  }
+
+  function computeUnitConsolidation(subject, unitId, historyList = qState.history, nowMs = Date.now()) {
+    const normUnit = String(unitId || "").toUpperCase();
+    const matching = (historyList || [])
+      .filter((r) => {
+        const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
+        return sKeys.length === 1 && sKeys[0] === subject && String(r.unitId || "").toUpperCase() === normUnit;
+      })
+      .sort((a, b) => Date.parse(a.date || 0) - Date.parse(b.date || 0));
+
+    if (matching.length === 0) {
+      return {
+        subject,
+        unitId: normUnit,
+        count: 0,
+        indexK: null,
+        level: { key: "none", label: "Sin evaluar", color: "#94a3b8" },
+        confidence: { label: "Sin datos", color: "#64748b", note: "Aún no hay evaluaciones completadas" },
+        distinctModalities: 0,
+        modalities: [],
+        hasGlobalUnitExam: false,
+        solidGlobalResults: false,
+        pendingConditions: [],
+        recommendations: ["Realiza el primer cuestionario de la unidad para iniciar el seguimiento."],
+        evaluations: [],
+      };
+    }
+
+    const bucketCounts = new Map();
+    const modalities = new Set();
+    let weightedSum = 0;
+    let totalWeight = 0;
+    let globalSum = 0;
+    let globalCount = 0;
+    const evaluations = [];
+    const grades100 = [];
+
+    for (const r of matching) {
+      const eType = inferEvalType(r);
+      const tInfo = EVAL_TYPES[eType] || EVAL_TYPES.ai_unit;
+      const bucketKey = `${eType}__${r.classDoc || ""}`;
+      const attemptNum = (bucketCounts.get(bucketKey) || 0) + 1;
+      bucketCounts.set(bucketKey, attemptNum);
+
+      const repeatMult = getAttemptMultiplier(attemptNum);
+      const ageFactor = getAgeFactor(r.date, nowMs);
+      const effWeight = tInfo.weight * repeatMult * ageFactor;
+      const g100 = Math.max(0, Math.min(100, Number(r.grade10 || 0) * 10));
+
+      weightedSum += g100 * effWeight;
+      totalWeight += effWeight;
+      modalities.add(eType);
+      grades100.push(g100);
+
+      if (tInfo.isGlobal) {
+        globalSum += g100;
+        globalCount++;
+      }
+
+      evaluations.push({
+        id: r.id,
+        date: r.date,
+        title: r.title,
+        evalType: eType,
+        typeInfo: tInfo,
+        attemptNum,
+        repeatMult,
+        ageFactor,
+        effWeight: Number(effWeight.toFixed(3)),
+        grade10: Number(r.grade10 || 0),
+        grade100: Number(g100.toFixed(1)),
+      });
+    }
+
+    const indexK = totalWeight > 0 ? Number((weightedSum / totalWeight).toFixed(1)) : 0;
+    const distinctEvals = matching.length;
+    const distinctModalities = modalities.size;
+    const hasGlobalUnitExam = globalCount > 0;
+    const globalAvg = globalCount > 0 ? globalSum / globalCount : 0;
+    const solidGlobalResults = globalCount > 0 && globalAvg >= 80;
+
+    // Knowledge level with Section 6 additional conditions
+    const pendingConditions = [];
+    let level;
+    const meetsConsolidated = indexK >= 75 && distinctEvals >= 3 && distinctModalities >= 2 && hasGlobalUnitExam;
+    const meetsMastery = indexK >= 90 && distinctEvals >= 5 && distinctModalities >= 2 && solidGlobalResults;
+
+    if (meetsMastery) {
+      level = { key: "dominio", label: "Dominio", color: "#38bdf8" };
+    } else if (meetsConsolidated) {
+      level = { key: "consolidado", label: "Consolidado", color: "#34d399" };
+      if (indexK >= 90) {
+        if (distinctEvals < 5) pendingConditions.push(`Faltan ${5 - distinctEvals} evaluaciones para Dominio`);
+        if (!solidGlobalResults) pendingConditions.push("Necesita media ≥ 8,0 en exámenes globales para Dominio");
+      }
+    } else if (indexK >= 60) {
+      level = { key: "funcional", label: "Funcional", color: "#fbbf24" };
+      if (indexK >= 75) {
+        if (distinctEvals < 3) pendingConditions.push(`Faltan ${3 - distinctEvals} eval. para Consolidado`);
+        if (distinctModalities < 2) pendingConditions.push("Usa al menos 2 modalidades para Consolidado");
+        if (!hasGlobalUnitExam) pendingConditions.push("Falta 1 examen global de unidad para Consolidado");
+      }
+    } else if (indexK >= 40) {
+      level = { key: "desarrollo", label: "En desarrollo", color: "#fb923c" };
+    } else {
+      level = { key: "inicial", label: "Inicial", color: "#fb7185" };
+    }
+
+    // Section 7 Independent Confidence Indicator
+    const confLevels = [
+      { idx: 0, label: "Muy baja", color: "#fb7185" },
+      { idx: 1, label: "Baja",     color: "#fb923c" },
+      { idx: 2, label: "Media",    color: "#fbbf24" },
+      { idx: 3, label: "Alta",     color: "#34d399" },
+      { idx: 4, label: "Muy alta", color: "#38bdf8" },
+    ];
+    let cIdx = distinctEvals >= 8 ? 4 : distinctEvals >= 5 ? 3 : distinctEvals >= 3 ? 2 : distinctEvals === 2 ? 1 : 0;
+    const confNotes = [];
+    if (distinctModalities < 2 && cIdx > 2) {
+      cIdx = 2;
+      confNotes.push("1 sola modalidad");
+    }
+    const latestTs = Date.parse(matching[matching.length - 1].date || 0);
+    const daysSinceLast = Number.isFinite(latestTs) ? Math.floor((nowMs - latestTs) / 86400000) : 0;
+    if (daysSinceLast > 30 && cIdx > 0) {
+      cIdx = Math.max(0, cIdx - 1);
+      confNotes.push(`última eval. hace ${daysSinceLast} días`);
+    }
+    const confidence = { ...confLevels[cIdx], note: confNotes.join(" · ") };
+
+    // Section 9 Smart Recommendations
+    const recommendations = [];
+    const maxG = Math.max(...grades100);
+    const minG = Math.min(...grades100);
+    if (indexK < 60) {
+      recommendations.push("Necesita repaso del temario antes de hacer nuevos exámenes.");
+    }
+    if (grades100.length >= 2 && (maxG - minG) >= 25) {
+      recommendations.push("Resultados inestables entre intentos: refuerza los bloques fallados.");
+    }
+    if (maxG >= 80 && !meetsConsolidated && distinctEvals < 3) {
+      recommendations.push("Buena nota puntual, pero aún no consolidada: realiza más evaluaciones.");
+    }
+    if (distinctModalities < 2) {
+      recommendations.push("Combina otra modalidad (p. ej. IA de unidad + exalumno o Kahoot) para subir confianza.");
+    }
+    if (daysSinceLast > 21) {
+      recommendations.push(`Hace ${daysSinceLast} días sin evaluar esta unidad: conviene un repaso.`);
+    }
+    if (recommendations.length === 0) {
+      recommendations.push("Conocimiento estable y bien respaldado. Mantén repasos periódicos.");
+    }
+
+    return {
+      subject,
+      unitId: normUnit,
+      count: distinctEvals,
+      indexK,
+      level,
+      confidence,
+      distinctModalities,
+      modalities: Array.from(modalities),
+      hasGlobalUnitExam,
+      solidGlobalResults,
+      pendingConditions,
+      recommendations,
+      daysSinceLast,
+      evaluations,
+    };
+  }
+
+  async function generateAndLaunchQuiz({ scope = "unit", subject, unit, classDoc = "", mode = "exam" }) {
+    const isBridge = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
+    if (!isBridge) {
+      hooks.showToast("Conecta desde el servidor local (PC o Tailscale) para generar cuestionarios con IA.");
+      return false;
+    }
+    if (qui.generatingQuiz) {
+      hooks.showToast("Ya se está generando un cuestionario con Gemini, espera unos segundos...");
+      return false;
+    }
+    const evalType = scope === "class" ? "ai_class" : "ai_unit";
+    const completed = countCompletedForTarget({ subject, unitId: unit, classDoc, evalType });
+    const attemptNumber = completed + 1;
+    const previousQuestions = collectPreviousQuestionStems({ subject, unitId: unit, classDoc });
+
+    qui.generatingQuiz = true;
+    const targetDesc = scope === "class"
+      ? `${classDoc.split("/").pop()} (10 preg.)`
+      : `${unit} (30 preg.)`;
+    hooks.showToast(`✨ Generando cuestionario #${attemptNumber} de ${targetDesc} con Gemini...`);
+    render();
+
+    try {
+      const resp = await fetch("/api/generate-quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scope,
+          subject,
+          unit,
+          classDoc,
+          attemptNumber,
+          previousQuestions,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error(data.error || "Error generando el cuestionario con Gemini");
+      }
+      qui.generatingQuiz = false;
+      hooks.switchToQuizTab();
+      startTestRun({
+        questions: data.questions,
+        mode,
+        title: data.title,
+        subjectKeys: [subject],
+        unitId: unit,
+        classDoc,
+        evalType,
+        quizVersionId: data.quizId,
+        attemptNumber,
+        skipShuffle: true, // Preserves exact balanced A/B/C/D distribution
+      });
+      hooks.showToast(`✓ ${data.questions.length} preguntas generadas (${data.model}) · Intento #${attemptNumber}`);
+      return true;
+    } catch (err) {
+      qui.generatingQuiz = false;
+      hooks.showToast(`✗ ${err.message}`);
+      render();
+      return false;
+    }
+  }
+
+  function recordTeacherKahoot({ subject, unitId, title, correct, wrong, unanswered = 0 }) {
+    const c = Math.max(0, Number(correct) || 0);
+    const w = Math.max(0, Number(wrong) || 0);
+    const b = Math.max(0, Number(unanswered) || 0);
+    const total = c + w + b;
+    if (total <= 0) {
+      hooks.showToast("Introduce al menos 1 pregunta válida para el Kahoot");
+      return false;
+    }
+    const penaltyRaw = w * 0.3;
+    const netRaw = c - penaltyRaw;
+    const grade10 = Number(Math.max(0, (netRaw / total) * 10).toFixed(2));
+    const pct = Math.max(0, Math.round((netRaw / total) * 100));
+    const attemptNumber = countCompletedForTarget({ subject, unitId, evalType: "kahoot" }) + 1;
+    const repeatMult = getAttemptMultiplier(attemptNumber);
+    const effWeight = Number((EVAL_TYPES.kahoot.weight * repeatMult * 1.0).toFixed(3));
+
+    const record = {
+      id: `kahoot_${Date.now()}`,
+      date: new Date().toISOString(),
+      title: title?.trim() || `Kahoot del profesor · ${unitId} (#${attemptNumber})`,
+      mode: "exam",
+      subjectKeys: [subject],
+      unitId: String(unitId || "").toUpperCase(),
+      classDoc: "",
+      evalType: "kahoot",
+      quizVersionId: `kahoot_${subject}_${unitId}_${attemptNumber}`,
+      attemptNumber,
+      repeatMult,
+      effectiveWeight: effWeight,
+      score: c,
+      wrong: w,
+      unanswered: b,
+      total,
+      pointsCorrect: c,
+      penalty: Number(penaltyRaw.toFixed(2)),
+      netScore: Number(netRaw.toFixed(2)),
+      pct,
+      grade10,
+      duration: 0,
+      clearedCount: 0,
+      details: [],
+    };
+    qState.history.unshift(record);
+    const cons = computeUnitConsolidation(subject, record.unitId);
+    record.indexKAfter = cons.indexK;
+    record.levelAfter = cons.level.label;
+    saveQuizState();
+    hooks.showToast(`✓ Kahoot registrado (${grade10.toFixed(2)}/10) · Índice K ${record.unitId}: ${cons.indexK}`);
+    return true;
+  }
 
   function loadQuizState() {
     try {
@@ -192,21 +558,45 @@
     });
   }
 
-  function startTestRun({ questions, mode, title, subjectKeys, unitId = "" }) {
+  function startTestRun({
+    questions,
+    mode,
+    title,
+    subjectKeys,
+    unitId = "",
+    classDoc = "",
+    evalType = null,
+    quizVersionId = "",
+    attemptNumber = null,
+    skipShuffle = false,
+  }) {
     if (!questions || questions.length === 0) {
       hooks.showToast("Selecciona al menos 1 pregunta para empezar");
       return;
     }
-    const prepared = buildRunQuestions(questions, {
-      shuffleQ: qui.shuffleQuestions,
-      shuffleOpts: qui.shuffleOptions,
-    });
+    const prepared = skipShuffle
+      ? [...questions]
+      : buildRunQuestions(questions, {
+          shuffleQ: qui.shuffleQuestions,
+          shuffleOpts: qui.shuffleOptions,
+        });
+    const sKeys = subjectKeys || Array.from(new Set(prepared.map((q) => q.subject)));
+    const resolvedType = evalType && EVAL_TYPES[evalType]
+      ? evalType
+      : (qui.evalTypeSetup !== "auto" && EVAL_TYPES[qui.evalTypeSetup]
+          ? qui.evalTypeSetup
+          : inferEvalType({ title, classDoc, total: prepared.length, details: prepared.map((q) => ({ q })) }));
+
     qui.activeRun = {
       id: `run_${Date.now()}`,
       title: title || "Test personalizado",
       mode: mode || qui.mode,
-      subjectKeys: subjectKeys || Array.from(new Set(prepared.map((q) => q.subject))),
+      subjectKeys: sKeys,
       unitId,
+      classDoc,
+      evalType: resolvedType,
+      quizVersionId: quizVersionId || `ver_${Date.now().toString(36)}`,
+      attemptNumber,
       questions: prepared,
       currentIndex: 0,
       answers: {}, // { [questionId]: selectedIdx }
@@ -265,6 +655,15 @@
     const grade10 = Number(gradeRaw.toFixed(2));
     const pct = total > 0 ? Math.max(0, Math.round((netRaw / total) * 100)) : 0;
 
+    const evalType = run.evalType && EVAL_TYPES[run.evalType] ? run.evalType : inferEvalType({ title: run.title, classDoc: run.classDoc, total, details });
+    const tInfo = EVAL_TYPES[evalType] || EVAL_TYPES.ai_unit;
+    const singleSubj = run.subjectKeys && run.subjectKeys.length === 1 ? run.subjectKeys[0] : "";
+    const attemptNumber = singleSubj && run.unitId
+      ? countCompletedForTarget({ subject: singleSubj, unitId: run.unitId, classDoc: run.classDoc || "", evalType }) + 1
+      : (run.attemptNumber || 1);
+    const repeatMult = getAttemptMultiplier(attemptNumber);
+    const effectiveWeight = Number((tInfo.weight * repeatMult * 1.0).toFixed(3));
+
     const record = {
       id: run.id,
       date: new Date().toISOString(),
@@ -272,6 +671,12 @@
       mode: run.mode,
       subjectKeys: run.subjectKeys,
       unitId: run.unitId || "",
+      classDoc: run.classDoc || "",
+      evalType,
+      quizVersionId: run.quizVersionId || run.id,
+      attemptNumber,
+      repeatMult,
+      effectiveWeight,
       score: correct,
       wrong,
       unanswered,
@@ -287,7 +692,12 @@
     };
 
     qState.history.unshift(record);
-    if (qState.history.length > 50) qState.history = qState.history.slice(0, 50);
+    if (qState.history.length > 500) qState.history = qState.history.slice(0, 500);
+    if (singleSubj && run.unitId) {
+      const cons = computeUnitConsolidation(singleSubj, run.unitId);
+      record.indexKAfter = cons.indexK;
+      record.levelAfter = cons.level.label;
+    }
     qState.pending = null;
     saveQuizState();
 
@@ -498,6 +908,17 @@
     btnImport.textContent = "📥 Importar JSON";
     btnImport.addEventListener("click", openImportModal);
     rightQuick.appendChild(btnImport);
+
+    const btnCons = document.createElement("button");
+    btnCons.type = "button";
+    btnCons.className = "btn btn-sm btn-primary";
+    btnCons.textContent = "📊 Índice K";
+    btnCons.title = "Ver consolidación de conocimientos por unidad, recomendaciones y generar cuestionarios IA";
+    btnCons.addEventListener("click", () => {
+      qui.view = "consolidation";
+      render();
+    });
+    rightQuick.appendChild(btnCons);
 
     const btnHist = document.createElement("button");
     btnHist.type = "button";
@@ -1224,6 +1645,17 @@
     pills.appendChild(mkP(`○ En blanco: ${record.unanswered || 0} (0 pts)`, "#fbbf24"));
     pills.appendChild(mkP(`⚖ Neta: ${netVal.toFixed(2)}/${record.total}`, "#a78bfa"));
     pills.appendChild(mkP(`🎓 Nota: ${gradeVal.toFixed(2)}/10`, passed ? "#34d399" : "#fb7185"));
+    const resType = EVAL_TYPES[inferEvalType(record)] || EVAL_TYPES.ai_unit;
+    const resAtt = record.attemptNumber || 1;
+    const resMult = typeof record.repeatMult === "number" ? record.repeatMult : getAttemptMultiplier(resAtt);
+    const resEff = typeof record.effectiveWeight === "number" ? record.effectiveWeight : Number((resType.weight * resMult).toFixed(2));
+    pills.appendChild(mkP(`🏷 ${resType.short} · #${resAtt} (×${resMult.toFixed(2)}) · Peso ${resEff.toFixed(2)}`, resType.color));
+    if (record.subjectKeys?.length === 1 && record.unitId) {
+      const consNow = computeUnitConsolidation(record.subjectKeys[0], record.unitId);
+      if (consNow.indexK !== null) {
+        pills.appendChild(mkP(`📊 Índice K ${record.unitId}: ${consNow.indexK} (${consNow.level.label} · Confianza ${consNow.confidence.label})`, consNow.level.color));
+      }
+    }
     if (record.clearedCount > 0) pills.appendChild(mkP(`🧹 ${record.clearedCount} borradas de falladas`, "#38bdf8"));
     hero.appendChild(pills);
 
@@ -1506,10 +1938,15 @@
       const ttl = document.createElement("strong");
       ttl.textContent = r.title;
       const dt = new Date(r.date);
+      const rType = EVAL_TYPES[inferEvalType(r)] || EVAL_TYPES.ai_unit;
+      const rAtt = r.attemptNumber || 1;
+      const rMult = typeof r.repeatMult === "number" ? r.repeatMult : getAttemptMultiplier(rAtt);
+      const rAge = getAgeFactor(r.date);
+      const rEff = Number((rType.weight * rMult * rAge).toFixed(2));
       const sub = document.createElement("div");
       sub.style.fontSize = "0.78rem";
       sub.style.color = "#94a3b8";
-      sub.textContent = `${dt.toLocaleDateString("es-ES")} ${dt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · ${r.mode === "exam" ? "Examen" : "Práctica"} · ${formatDuration(r.duration)}`;
+      sub.textContent = `${dt.toLocaleDateString("es-ES")} ${dt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · ${rType.short} · Intento #${rAtt} (×${rMult.toFixed(2)}) · Peso ${rEff.toFixed(2)}${typeof r.indexKAfter === "number" ? ` · K=${r.indexKAfter}` : ""}`;
       l.appendChild(ttl);
       l.appendChild(sub);
 
@@ -2043,6 +2480,245 @@
     });
   }
 
+  // ==================== RENDER: CONSOLIDATION (INDICE K) ====================
+  function renderConsolidation(root) {
+    const subjects = hooks.getSubjects();
+    const daw2Keys = Object.keys(subjects).filter((k) => k !== "master");
+    const filesIdx = window.TRACKER_FILES_INDEX || { files: [] };
+    const isBridge = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
+
+    const wrap = document.createElement("div");
+    wrap.className = "quiz-results-wrap";
+
+    // Header
+    const head = document.createElement("div");
+    head.className = "quiz-subhead";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "btn btn-sm btn-ghost";
+    back.textContent = "← Volver a Tests";
+    back.addEventListener("click", () => {
+      qui.view = "setup";
+      render();
+    });
+    const h2 = document.createElement("h2");
+    h2.textContent = "📊 Consolidación de Conocimientos (Índice K)";
+    const histBtn = document.createElement("button");
+    histBtn.type = "button";
+    histBtn.className = "btn btn-sm btn-ghost";
+    histBtn.textContent = `📜 Historial (${qState.history.length})`;
+    histBtn.addEventListener("click", () => {
+      qui.view = "history";
+      render();
+    });
+    head.appendChild(back);
+    head.appendChild(h2);
+    head.appendChild(histBtn);
+    wrap.appendChild(head);
+
+    // Discover all non-presentation units with notes or evaluations
+    const unitEntries = [];
+    for (const sKey of daw2Keys) {
+      const subj = subjects[sKey];
+      const presSet = new Set((subj.presentationUnits || []).map((x) => x.toUpperCase()));
+      const unitSet = new Set();
+      const prefix = `${subj.folder}/`;
+      for (const f of (filesIdx.files || [])) {
+        if (!f.startsWith(prefix)) continue;
+        const parts = f.slice(prefix.length).split("/");
+        if (parts.length === 2 && /^U\d+$/i.test(parts[0]) && parts[1].toLowerCase().endsWith(".md")) {
+          const u = parts[0].toUpperCase();
+          if (!presSet.has(u)) unitSet.add(u);
+        }
+      }
+      for (const r of qState.history) {
+        if (r.subjectKeys?.length === 1 && r.subjectKeys[0] === sKey && /^U\d+$/i.test(r.unitId || "")) {
+          const u = r.unitId.toUpperCase();
+          if (!presSet.has(u)) unitSet.add(u);
+        }
+      }
+      const sortedUnits = Array.from(unitSet).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+      for (const uId of sortedUnits) {
+        unitEntries.push({
+          subject: sKey,
+          subj,
+          unitId: uId,
+          cons: computeUnitConsolidation(sKey, uId),
+        });
+      }
+    }
+
+    const evaluated = unitEntries.filter((e) => e.cons.indexK !== null);
+    const avgK = evaluated.length
+      ? (evaluated.reduce((a, e) => a + e.cons.indexK, 0) / evaluated.length).toFixed(1)
+      : "—";
+    const consolidatedCount = evaluated.filter((e) => ["consolidado", "dominio"].includes(e.cons.level.key)).length;
+    const alertCount = evaluated.filter((e) => e.cons.indexK < 60 || (e.cons.daysSinceLast || 0) > 21).length;
+
+    // Top KPIs
+    const kpi = document.createElement("div");
+    kpi.className = "kpi-grid";
+    const mkK = (title, val, col) => {
+      const c = document.createElement("div");
+      c.className = "kpi-card";
+      c.style.cursor = "default";
+      c.innerHTML = `<div class="kpi-title">${title}</div><div class="kpi-value" style="color:${col}">${val}</div>`;
+      return c;
+    };
+    kpi.appendChild(mkK("Unidades con apuntes", `${evaluated.length}/${unitEntries.length} eval.`, "#38bdf8"));
+    kpi.appendChild(mkK("Índice K medio", avgK === "—" ? "—" : `${avgK}/100`, "#a78bfa"));
+    kpi.appendChild(mkK("Consolidadas / Dominio", String(consolidatedCount), "#34d399"));
+    kpi.appendChild(mkK("Necesitan repaso", String(alertCount), alertCount > 0 ? "#fb7185" : "#34d399"));
+    wrap.appendChild(kpi);
+
+    // Quick collapsible form to register a Teacher Kahoot (weight 1.00)
+    const kahootDet = document.createElement("details");
+    kahootDet.className = "kons-kahoot-box";
+    kahootDet.innerHTML = `<summary>🏆 Registrar Kahoot del profesor (peso 100% en Índice K)</summary>`;
+    const kf = document.createElement("form");
+    kf.className = "kons-kahoot-form";
+    const subjOpts = daw2Keys.map((k) => `<option value="${k}">${subjects[k].name}</option>`).join("");
+    const unitOpts = ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10", "U11"].map((u) => `<option value="${u}">${u}</option>`).join("");
+    kf.innerHTML = `
+      <select name="subject" class="reason-select">${subjOpts}</select>
+      <select name="unitId" class="reason-select">${unitOpts}</select>
+      <input name="correct" type="number" min="0" max="100" placeholder="Aciertos" required class="search-input" style="max-width:110px" />
+      <input name="wrong" type="number" min="0" max="100" value="0" placeholder="Fallos" required class="search-input" style="max-width:100px" />
+      <input name="unanswered" type="number" min="0" max="100" value="0" placeholder="Blancos" class="search-input" style="max-width:100px" />
+      <button type="submit" class="btn btn-sm btn-primary">Guardar Kahoot</button>
+    `;
+    kf.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(kf);
+      const ok = recordTeacherKahoot({
+        subject: fd.get("subject"),
+        unitId: fd.get("unitId"),
+        correct: fd.get("correct"),
+        wrong: fd.get("wrong"),
+        unanswered: fd.get("unanswered"),
+      });
+      if (ok) render();
+    });
+    kahootDet.appendChild(kf);
+    wrap.appendChild(kahootDet);
+
+    // Subject filter strip
+    const chipRow = document.createElement("div");
+    chipRow.className = "subject-chips";
+    chipRow.style.margin = "12px 0";
+    const mkChip = (key, label) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (qui.consolidationSubject === key ? " active" : "");
+      b.textContent = label;
+      b.addEventListener("click", () => {
+        qui.consolidationSubject = key;
+        render();
+      });
+      return b;
+    };
+    chipRow.appendChild(mkChip("ALL", "Todas"));
+    for (const k of daw2Keys) chipRow.appendChild(mkChip(k, subjects[k].short));
+    wrap.appendChild(chipRow);
+
+    // Per-unit cards
+    const filtered = unitEntries.filter((e) => qui.consolidationSubject === "ALL" || e.subject === qui.consolidationSubject);
+    const grid = document.createElement("div");
+    grid.className = "kons-grid";
+
+    for (const item of filtered) {
+      const { subject, subj, unitId, cons } = item;
+      const card = document.createElement("div");
+      card.className = "kons-card";
+      card.style.borderLeftColor = subj.bar;
+
+      const top = document.createElement("div");
+      top.className = "kons-card-top";
+      top.innerHTML = `
+        <div>
+          <span class="subj-tag" style="background:${subj.bg};color:${subj.fg};border:1px solid ${subj.bar}55">${subj.short}</span>
+          <strong style="margin-left:6px">${unitId}</strong>
+        </div>
+        <div class="kons-score-wrap">
+          <strong class="kons-k-val" style="color:${cons.level.color}">${cons.indexK !== null ? `K ${cons.indexK}` : "Sin eval."}</strong>
+          <span class="vault-pill" style="color:${cons.level.color};border-color:${cons.level.color}55">${cons.level.label}</span>
+        </div>
+      `;
+      card.appendChild(top);
+
+      // Progress bar
+      const barTrack = document.createElement("div");
+      barTrack.className = "bar-track";
+      barTrack.style.margin = "8px 0";
+      const barFill = document.createElement("div");
+      barFill.className = "bar-fill";
+      barFill.style.width = `${cons.indexK !== null ? Math.min(100, cons.indexK) : 0}%`;
+      barFill.style.background = cons.level.color;
+      barTrack.appendChild(barFill);
+      card.appendChild(barTrack);
+
+      // Meta pills: confidence, eval count, modalities
+      const meta = document.createElement("div");
+      meta.className = "kons-meta";
+      const modLabels = cons.modalities.map((m) => EVAL_TYPES[m]?.short || m).join(", ");
+      meta.innerHTML = `
+        <span class="vault-pill" style="color:${cons.confidence.color};border-color:${cons.confidence.color}55">Confianza: ${cons.confidence.label}</span>
+        <span class="vault-pill is-dim">${cons.count} eval.${modLabels ? ` · ${modLabels}` : ""}</span>
+      `;
+      if (cons.evaluations.length > 0) {
+        const trail = cons.evaluations.slice(-4).map((e) => e.grade10.toFixed(1)).join(" → ");
+        const trSpan = document.createElement("span");
+        trSpan.className = "vault-pill is-dim";
+        trSpan.textContent = `📈 ${trail}`;
+        meta.appendChild(trSpan);
+      }
+      card.appendChild(meta);
+
+      // Pending conditions (if K is high but capped by rules)
+      if (cons.pendingConditions.length > 0) {
+        const cond = document.createElement("div");
+        cond.className = "kons-cond";
+        cond.textContent = `⚠ Condición pendiente: ${cons.pendingConditions.join(" · ")}`;
+        card.appendChild(cond);
+      }
+
+      // Top recommendation
+      if (cons.recommendations.length > 0) {
+        const recEl = document.createElement("div");
+        recEl.className = "kons-rec";
+        recEl.textContent = `💡 ${cons.recommendations[0]}`;
+        card.appendChild(recEl);
+      }
+
+      // Dynamic action button (Section 10.1)
+      const acts = document.createElement("div");
+      acts.className = "kons-actions";
+      const unitCompleted = countCompletedForTarget({ subject, unitId, evalType: "ai_unit" });
+      const genBtn = document.createElement("button");
+      genBtn.type = "button";
+      genBtn.className = "btn btn-sm btn-primary";
+      genBtn.disabled = qui.generatingQuiz || !isBridge;
+      genBtn.textContent = qui.generatingQuiz ? "⏳ Generando con Gemini..." : `✨ ${formatQuizActionLabel(unitCompleted, "unit")}`;
+      genBtn.title = isBridge
+        ? "Genera un cuestionario NUEVO de 30 preguntas con Gemini a partir de tus apuntes/temario"
+        : "Conecta desde el servidor local para generar cuestionarios con IA";
+      genBtn.addEventListener("click", () => generateAndLaunchQuiz({ scope: "unit", subject, unit: unitId, mode: "exam" }));
+      acts.appendChild(genBtn);
+      card.appendChild(acts);
+
+      grid.appendChild(card);
+    }
+
+    if (filtered.length === 0) {
+      const emp = document.createElement("div");
+      emp.className = "empty-state";
+      emp.textContent = "No hay unidades con apuntes en esta selección todavía.";
+      grid.appendChild(emp);
+    }
+    wrap.appendChild(grid);
+    root.appendChild(wrap);
+  }
+
   function render() {
     const root = document.getElementById("quiz-root");
     if (!root) return;
@@ -2052,6 +2728,7 @@
     else if (qui.view === "results") renderResults(root);
     else if (qui.view === "history") renderHistory(root);
     else if (qui.view === "mistakes") renderMistakes(root);
+    else if (qui.view === "consolidation") renderConsolidation(root);
     else renderSetup(root);
   }
 
@@ -2068,6 +2745,21 @@
     isQuizActive() {
       const viewEl = document.getElementById("view-quizzes");
       return Boolean(qui.view === "active" && qui.activeRun && viewEl && viewEl.style.display !== "none");
+    },
+    getUnitConsolidation(subject, unitId) {
+      return computeUnitConsolidation(subject, unitId);
+    },
+    getQuizActionLabel(scope, subject, unitId, classDoc = "") {
+      const evalType = scope === "class" ? "ai_class" : "ai_unit";
+      const completed = countCompletedForTarget({ subject, unitId, classDoc, evalType });
+      return formatQuizActionLabel(completed, scope);
+    },
+    generateAndLaunchQuiz,
+    openConsolidationView(subject = "ALL") {
+      qui.consolidationSubject = subject;
+      qui.view = "consolidation";
+      hooks.switchToQuizTab();
+      render();
     },
     countForUnit(subject, unitId) {
       const all = getAllQuestions().filter((q) => q.subject === subject && q.unit === unitId);

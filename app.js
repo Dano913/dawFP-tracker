@@ -1626,14 +1626,31 @@
 
       const pct = n ? Math.round(((rDone + pDone) / (n * 2)) * 100) : mInfo.pct;
 
-      // Direct Obsidian links for Unit Temario, Official Prometeo PDF, Unit Quiz & Interactive Workbook
+      // Direct Obsidian links for Unit Temario, Official Prometeo PDF, Unit Quiz, Índice K & Interactive Workbook
       const uFolderKey = subj.folder ? `${subj.folder}/${item.unitId}` : "";
       const uDocs = (FILES_INDEX.unitDocs && FILES_INDEX.unitDocs[uFolderKey]) || {};
       const qCounts = window.TRACKER_QUIZ ? window.TRACKER_QUIZ.countForUnit(item.subject, item.unitId) : { total: 0 };
       const actCount = window.TRACKER_ACTIVITIES_APP ? window.TRACKER_ACTIVITIES_APP.countForUnit(item.subject, item.unitId) : 0;
-      if (uDocs.temario || uDocs.pdf || qCounts.total > 0 || actCount > 0) {
+      const isBridgeLocal = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
+      const unitCons = window.TRACKER_QUIZ && /^U\d+$/i.test(item.unitId) && !isPresUnit
+        ? window.TRACKER_QUIZ.getUnitConsolidation(item.subject, item.unitId)
+        : null;
+      const canGenUnitQuiz = Boolean(isBridgeLocal && !isPresUnit && /^U\d+$/i.test(item.unitId) && item.subject !== "master" && (n > 0 || uDocs.temario));
+
+      if (uDocs.temario || uDocs.pdf || qCounts.total > 0 || actCount > 0 || canGenUnitQuiz || (unitCons && unitCons.indexK !== null)) {
         const docsRow = document.createElement("div");
         docsRow.className = "unit-docs-row";
+        if (unitCons && unitCons.indexK !== null) {
+          const kBtn = document.createElement("button");
+          kBtn.type = "button";
+          kBtn.className = "unit-doc-link";
+          kBtn.style.color = unitCons.level.color;
+          kBtn.style.borderColor = `${unitCons.level.color}55`;
+          kBtn.title = `Índice K: ${unitCons.indexK}/100 · Nivel: ${unitCons.level.label} · Confianza: ${unitCons.confidence.label}\nClic para ver evolución y recomendaciones`;
+          kBtn.textContent = `📊 K ${unitCons.indexK} · ${unitCons.level.label}`;
+          kBtn.addEventListener("click", () => window.TRACKER_QUIZ.openConsolidationView(item.subject));
+          docsRow.appendChild(kBtn);
+        }
         if (uDocs.temario) {
           const tLink = document.createElement("a");
           tLink.className = "unit-doc-link";
@@ -1659,6 +1676,21 @@
           qBtn.textContent = `🧪 Test (${prefN})`;
           qBtn.addEventListener("click", () => window.TRACKER_QUIZ.launchUnitTest(item.subject, item.unitId));
           docsRow.appendChild(qBtn);
+        }
+        if (canGenUnitQuiz && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
+          const aiBtn = document.createElement("button");
+          aiBtn.type = "button";
+          aiBtn.className = "unit-doc-link is-quiz";
+          const dynLbl = window.TRACKER_QUIZ.getQuizActionLabel("unit", item.subject, item.unitId);
+          aiBtn.textContent = `✨ ${dynLbl}`;
+          aiBtn.title = "Generar cuestionario nuevo de 30 preguntas con Gemini a partir de tus apuntes y temario";
+          aiBtn.addEventListener("click", () => window.TRACKER_QUIZ.generateAndLaunchQuiz({
+            scope: "unit",
+            subject: item.subject,
+            unit: item.unitId,
+            mode: "exam",
+          }));
+          docsRow.appendChild(aiBtn);
         }
         if (actCount > 0) {
           const aBtn = document.createElement("button");
@@ -2399,6 +2431,22 @@
 
             const fActs = document.createElement("div");
             fActs.className = "vault-file-actions";
+            if (isBridge && !u.isPresentation && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
+              const qClsBtn = document.createElement("button");
+              qClsBtn.type = "button";
+              qClsBtn.className = "vault-mini-btn";
+              const clsLbl = window.TRACKER_QUIZ.getQuizActionLabel("class", entry.key, u.id, c.rel);
+              qClsBtn.textContent = `✨ ${clsLbl}`;
+              qClsBtn.title = "Generar cuestionario nuevo de 10 preguntas con Gemini sobre esta clase";
+              qClsBtn.addEventListener("click", () => window.TRACKER_QUIZ.generateAndLaunchQuiz({
+                scope: "class",
+                subject: entry.key,
+                unit: u.id,
+                classDoc: c.rel,
+                mode: "exam",
+              }));
+              fActs.appendChild(qClsBtn);
+            }
             if (c.audio) {
               const playB = document.createElement("button");
               playB.type = "button";

@@ -1421,6 +1421,334 @@ ${mdContent.slice(0, 48000)}`;
   throw new Error(lastErr || "No se pudo generar el guion de audio con Gemini.");
 }
 
+// Deterministic balanced answer distribution (A/B/C/D):
+// - 10 questions: each letter 2–3 times
+// - 30 questions: each letter 7–8 times
+// - Never 3+ identical letters in a row
+function balanceAnswerDistribution(questions) {
+  const n = questions.length;
+  const base = Math.floor(n / 4);
+  const rem = n % 4;
+  const counts = [base, base, base, base];
+  const letters = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < rem; i++) counts[letters[i]]++;
+
+  const pool = [];
+  for (let l = 0; l < 4; l++) {
+    for (let k = 0; k < counts[l]; k++) pool.push(l);
+  }
+
+  let targetSeq = null;
+  for (let attempt = 0; attempt < 250; attempt++) {
+    const cand = [...pool];
+    for (let i = cand.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cand[i], cand[j]] = [cand[j], cand[i]];
+    }
+    let ok = true;
+    for (let i = 2; i < cand.length; i++) {
+      if (cand[i] === cand[i - 1] && cand[i] === cand[i - 2]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) {
+      targetSeq = cand;
+      break;
+    }
+  }
+  if (!targetSeq) {
+    // Fallback deterministic non-streaking interleave
+    targetSeq = [];
+    const remCounts = [...counts];
+    while (targetSeq.length < n) {
+      const opts = [0, 1, 2, 3]
+        .filter((l) => remCounts[l] > 0)
+        .filter((l) => !(targetSeq.length >= 2 && targetSeq[targetSeq.length - 1] === l && targetSeq[targetSeq.length - 2] === l))
+        .sort((a, b) => remCounts[b] - remCounts[a]);
+      const pick = opts[0] ?? [0, 1, 2, 3].find((l) => remCounts[l] > 0);
+      targetSeq.push(pick);
+      remCounts[pick]--;
+    }
+  }
+
+  return questions.map((q, idx) => {
+    const wantIdx = targetSeq[idx];
+    const correctText = q.options[q.answer];
+    const distractors = q.options.filter((_, i) => i !== q.answer);
+    for (let i = distractors.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [distractors[i], distractors[j]] = [distractors[j], distractors[i]];
+    }
+    const reordered = [];
+    let dPtr = 0;
+    for (let slot = 0; slot < 4; slot++) {
+      reordered.push(slot === wantIdx ? correctText : distractors[dPtr++]);
+    }
+    return {
+      ...q,
+      options: reordered,
+      answer: wantIdx,
+    };
+  });
+}
+
+function collectQuizSourceMaterial(config, { scope, subject, unit, classDoc }) {
+  const vaultRoot = path.resolve(config.vaultRoot || "/home/dano/Escritorio/DAW2");
+  const subjCfg = (config.subjects || {})[subject];
+  if (!subjCfg) throw new Error(`Asignatura desconocida: ${subject}`);
+  const folder = subjCfg.folder;
+
+  if (scope === "class") {
+    const cleanRel = String(classDoc || "").replace(/^\/+/, "");
+    const absPath = path.resolve(vaultRoot, cleanRel);
+    if (!cleanRel || !absPath.startsWith(vaultRoot + path.sep) || !fs.existsSync(absPath)) {
+      throw new Error(`No existe el apunte de clase: ${cleanRel || "(vacío)"}`);
+    }
+    const content = fs.readFileSync(absPath, "utf8");
+    if (content.trim().length < 150) {
+      throw new Error(`El apunte ${cleanRel} tiene demasiado poco contenido para generar 10 preguntas.`);
+    }
+    return {
+      subjectName: subjCfg.name,
+      folder,
+      sourceFiles: [cleanRel],
+      material: `=== APUNTE DE CLASE: ${cleanRel} ===\n${content.slice(0, 55000)}`,
+    };
+  }
+
+  // Unit scope (30 questions): gather temario + all class .md files (excluding existing Cuestionarios)
+  const unitId = String(unit || "").toUpperCase();
+  const unitDir = path.resolve(vaultRoot, folder, unitId);
+  if (!unitDir.startsWith(vaultRoot + path.sep) || !fs.existsSync(unitDir)) {
+    throw new Error(`No existe la carpeta de unidad ${folder}/${unitId}`);
+  }
+  const entries = fs.readdirSync(unitDir).filter((f) => f.toLowerCase().endsWith(".md"));
+  const quizRe = /^(?:u\d+cuest[a-z0-9]+|.*cuestionario.*)\.md$/i;
+  const temarioRe = /^(?:u\d+tema[a-z0-9]+|.*temario.*)\.md$/i;
+  const usable = entries.filter((f) => !quizRe.test(f));
+  usable.sort((a, b) => {
+    const ta = temarioRe.test(a) ? 0 : 1;
+    const tb = temarioRe.test(b) ? 0 : 1;
+    if (ta !== tb) return ta - tb;
+    return a.localeCompare(b, "es", { numeric: true });
+  });
+
+  const chunks = [];
+  const sourceFiles = [];
+  let totalChars = 0;
+  const MAX_CHARS = 95000;
+  for (const f of usable) {
+    if (totalChars >= MAX_CHARS) break;
+    const rel = `${folder}/${unitId}/${f}`;
+    const txt = fs.readFileSync(path.join(unitDir, f), "utf8").trim();
+    if (!txt) continue;
+    const slice = txt.slice(0, MAX_CHARS - totalChars);
+    chunks.push(`=== ${rel} ===\n${slice}`);
+    sourceFiles.push(rel);
+    totalChars += slice.length;
+  }
+
+  if (chunks.length === 0) {
+    throw new Error(`No hay apuntes ni temario .md en ${folder}/${unitId} para generar el cuestionario de unidad.`);
+  }
+
+  return {
+    subjectName: subjCfg.name,
+    folder,
+    sourceFiles,
+    material: chunks.join("\n\n"),
+  };
+}
+
+async function generateQuizWithGemini(config, params) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("Falta GEMINI_API_KEY en tracker_clases/.env para generar cuestionarios.");
+
+  const scope = params.scope === "class" ? "class" : "unit";
+  const expectedCount = scope === "class" ? 10 : 30;
+  const attemptNumber = Math.max(1, Number(params.attemptNumber || 1));
+  const prevQs = Array.isArray(params.previousQuestions)
+    ? params.previousQuestions.map((s) => String(s || "").trim()).filter(Boolean).slice(-120)
+    : [];
+
+  const { subjectName, sourceFiles, material } = collectQuizSourceMaterial(config, params);
+  const unitLabel = String(params.unit || "").toUpperCase();
+  const classFileName = params.classDoc ? String(params.classDoc).split("/").pop().replace(/\.md$/i, "") : "";
+  const title = scope === "class"
+    ? `${subjectName} · ${classFileName} · Cuestionario #${attemptNumber}`
+    : `${subjectName} · ${unitLabel} · Cuestionario #${attemptNumber}`;
+
+  const distKnowledge = Math.round(expectedCount * 0.4);
+  const distComp = Math.round(expectedCount * 0.3);
+  const distApp = Math.round(expectedCount * 0.2);
+  const distDiff = expectedCount - distKnowledge - distComp - distApp;
+
+  const prevBlock = prevQs.length > 0
+    ? `\nPREGUNTAS YA UTILIZADAS EN CUESTIONARIOS ANTERIORES (PROHIBIDO repetirlas o reformularlas superficialmente; genera preguntas NUEVAS sobre aspectos distintos o enfoques diferentes):\n${prevQs.map((q, i) => `${i + 1}. ${q}`).join("\n")}\n`
+    : "";
+
+  const prompt = `Actúa como un generador de cuestionarios académicos especializado siguiendo el PROTOCOLO MAESTRO DE GENERACIÓN DE CUESTIONARIOS.
+
+PARÁMETROS EXACTOS:
+- Modalidad: ${scope === "class" ? "Cuestionario de clase (10 preguntas)" : "Cuestionario global de unidad (30 preguntas)"}
+- Número EXACTO de preguntas: ${expectedCount} (NI UNA MÁS NI UNA MENOS).
+- Asignatura: ${subjectName} · Unidad: ${unitLabel}${classFileName ? ` · Clase: ${classFileName}` : ""} · Intento/versión #${attemptNumber}.
+
+REGLAS OBLIGATORIAS:
+1. Cada pregunta tiene exactamente 4 opciones (array "options" de 4 strings) y 1 única respuesta correcta ("answer": índice entero 0, 1, 2 o 3).
+2. Preguntas claras, concisas, directas, centradas en una única idea, sin dobles negaciones ni ambigüedades, comprensibles sin contexto adicional.
+3. Las 4 opciones de cada pregunta deben tener longitud y estructura gramatical similares, pertenecer a la misma categoría conceptual y ser distractores plausibles. La correcta NO debe ser sistemáticamente la más larga ni destacar por formato.
+4. Distribución cognitiva aproximada:
+   - Conocimiento y memorización: ~${distKnowledge} preguntas (40%)
+   - Comprensión: ~${distComp} preguntas (30%)
+   - Aplicación práctica: ~${distApp} preguntas (20%)
+   - Diferenciación y relación de conceptos: ~${distDiff} preguntas (10%)
+5. FIDELIDAD ESTRICTA AL MATERIAL: usa EXCLUSIVAMENTE la información de los apuntes/temarios adjuntos. No inventes datos ni metas conocimientos externos. Respeta la terminología original y prioriza conceptos importantes.
+6. ${scope === "unit" ? "Cubre TODOS los bloques importantes de la unidad, relacionando conceptos de distintas clases/apartados." : "Evalúa los conceptos clave y aplicaciones prácticas de esta clase."}
+7. Incluye una breve "explanation" (1-2 frases) justificando la respuesta correcta según el material, y "cognitiveType" ("conocimiento" | "comprension" | "aplicacion" | "diferenciacion").
+${prevBlock}
+FORMATO DE SALIDA: devuelve ÚNICAMENTE un JSON válido (sin markdown ni texto fuera del JSON) con esta estructura exacta:
+{
+  "questions": [
+    {
+      "q": "Enunciado claro y conciso",
+      "options": ["Opción A", "Opción B", "Opción C", "Opción D"],
+      "answer": 0,
+      "explanation": "Explicación breve basada en el temario",
+      "cognitiveType": "comprension"
+    }
+  ]
+}
+
+MATERIAL ORIGINAL DEL VAULT (${sourceFiles.join(", ")}):
+${material}`;
+
+  const candidateModels = [...new Set([
+    config.geminiModel || "gemini-3.8-flash",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+  ])];
+
+  const bodyStr = JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.45,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let lastErr = null;
+  for (const model of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 90000);
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyStr,
+        signal: ctrl.signal,
+      });
+    } catch (netErr) {
+      clearTimeout(timer);
+      lastErr = `Red/timeout en ${model} (${netErr?.cause?.code || netErr.message})`;
+      continue;
+    }
+    clearTimeout(timer);
+
+    if (!resp.ok) {
+      const errText = await resp.text();
+      lastErr = `Gemini HTTP ${resp.status} (${model}): ${errText.slice(0, 180)}`;
+      if ([404, 429, 500, 502, 503, 504].includes(resp.status)) continue;
+      throw new Error(lastErr);
+    }
+
+    const data = await resp.json();
+    const rawText = (data?.candidates?.[0]?.content?.parts || [])
+      .map((p) => p.text || "")
+      .join("")
+      .trim();
+
+    if (!rawText) {
+      lastErr = `Respuesta vacía de ${model}`;
+      continue;
+    }
+
+    let parsed;
+    try {
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      parsed = JSON.parse(cleaned);
+    } catch (e) {
+      lastErr = `JSON inválido devuelto por ${model}: ${e.message}`;
+      continue;
+    }
+
+    const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+    const valid = [];
+    const seenStems = new Set(prevQs.map((x) => x.toLowerCase().replace(/\s+/g, " ")));
+    for (const item of rawList) {
+      const qText = String(item?.q || item?.question || "").trim();
+      const opts = Array.isArray(item?.options) ? item.options.map((o) => String(o || "").trim()).filter(Boolean) : [];
+      const ans = Number(item?.answer);
+      if (!qText || opts.length !== 4 || !Number.isInteger(ans) || ans < 0 || ans > 3) continue;
+      const stemKey = qText.toLowerCase().replace(/\s+/g, " ");
+      if (seenStems.has(stemKey)) continue;
+      seenStems.add(stemKey);
+      valid.push({
+        q: qText,
+        options: opts,
+        answer: ans,
+        explanation: String(item?.explanation || "").trim(),
+        cognitiveType: String(item?.cognitiveType || "conocimiento").trim(),
+      });
+      if (valid.length === expectedCount) break;
+    }
+
+    if (valid.length < expectedCount) {
+      lastErr = `${model} solo devolvió ${valid.length}/${expectedCount} preguntas válidas.`;
+      continue;
+    }
+
+    const quizId = `aiq_${params.subject}_${unitLabel}${classFileName ? "_" + classFileName : ""}_${Date.now().toString(36)}`;
+    const balanced = balanceAnswerDistribution(valid).map((item, idx) => ({
+      id: `${quizId}_q${idx + 1}`,
+      subject: params.subject,
+      unit: unitLabel,
+      classDoc: params.classDoc || "",
+      source: "ai_generated",
+      block: scope === "class" ? `Clase ${classFileName}` : `${unitLabel} · IA #${attemptNumber}`,
+      q: item.q,
+      options: item.options,
+      answer: item.answer,
+      explanation: item.explanation,
+      cognitiveType: item.cognitiveType,
+    }));
+
+    return {
+      quizId,
+      evalType: scope === "class" ? "ai_class" : "ai_unit",
+      scope,
+      subject: params.subject,
+      unit: unitLabel,
+      classDoc: params.classDoc || "",
+      attemptNumber,
+      title,
+      model,
+      sourceFiles,
+      generatedAt: nowISO(),
+      questions: balanced,
+    };
+  }
+
+  throw new Error(lastErr || "No se pudo generar el cuestionario con Gemini.");
+}
+
 function embedAudioInMarkdown(absDocPath, mp3BaseName, voiceLabel = "Álvaro") {
   const md = fs.readFileSync(absDocPath, "utf8");
   if (md.includes(`![[${mp3BaseName}]]`)) return false;
@@ -2378,6 +2706,24 @@ function startLocalServer(port = 4173) {
       );
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    // Generate a fresh AI quiz (10Q class or 30Q unit) following the Master Protocol
+    if (reqUrl.pathname === "/api/generate-quiz" && req.method === "POST") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      try {
+        const body = JSON.parse(raw || "{}");
+        const config = readJson(CONFIG_PATH, null);
+        if (!config) throw new Error("auto_config.json no encontrado");
+        const result = await generateQuizWithGemini(config, body);
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, ...result }));
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
       return;
     }
 

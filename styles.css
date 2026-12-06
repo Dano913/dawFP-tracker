@@ -6131,3 +6131,90 @@ a.vault-pill:hover {
   opacity: 1;
   border-color: rgba(167, 139, 250, 0.45);
 }
+
+/* ==================== CONSOLIDACIÓN (ÍNDICE K) ==================== */
+.kons-kahoot-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.kons-kahoot-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: #f472b6;
+}
+
+.kons-kahoot-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.kons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.kons-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid #a78bfa;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kons-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.kons-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kons-k-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.kons-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kons-cond {
+  font-size: 0.76rem;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.kons-rec {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.kons-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}

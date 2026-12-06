@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-06T20:02:16",
+  "generatedAt": "2026-12-06T20:04:51",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -231,6 +231,7 @@ window.TRACKER_FILES = {
     "IPE2/U2/U2C1IPE2.md",
     "IPE2/U2/U2C2IPE2.md",
     "IPE2/U2/U2C3IPE2.md",
+    "IPE2/U2/U2TemaIPE2.md",
     "IPE2/U2/pdfPROM.pdf",
     "IPE2/U3/Audio/U3C1IPE2.mp3",
     "IPE2/U3/U3C1IPE2.md",
@@ -502,6 +503,7 @@ window.TRACKER_FILES = {
       "pdf": "IPE2/U1/pdfPROM.pdf"
     },
     "IPE2/U2": {
+      "temario": "IPE2/U2/U2TemaIPE2.md",
       "pdf": "IPE2/U2/pdfPROM.pdf"
     },
     "IPE2/U3": {

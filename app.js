@@ -2033,7 +2033,7 @@
     // Build structured vault model per subject (DAW2 subjects only)
     const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
     const model = [];
-    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gTemariosExpected = 0, gMissingTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
+    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gTemariosExpected = 0, gMissingTemarios = 0, gPdfs = 0, gQuizUnits = 0, gQuizExpected = 0, gMissingQuiz = 0, gSvgUnits = 0, gSvgExpected = 0, gMissingSvg = 0, gSvgFiles = 0, gPacks = 0;
 
     for (const subjKey of subjKeys) {
       const subj = DATA.subjects[subjKey];
@@ -2127,7 +2127,7 @@
           maxUnitNumWithClass = u.num;
         }
       }
-      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sTemariosExpected = 0, sMissingTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
+      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sTemariosExpected = 0, sMissingTemarios = 0, sPdfs = 0, sQuizUnits = 0, sQuizExpected = 0, sMissingQuiz = 0, sSvgUnits = 0, sSvgExpected = 0, sMissingSvg = 0, sSvgFiles = 0, sPacks = 0;
       for (const u of units) {
         u.isPresentation = presSet.has(u.id);
         u.classes.sort((a, b) => a.seq - b.seq);
@@ -2144,17 +2144,21 @@
           u.missingAudio = 0;
           u.temarioRequired = false;
           u.missingTemario = false;
+          u.quizRequired = false;
           u.missingQuiz = false;
+          u.svgRequired = false;
           u.missingSvg = false;
           u.missingPdf = false;
           u.hasMissing = false;
         } else {
           u.missingAudio = u.classes.length - u.classesWithAudio;
-          // El temario solo se contabiliza como faltante si ya hay al menos una clase creada en una unidad posterior
+          // Temario, cuestionario y SVGs solo se contabilizan como faltantes en unidades cerradas (cuando ya hay clase de una unidad posterior)
           u.temarioRequired = hasClasses && (hasNextUnitClass || Boolean(u.temario));
           u.missingTemario = hasClasses && !u.temario && hasNextUnitClass;
-          u.missingQuiz = hasClasses && !u.quiz;
-          u.missingSvg = hasClasses && u.svgs.length === 0;
+          u.quizRequired = hasClasses && (hasNextUnitClass || Boolean(u.quiz));
+          u.missingQuiz = hasClasses && !u.quiz && hasNextUnitClass;
+          u.svgRequired = hasClasses && (hasNextUnitClass || u.svgs.length > 0);
+          u.missingSvg = hasClasses && u.svgs.length === 0 && hasNextUnitClass;
           u.missingPdf = !u.pdf;
           u.hasMissing = u.missingAudio > 0 || u.missingTemario || u.missingQuiz || u.missingSvg || u.missingPdf;
         }
@@ -2168,7 +2172,11 @@
           if (u.temarioRequired) sTemariosExpected++;
           if (u.missingTemario) sMissingTemarios++;
           if (u.quiz) sQuizUnits++;
+          if (u.quizRequired) sQuizExpected++;
+          if (u.missingQuiz) sMissingQuiz++;
           if (u.svgs.length > 0) sSvgUnits++;
+          if (u.svgRequired) sSvgExpected++;
+          if (u.missingSvg) sMissingSvg++;
           if (u.pdf) sPdfs++;
         }
         sSvgFiles += u.svgs.length;
@@ -2186,7 +2194,11 @@
       gMissingTemarios += sMissingTemarios;
       gPdfs += sPdfs;
       gQuizUnits += sQuizUnits;
+      gQuizExpected += sQuizExpected;
+      gMissingQuiz += sMissingQuiz;
       gSvgUnits += sSvgUnits;
+      gSvgExpected += sSvgExpected;
+      gMissingSvg += sMissingSvg;
       gSvgFiles += sSvgFiles;
       gPacks += sPacks;
 
@@ -2207,7 +2219,11 @@
         sTemariosExpected,
         sMissingTemarios,
         sQuizUnits,
+        sQuizExpected,
+        sMissingQuiz,
         sSvgUnits,
+        sSvgExpected,
+        sMissingSvg,
         sSvgFiles,
         sPdfs,
         sPacks,
@@ -2219,9 +2235,9 @@
       { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
       { lbl: "Audios .mp3", val: `${gAudios}/${gClassesForAudio}`, sub: gClassesForAudio - gAudios > 0 ? `Faltan ${gClassesForAudio - gAudios}` : "Todos cubiertos", color: gAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
       { lbl: "Temarios", val: `${gTemarios}/${gTemariosExpected}`, sub: gMissingTemarios > 0 ? `Faltan ${gMissingTemarios} cerradas` : "Todas las cerradas al día", color: gMissingTemarios === 0 ? "#34d399" : "#38bdf8", filter: "NO_TEMARIO" },
-      { lbl: "Cuestionarios", val: `${gQuizUnits}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gQuizUnits)} unidades`, color: "#2dd4bf", filter: "NO_QUIZ" },
-      { lbl: "SVGs", val: `${gSvgUnits}/${gUnitsWithClasses}`, sub: `${gSvgFiles} diagramas`, color: "#f472b6", filter: "NO_SVG" },
-      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnitsForPdf}`, sub: `Faltan ${Math.max(0, gUnitsForPdf - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
+      { lbl: "Cuestionarios", val: `${gQuizUnits}/${gQuizExpected}`, sub: gMissingQuiz > 0 ? `Faltan ${gMissingQuiz} cerradas` : "Todas las cerradas al día", color: gMissingQuiz === 0 ? "#34d399" : "#2dd4bf", filter: "NO_QUIZ" },
+      { lbl: "SVGs", val: `${gSvgUnits}/${gSvgExpected}`, sub: gMissingSvg > 0 ? `${gSvgFiles} diag. · Faltan ${gMissingSvg} cerradas` : `${gSvgFiles} diagramas · Al día`, color: gMissingSvg === 0 ? "#34d399" : "#f472b6", filter: "NO_SVG" },
+      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnitsForPdf}`, sub: gUnitsForPdf - gPdfs > 0 ? `Faltan ${gUnitsForPdf - gPdfs} unidades` : "Todos cubiertos", color: gPdfs === gUnitsForPdf ? "#34d399" : "#fb7185", filter: "NO_PDF" },
     ];
     kpiRoot.replaceChildren();
     for (const k of kpiCards) {
@@ -2297,11 +2313,11 @@
         badgesSide.appendChild(pp);
       }
 
-      const uDen = entry.sUnitsWithClasses || entry.sUnitsForPdf || entry.units.length;
       const tDen = entry.sTemariosExpected;
+      const qDen = entry.sQuizExpected;
       const sumPill = document.createElement("span");
       sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
+      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${qDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
       badgesSide.appendChild(sumPill);
 
       if (isBridge && entry.sPdfs < entry.sUnitsForPdf) {
@@ -2446,11 +2462,18 @@
             ql.title = `Abrir cuestionario en Obsidian: ${u.quiz}`;
             ql.textContent = `🧪 ${u.quiz.split("/").pop()}`;
             uRight.appendChild(ql);
-          } else if (u.classes.length > 0) {
+          } else if (u.missingQuiz) {
             const qm = document.createElement("span");
             qm.className = "vault-pill is-miss";
+            qm.title = "Ya existe una clase en la siguiente unidad y falta el cuestionario de esta unidad";
             qm.textContent = "✗ Sin cuest.";
             uRight.appendChild(qm);
+          } else if (u.classes.length > 0) {
+            const qp = document.createElement("span");
+            qp.className = "vault-pill is-dim";
+            qp.title = "Unidad en curso (aún no hay clases de la siguiente unidad)";
+            qp.textContent = "⏳ Cuest. en curso";
+            uRight.appendChild(qp);
           }
 
           // SVGs pill (per unit) — clickable: opens single SVG or expands SVG gallery
@@ -2473,11 +2496,18 @@
               toggleUnitOpen(true);
             });
             uRight.appendChild(sp);
-          } else if (u.classes.length > 0) {
+          } else if (u.missingSvg) {
             const sm = document.createElement("span");
             sm.className = "vault-pill is-warn";
+            sm.title = "Ya existe una clase en la siguiente unidad y faltan los SVGs de esta unidad";
             sm.textContent = "✗ Sin SVGs";
             uRight.appendChild(sm);
+          } else if (u.classes.length > 0) {
+            const spg = document.createElement("span");
+            spg.className = "vault-pill is-dim";
+            spg.title = "Unidad en curso (aún no hay clases de la siguiente unidad)";
+            spg.textContent = "⏳ SVGs en curso";
+            uRight.appendChild(spg);
           }
 
           // PDF pill

@@ -1,20 +1,24 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-06T18:42:01",
+  "generatedAt": "2026-12-06T18:51:53",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
     "ComputacionNube/U1/U1C1CN.md",
     "ComputacionNube/U1/U1C2CN.md",
+    "ComputacionNube/U1/U1TemaCN.md",
     "ComputacionNube/U1/pdfPROM.pdf",
     "ComputacionNube/U10/pdfPROM.pdf",
     "ComputacionNube/U11/pdfPROM.pdf",
     "ComputacionNube/U2/U2C1CN.md",
+    "ComputacionNube/U2/U2TemaCN.md",
     "ComputacionNube/U2/pdfPROM.pdf",
     "ComputacionNube/U3/U3C1CN.md",
+    "ComputacionNube/U3/U3TemaCN.md",
     "ComputacionNube/U3/pdfPROM.pdf",
     "ComputacionNube/U4/pdfPROM.pdf",
     "ComputacionNube/U5/U5C1CN.md",
+    "ComputacionNube/U5/U5TemaCN.md",
     "ComputacionNube/U5/pdfPROM.pdf",
     "ComputacionNube/U6/U6C1CN.md",
     "ComputacionNube/U6/U6C2CN.md",
@@ -331,6 +335,7 @@ window.TRACKER_FILES = {
       "pdf": "ComputacionNube/U0/pdfPROM.pdf"
     },
     "ComputacionNube/U1": {
+      "temario": "ComputacionNube/U1/U1TemaCN.md",
       "pdf": "ComputacionNube/U1/pdfPROM.pdf"
     },
     "ComputacionNube/U10": {
@@ -340,15 +345,18 @@ window.TRACKER_FILES = {
       "pdf": "ComputacionNube/U11/pdfPROM.pdf"
     },
     "ComputacionNube/U2": {
+      "temario": "ComputacionNube/U2/U2TemaCN.md",
       "pdf": "ComputacionNube/U2/pdfPROM.pdf"
     },
     "ComputacionNube/U3": {
+      "temario": "ComputacionNube/U3/U3TemaCN.md",
       "pdf": "ComputacionNube/U3/pdfPROM.pdf"
     },
     "ComputacionNube/U4": {
       "pdf": "ComputacionNube/U4/pdfPROM.pdf"
     },
     "ComputacionNube/U5": {
+      "temario": "ComputacionNube/U5/U5TemaCN.md",
       "pdf": "ComputacionNube/U5/pdfPROM.pdf"
     },
     "ComputacionNube/U6": {

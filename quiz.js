@@ -87,7 +87,14 @@
     return `Realizar cuestionario ${n + 1}`;
   }
 
-  function countCompletedForTarget({ subject, unitId = "", classDoc = "", evalType = null }) {
+  function countExistingDiskUnitQuizzes(subject, unitId) {
+    const normUnit = String(unitId || "").toUpperCase();
+    const daw2 = Array.isArray(window.TRACKER_QUIZ_DAW2) ? window.TRACKER_QUIZ_DAW2 : [];
+    const n = daw2.filter((q) => q.subject === subject && String(q.unit || "").toUpperCase() === normUnit).length;
+    return Math.floor(n / 30);
+  }
+
+  function countCompletedForTarget({ subject, unitId = "", classDoc = "", evalType = null, onlyAiGenerated = false }) {
     const normUnit = String(unitId || "").toUpperCase();
     const normClass = String(classDoc || "");
     return qState.history.filter((r) => {
@@ -95,15 +102,33 @@
       if (sKeys.length !== 1 || sKeys[0] !== subject) return false;
       if (normUnit && String(r.unitId || "").toUpperCase() !== normUnit) return false;
       if (evalType && inferEvalType(r) !== evalType) return false;
-      if (normClass) return String(r.classDoc || "") === normClass;
+      if (normClass && String(r.classDoc || "") !== normClass) return false;
+      if (onlyAiGenerated && !String(r.quizVersionId || "").startsWith("aiq_")) return false;
       return true;
     }).length;
+  }
+
+  function countExistingAndCompletedQuizzes(scope, subject, unitId = "", classDoc = "") {
+    if (scope === "class") {
+      return countCompletedForTarget({ subject, unitId, classDoc, evalType: "ai_class" });
+    }
+    const diskCount = countExistingDiskUnitQuizzes(subject, unitId);
+    const aiDoneCount = countCompletedForTarget({ subject, unitId, evalType: "ai_unit", onlyAiGenerated: true });
+    return diskCount + aiDoneCount;
   }
 
   function collectPreviousQuestionStems({ subject, unitId = "", classDoc = "" }) {
     const normUnit = String(unitId || "").toUpperCase();
     const normClass = String(classDoc || "");
     const stems = [];
+    if (!normClass && normUnit) {
+      const daw2 = Array.isArray(window.TRACKER_QUIZ_DAW2) ? window.TRACKER_QUIZ_DAW2 : [];
+      for (const q of daw2) {
+        if (q.subject === subject && String(q.unit || "").toUpperCase() === normUnit && q.q) {
+          stems.push(q.q);
+        }
+      }
+    }
     for (const r of qState.history) {
       const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
       if (!sKeys.includes(subject)) continue;
@@ -297,7 +322,7 @@
       return false;
     }
     const evalType = scope === "class" ? "ai_class" : "ai_unit";
-    const completed = countCompletedForTarget({ subject, unitId: unit, classDoc, evalType });
+    const completed = countExistingAndCompletedQuizzes(scope, subject, unit, classDoc);
     const attemptNumber = completed + 1;
     const previousQuestions = collectPreviousQuestionStems({ subject, unitId: unit, classDoc });
 
@@ -2741,7 +2766,7 @@
       // Dynamic action button (Section 10.1)
       const acts = document.createElement("div");
       acts.className = "kons-actions";
-      const unitCompleted = countCompletedForTarget({ subject, unitId, evalType: "ai_unit" });
+      const unitCompleted = countExistingAndCompletedQuizzes("unit", subject, unitId);
       const genBtn = document.createElement("button");
       genBtn.type = "button";
       genBtn.className = "btn btn-sm btn-primary";
@@ -2796,8 +2821,7 @@
       return computeUnitConsolidation(subject, unitId);
     },
     getQuizActionLabel(scope, subject, unitId, classDoc = "") {
-      const evalType = scope === "class" ? "ai_class" : "ai_unit";
-      const completed = countCompletedForTarget({ subject, unitId, classDoc, evalType });
+      const completed = countExistingAndCompletedQuizzes(scope, subject, unitId, classDoc);
       return formatQuizActionLabel(completed, scope);
     },
     generateAndLaunchQuiz,

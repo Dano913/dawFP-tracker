@@ -1,5 +1,5 @@
 // Service Worker (Network-First + ETag revalidation) para PWA auto-actualizable en Android
-const CACHE_NAME = "daw2-tracker-v46";
+const CACHE_NAME = "daw2-tracker-v47";
 const ASSETS = [
   "./",
   "./index.html",

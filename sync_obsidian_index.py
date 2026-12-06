@@ -187,6 +187,8 @@ def scan():
                 print(f"Warning: failed to load {rel}: {err}")
             continue
 
+        if path.name.lower().endswith(".sync.mp3") or path.name.lower().endswith(".sync.json"):
+            continue
         if path.suffix.lower() not in VALID_EXTS:
             continue
 

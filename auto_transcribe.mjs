@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
 import dns from "node:dns";
+import crypto from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -2722,6 +2723,165 @@ function startLocalServer(port = 4173) {
       );
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    // Sync Reader: load Markdown document + cached word-level timestamps if up-to-date
+    if (reqUrl.pathname === "/api/sync-reader" && req.method === "GET") {
+      try {
+        const rel = String(reqUrl.searchParams.get("doc") || "").replace(/^\/+/, "").trim();
+        const config = readJson(CONFIG_PATH, null);
+        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const absDoc = path.resolve(vaultRoot, rel);
+        if (!rel || !absDoc.startsWith(vaultRoot + path.sep) || !absDoc.toLowerCase().endsWith(".md") || !fs.existsSync(absDoc)) {
+          res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: false, error: `No se encontró el documento ${rel || "(vacío)"}` }));
+          return;
+        }
+        const markdown = fs.readFileSync(absDoc, "utf8");
+        const docHash = crypto.createHash("sha256").update(markdown).digest("hex").slice(0, 16);
+        const baseName = path.basename(rel).replace(/\.md$/i, "");
+        const relDir = path.posix.dirname(rel.replace(/\\/g, "/"));
+        const relSyncMp3 = path.posix.join(relDir, "Audio", `${baseName}.sync.mp3`);
+        const relSyncJson = path.posix.join(relDir, "Audio", `${baseName}.sync.json`);
+        const absSyncMp3 = path.resolve(vaultRoot, relSyncMp3);
+        const absSyncJson = path.resolve(vaultRoot, relSyncJson);
+
+        let sync = null;
+        let hasSync = false;
+        if (fs.existsSync(absSyncMp3) && fs.existsSync(absSyncJson)) {
+          try {
+            const parsed = JSON.parse(fs.readFileSync(absSyncJson, "utf8"));
+            if (parsed && parsed.docHash === docHash && Array.isArray(parsed.words) && parsed.words.length > 0) {
+              sync = parsed;
+              hasSync = true;
+            }
+          } catch {}
+        }
+
+        const audioUrl = hasSync
+          ? `/vault/${relSyncMp3.split("/").map(encodeURIComponent).join("/")}?h=${docHash}`
+          : "";
+
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
+        res.end(JSON.stringify({ ok: true, relPath: rel, markdown, docHash, hasSync, audioUrl, sync }));
+      } catch (err) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    // Sync Reader: synthesize verbatim audio + WordBoundary timestamps with live SSE progress
+    if (reqUrl.pathname === "/api/sync-reader/generate" && req.method === "POST") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const wantStream = reqUrl.searchParams.get("stream") === "1" || String(req.headers.accept || "").includes("text/event-stream");
+      const sendSse = (evt, payload) => {
+        if (wantStream && !res.writableEnded) res.write(`event: ${evt}\ndata: ${JSON.stringify(payload)}\n\n`);
+      };
+      if (wantStream) {
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+          "X-Accel-Buffering": "no",
+        });
+      }
+      try {
+        const body = JSON.parse(raw || "{}");
+        const rel = String(body.relPath || "").replace(/^\/+/, "").trim();
+        const speakText = String(body.speakText || "").trim();
+        const docWords = Array.isArray(body.docWords) ? body.docWords : [];
+        const docHash = String(body.docHash || "");
+        const config = readJson(CONFIG_PATH, null);
+        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const absDoc = path.resolve(vaultRoot, rel);
+        if (!rel || !absDoc.startsWith(vaultRoot + path.sep) || !fs.existsSync(absDoc)) {
+          throw new Error(`Documento no encontrado: ${rel}`);
+        }
+        if (!speakText || docWords.length === 0) {
+          throw new Error("El documento no contiene texto narrable para sincronizar.");
+        }
+
+        const venvPython = path.join(__dirname, ".venv-tts", "bin", "python");
+        const scriptPath = path.join(__dirname, "scripts", "sync_tts.py");
+        if (!fs.existsSync(venvPython) || !fs.existsSync(scriptPath)) {
+          throw new Error("Falta .venv-tts o scripts/sync_tts.py para generar marcas temporales.");
+        }
+
+        const audioCfg = config?.audio || {};
+        const voice = String(body.voice || audioCfg.voice || "es-ES-AlvaroNeural");
+        const rate = String(audioCfg.rate || "+0%");
+        const baseName = path.basename(rel).replace(/\.md$/i, "");
+        const relDir = path.posix.dirname(rel.replace(/\\/g, "/"));
+        const relSyncMp3 = path.posix.join(relDir, "Audio", `${baseName}.sync.mp3`);
+        const relSyncJson = path.posix.join(relDir, "Audio", `${baseName}.sync.json`);
+        const absSyncMp3 = path.resolve(vaultRoot, relSyncMp3);
+        const absSyncJson = path.resolve(vaultRoot, relSyncJson);
+
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        const tmpIn = path.join(CACHE_DIR, `sync_tts_in_${Date.now()}.json`);
+        fs.writeFileSync(tmpIn, JSON.stringify({
+          speakText,
+          docWords,
+          voice,
+          rate,
+          docHash,
+          outMp3: absSyncMp3,
+          outJson: absSyncJson,
+        }), "utf8");
+
+        const logMsg = (m) => {
+          console.log(`[sync-tts] ${m}`);
+          sendSse("log", { line: m });
+        };
+        logMsg(`🎙️ Sintetizando lectura sincronizada (${docWords.length} palabras · ${voice})...`);
+
+        try {
+          await new Promise((resolve, reject) => {
+            const proc = spawn(venvPython, [scriptPath, tmpIn], { stdio: ["ignore", "pipe", "pipe"] });
+            let errOut = "";
+            let outBuf = "";
+            proc.stdout.on("data", (chunk) => {
+              outBuf += chunk.toString();
+              const lines = outBuf.split(/\r?\n/);
+              outBuf = lines.pop() || "";
+              for (const line of lines) {
+                if (line.startsWith("PROGRESS ")) logMsg(`⏳ ${line.slice(9)}`);
+                else if (line.startsWith("DONE ")) logMsg(`✓ ${line.slice(5)}`);
+              }
+            });
+            proc.stderr.on("data", (chunk) => { errOut += chunk.toString(); });
+            proc.on("error", reject);
+            proc.on("close", (code) => {
+              if (code === 0) resolve();
+              else reject(new Error(errOut.trim() || `sync_tts.py terminó con código ${code}`));
+            });
+          });
+        } finally {
+          if (fs.existsSync(tmpIn)) fs.unlinkSync(tmpIn);
+        }
+
+        const sync = JSON.parse(fs.readFileSync(absSyncJson, "utf8"));
+        const audioUrl = `/vault/${relSyncMp3.split("/").map(encodeURIComponent).join("/")}?h=${docHash}`;
+        if (wantStream) {
+          sendSse("done", { ok: true, audioUrl, sync });
+          res.end();
+        } else {
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: true, audioUrl, sync }));
+        }
+      } catch (err) {
+        if (wantStream) {
+          sendSse("log", { line: `✗ Error: ${err.message}` });
+          sendSse("error_evt", { ok: false, error: err.message });
+          if (!res.writableEnded) res.end();
+        } else {
+          res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
+      }
       return;
     }
 

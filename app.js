@@ -1109,6 +1109,20 @@
     if (!skipped) {
       tools.appendChild(buildObsidianButton(s, false));
       const docInfo = resolveSessionDoc(s);
+      if (docInfo.exists && /\.md$/i.test(docInfo.path) && window.TRACKER_SYNC_READER) {
+        const srBtn = document.createElement("button");
+        srBtn.type = "button";
+        srBtn.className = "icon-btn";
+        srBtn.textContent = "📖";
+        srBtn.title = `Lectura sincronizada (texto + audio palabra por palabra): ${docInfo.path}`;
+        srBtn.addEventListener("click", () => {
+          window.TRACKER_SYNC_READER.open(
+            docInfo.path,
+            `${subj.short} · ${docInfo.path.split("/").pop().replace(/\.md$/i, "")}`
+          );
+        });
+        tools.appendChild(srBtn);
+      }
       if (docInfo.exists && /\.md$/i.test(docInfo.path) && window.TRACKER_AUTO_UI) {
         const lastSlash = docInfo.path.lastIndexOf("/");
         const mp3Base = docInfo.path.slice(lastSlash + 1).replace(/\.md$/i, ".mp3");
@@ -1658,6 +1672,18 @@
           tLink.title = `Abrir temario en Obsidian: ${uDocs.temario}`;
           tLink.textContent = "📖 Abrir Temario";
           docsRow.appendChild(tLink);
+
+          if (window.TRACKER_SYNC_READER) {
+            const srUnitBtn = document.createElement("button");
+            srUnitBtn.type = "button";
+            srUnitBtn.className = "unit-doc-link is-sync";
+            srUnitBtn.title = `Lectura sincronizada del temario de ${subj.short} ${item.unitId} (audio + resaltado palabra por palabra)`;
+            srUnitBtn.textContent = "📖🎧 Lectura sincronizada";
+            srUnitBtn.addEventListener("click", () => {
+              window.TRACKER_SYNC_READER.open(uDocs.temario, `${subj.name} · ${item.unitId} (Temario)`);
+            });
+            docsRow.appendChild(srUnitBtn);
+          }
         }
         if (uDocs.pdf) {
           const pLink = document.createElement("a");
@@ -2337,6 +2363,18 @@
             tl.title = `Abrir en Obsidian: ${u.temario}`;
             tl.textContent = `📖 ${u.temario.split("/").pop()}`;
             uRight.appendChild(tl);
+
+            if (window.TRACKER_SYNC_READER) {
+              const srT = document.createElement("button");
+              srT.type = "button";
+              srT.className = "vault-pill is-accent is-clickable";
+              srT.title = `Lectura sincronizada del temario: ${u.temario}`;
+              srT.textContent = "📖🎧 Lectura sincronizada";
+              srT.addEventListener("click", () => {
+                window.TRACKER_SYNC_READER.open(u.temario, `${entry.subj.name} · ${u.id} (Temario)`);
+              });
+              uRight.appendChild(srT);
+            }
           } else if (u.classes.length > 0) {
             const tm = document.createElement("span");
             tm.className = "vault-pill is-miss";
@@ -2431,6 +2469,17 @@
 
             const fActs = document.createElement("div");
             fActs.className = "vault-file-actions";
+            if (window.TRACKER_SYNC_READER) {
+              const srClsBtn = document.createElement("button");
+              srClsBtn.type = "button";
+              srClsBtn.className = "vault-mini-btn is-sync";
+              srClsBtn.textContent = "📖🎧 Lectura sincronizada";
+              srClsBtn.title = `Abrir lectura sincronizada de ${c.name}`;
+              srClsBtn.addEventListener("click", () => {
+                window.TRACKER_SYNC_READER.open(c.rel, `${entry.subj.short} · ${c.name.replace(/\.md$/i, "")}`);
+              });
+              fActs.appendChild(srClsBtn);
+            }
             if (!u.isPresentation && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
               const qClsBtn = document.createElement("button");
               qClsBtn.type = "button";

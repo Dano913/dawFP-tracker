@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-06T19:59:21",
+  "generatedAt": "2026-12-06T20:02:16",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -278,9 +278,11 @@ window.TRACKER_FILES = {
     "Interfaces/U1/Audio/U1C2DIW.mp3",
     "Interfaces/U1/U1C1DIW.md",
     "Interfaces/U1/U1C2DIW.md",
+    "Interfaces/U1/U1TemaDIW.md",
     "Interfaces/U1/pdfPROM.pdf",
     "Interfaces/U2/Audio/U2C1DIW.mp3",
     "Interfaces/U2/U2C1DIW.md",
+    "Interfaces/U2/U2TemaDIW.md",
     "Interfaces/U2/pdfPROM.pdf",
     "Interfaces/U3/Audio/U3C1DIW.mp3",
     "Interfaces/U3/Audio/U3C2DIW.mp3",
@@ -548,9 +550,11 @@ window.TRACKER_FILES = {
       "pdf": "Interfaces/U0/pdfPROM.pdf"
     },
     "Interfaces/U1": {
+      "temario": "Interfaces/U1/U1TemaDIW.md",
       "pdf": "Interfaces/U1/pdfPROM.pdf"
     },
     "Interfaces/U2": {
+      "temario": "Interfaces/U2/U2TemaDIW.md",
       "pdf": "Interfaces/U2/pdfPROM.pdf"
     },
     "Interfaces/U3": {

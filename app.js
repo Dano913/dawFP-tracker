@@ -2001,7 +2001,7 @@
     // Build structured vault model per subject (DAW2 subjects only)
     const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
     const model = [];
-    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
+    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gTemariosExpected = 0, gMissingTemarios = 0, gPdfs = 0, gQuizUnits = 0, gSvgUnits = 0, gSvgFiles = 0, gPacks = 0;
 
     for (const subjKey of subjKeys) {
       const subj = DATA.subjects[subjKey];
@@ -2089,7 +2089,13 @@
       }
 
       const units = Array.from(unitMap.values()).sort((a, b) => a.num - b.num);
-      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
+      let maxUnitNumWithClass = -1;
+      for (const u of units) {
+        if (!presSet.has(u.id) && u.classes.length > 0 && u.num > maxUnitNumWithClass) {
+          maxUnitNumWithClass = u.num;
+        }
+      }
+      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sTemariosExpected = 0, sMissingTemarios = 0, sPdfs = 0, sQuizUnits = 0, sSvgUnits = 0, sSvgFiles = 0, sPacks = 0;
       for (const u of units) {
         u.isPresentation = presSet.has(u.id);
         u.classes.sort((a, b) => a.seq - b.seq);
@@ -2100,9 +2106,11 @@
           if (c.audio) u.classesWithAudio++;
         }
         const hasClasses = u.classes.length > 0;
+        const hasNextUnitClass = maxUnitNumWithClass > u.num;
         if (u.isPresentation) {
           // Unidad de presentación: no requiere temario, cuestionario, SVGs, audio ni PDF
           u.missingAudio = 0;
+          u.temarioRequired = false;
           u.missingTemario = false;
           u.missingQuiz = false;
           u.missingSvg = false;
@@ -2110,7 +2118,9 @@
           u.hasMissing = false;
         } else {
           u.missingAudio = u.classes.length - u.classesWithAudio;
-          u.missingTemario = hasClasses && !u.temario;
+          // El temario solo se contabiliza como faltante si ya hay al menos una clase creada en una unidad posterior
+          u.temarioRequired = hasClasses && (hasNextUnitClass || Boolean(u.temario));
+          u.missingTemario = hasClasses && !u.temario && hasNextUnitClass;
           u.missingQuiz = hasClasses && !u.quiz;
           u.missingSvg = hasClasses && u.svgs.length === 0;
           u.missingPdf = !u.pdf;
@@ -2123,6 +2133,8 @@
           sUnitsForPdf++;
           if (hasClasses) sUnitsWithClasses++;
           if (u.temario) sTemarios++;
+          if (u.temarioRequired) sTemariosExpected++;
+          if (u.missingTemario) sMissingTemarios++;
           if (u.quiz) sQuizUnits++;
           if (u.svgs.length > 0) sSvgUnits++;
           if (u.pdf) sPdfs++;
@@ -2138,6 +2150,8 @@
       gUnitsForPdf += sUnitsForPdf;
       gUnitsWithClasses += sUnitsWithClasses;
       gTemarios += sTemarios;
+      gTemariosExpected += sTemariosExpected;
+      gMissingTemarios += sMissingTemarios;
       gPdfs += sPdfs;
       gQuizUnits += sQuizUnits;
       gSvgUnits += sSvgUnits;
@@ -2158,6 +2172,8 @@
         sUnitsForPdf,
         sUnitsWithClasses,
         sTemarios,
+        sTemariosExpected,
+        sMissingTemarios,
         sQuizUnits,
         sSvgUnits,
         sSvgFiles,
@@ -2170,7 +2186,7 @@
     const kpiCards = [
       { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
       { lbl: "Audios .mp3", val: `${gAudios}/${gClassesForAudio}`, sub: gClassesForAudio - gAudios > 0 ? `Faltan ${gClassesForAudio - gAudios}` : "Todos cubiertos", color: gAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
-      { lbl: "Temarios", val: `${gTemarios}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gTemarios)} unidades`, color: "#38bdf8", filter: "NO_TEMARIO" },
+      { lbl: "Temarios", val: `${gTemarios}/${gTemariosExpected}`, sub: gMissingTemarios > 0 ? `Faltan ${gMissingTemarios} cerradas` : "Todas las cerradas al día", color: gMissingTemarios === 0 ? "#34d399" : "#38bdf8", filter: "NO_TEMARIO" },
       { lbl: "Cuestionarios", val: `${gQuizUnits}/${gUnitsWithClasses}`, sub: `Faltan ${Math.max(0, gUnitsWithClasses - gQuizUnits)} unidades`, color: "#2dd4bf", filter: "NO_QUIZ" },
       { lbl: "SVGs", val: `${gSvgUnits}/${gUnitsWithClasses}`, sub: `${gSvgFiles} diagramas`, color: "#f472b6", filter: "NO_SVG" },
       { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnitsForPdf}`, sub: `Faltan ${Math.max(0, gUnitsForPdf - gPdfs)} unidades`, color: "#fb7185", filter: "NO_PDF" },
@@ -2250,9 +2266,10 @@
       }
 
       const uDen = entry.sUnitsWithClasses || entry.sUnitsForPdf || entry.units.length;
+      const tDen = entry.sTemariosExpected;
       const sumPill = document.createElement("span");
       sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${uDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
+      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${uDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
       badgesSide.appendChild(sumPill);
 
       if (isBridge && entry.sPdfs < entry.sUnitsForPdf) {
@@ -2375,11 +2392,18 @@
               });
               uRight.appendChild(srT);
             }
-          } else if (u.classes.length > 0) {
+          } else if (u.missingTemario) {
             const tm = document.createElement("span");
             tm.className = "vault-pill is-miss";
+            tm.title = "Ya existe una clase en la siguiente unidad y falta redactar este temario";
             tm.textContent = "✗ Sin temario";
             uRight.appendChild(tm);
+          } else if (u.classes.length > 0) {
+            const tp = document.createElement("span");
+            tp.className = "vault-pill is-dim";
+            tp.title = "Unidad en curso (aún no hay clases de la siguiente unidad)";
+            tp.textContent = "⏳ Temario en curso";
+            uRight.appendChild(tp);
           }
 
           // Cuestionario pill (per unit)

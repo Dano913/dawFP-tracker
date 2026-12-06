@@ -259,8 +259,11 @@
 
     qState.wrongIds = Array.from(wrongSet);
     const total = run.questions.length;
-    const pct = total ? Math.round((correct / total) * 100) : 0;
-    const grade10 = total ? Number(((correct / total) * 10).toFixed(2)) : 0;
+    const penaltyRaw = wrong * 0.3;
+    const netRaw = correct - penaltyRaw;
+    const gradeRaw = total > 0 ? Math.max(0, (netRaw / total) * 10) : 0;
+    const grade10 = Number(gradeRaw.toFixed(2));
+    const pct = total > 0 ? Math.max(0, Math.round((netRaw / total) * 100)) : 0;
 
     const record = {
       id: run.id,
@@ -273,6 +276,9 @@
       wrong,
       unanswered,
       total,
+      pointsCorrect: correct,
+      penalty: Number(penaltyRaw.toFixed(2)),
+      netScore: Number(netRaw.toFixed(2)),
       pct,
       grade10,
       duration: run.elapsed || 0,
@@ -1145,7 +1151,11 @@
       return;
     }
     const { record, details, fromHistory } = qui.lastResult;
-    const passed = record.pct >= 50;
+    const ptsCorrect = typeof record.pointsCorrect === "number" ? record.pointsCorrect : record.score;
+    const penaltyVal = typeof record.penalty === "number" ? record.penalty : Number((record.wrong * 0.3).toFixed(2));
+    const netVal = typeof record.netScore === "number" ? record.netScore : Number((record.score - record.wrong * 0.3).toFixed(2));
+    const gradeVal = typeof record.grade10 === "number" ? record.grade10 : 0;
+    const passed = gradeVal >= 5;
     const wrongDetails = details.filter((d) => !d.isCorrect);
 
     const wrap = document.createElement("div");
@@ -1187,10 +1197,10 @@
     const gNum = document.createElement("span");
     gNum.className = "quiz-res-num";
     gNum.style.color = passed ? "#34d399" : "#fb7185";
-    gNum.textContent = `${record.grade10.toFixed(1)}/10`;
+    gNum.textContent = `${gradeVal.toFixed(2)}/10`;
     const gPct = document.createElement("span");
     gPct.className = "quiz-res-pct";
-    gPct.textContent = `${record.pct}% · ${record.score}/${record.total} aciertos`;
+    gPct.textContent = `Puntuación neta: ${netVal.toFixed(2)}/${record.total}`;
     gradeBox.appendChild(gNum);
     gradeBox.appendChild(gPct);
 
@@ -1198,7 +1208,7 @@
     top.appendChild(gradeBox);
     hero.appendChild(top);
 
-    // Mini breakdown pills
+    // Full scoring breakdown (+1 acierto, -0,3 fallo, 0 blanco)
     const pills = document.createElement("div");
     pills.className = "quiz-res-pills";
     const mkP = (txt, col) => {
@@ -1209,9 +1219,11 @@
       s.textContent = txt;
       return s;
     };
-    pills.appendChild(mkP(`✓ ${record.score} aciertos`, "#34d399"));
-    pills.appendChild(mkP(`✕ ${record.wrong} fallos`, "#fb7185"));
-    if (record.unanswered > 0) pills.appendChild(mkP(`○ ${record.unanswered} sin contestar`, "#fbbf24"));
+    pills.appendChild(mkP(`✓ Aciertos: ${record.score} (+${ptsCorrect.toFixed(2)} pts)`, "#34d399"));
+    pills.appendChild(mkP(`✕ Fallos: ${record.wrong} (-${penaltyVal.toFixed(2)} pts)`, "#fb7185"));
+    pills.appendChild(mkP(`○ En blanco: ${record.unanswered || 0} (0 pts)`, "#fbbf24"));
+    pills.appendChild(mkP(`⚖ Neta: ${netVal.toFixed(2)}/${record.total}`, "#a78bfa"));
+    pills.appendChild(mkP(`🎓 Nota: ${gradeVal.toFixed(2)}/10`, passed ? "#34d399" : "#fb7185"));
     if (record.clearedCount > 0) pills.appendChild(mkP(`🧹 ${record.clearedCount} borradas de falladas`, "#38bdf8"));
     hero.appendChild(pills);
 
@@ -1446,7 +1458,7 @@
     const totalAns = qState.history.reduce((a, r) => a + r.total, 0);
     const totalOk = qState.history.reduce((a, r) => a + r.score, 0);
     const avgPct = totalAns ? Math.round((totalOk / totalAns) * 100) : 0;
-    const avgGrade = (qState.history.reduce((a, r) => a + r.grade10, 0) / totalRuns).toFixed(1);
+    const avgGrade = (qState.history.reduce((a, r) => a + r.grade10, 0) / totalRuns).toFixed(2);
 
     const kpi = document.createElement("div");
     kpi.className = "kpi-grid";
@@ -1511,7 +1523,7 @@
       const sc = document.createElement("div");
       sc.style.fontWeight = "800";
       sc.style.color = r.pct >= 50 ? "#34d399" : "#fb7185";
-      sc.textContent = `${r.grade10.toFixed(1)}/10 (${r.pct}%)`;
+      sc.textContent = `${r.grade10.toFixed(2)}/10 (${r.score}✓ · ${r.wrong}✕ · ${r.unanswered || 0}○)`;
       const det = document.createElement("div");
       det.style.fontSize = "0.76rem";
       det.style.color = "#94a3b8";

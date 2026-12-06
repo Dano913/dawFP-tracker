@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-04T12:02:03.240Z",
-  "lastScanAt": "2026-12-03T23:18:41.278Z",
-  "lastError": null,
+  "lastRunAt": "2026-12-04T21:15:55.129Z",
+  "lastScanAt": "2026-12-04T15:19:26.510Z",
+  "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",

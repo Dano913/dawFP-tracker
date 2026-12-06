@@ -6,6 +6,7 @@
   let KNOWN_FILES = new Set(FILES_INDEX.files || []);
   let AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
   const AUTO_BY_SUBJ_DATE = new Map();
+  const CLASS_NOTE_BY_SUBJ_DATE = new Map();
   let DISK_UNIT_KEYS = new Set();
 
   function refreshLiveIndexes() {
@@ -15,6 +16,12 @@
     AUTO_BY_SUBJ_DATE.clear();
     for (const it of AUTO_DATA.items || []) {
       if (it.subject && it.date) AUTO_BY_SUBJ_DATE.set(`${it.subject}__${it.date}`, it);
+    }
+    CLASS_NOTE_BY_SUBJ_DATE.clear();
+    for (const [subj, arr] of Object.entries(FILES_INDEX.classNotes || {})) {
+      for (const n of arr || []) {
+        if (n.date && n.unit) CLASS_NOTE_BY_SUBJ_DATE.set(`${subj}__${n.date}`, n);
+      }
     }
     const folderToSubj = {};
     for (const [key, subj] of Object.entries(DATA.subjects)) {
@@ -567,6 +574,25 @@
     const perUnit = {};
     for (const s of sessions) {
       const rec = getRecord(s.id);
+      const sdKey = `${s.subject}__${s.date}`;
+      const autoIt = AUTO_BY_SUBJ_DATE.get(sdKey);
+      const noteIt = CLASS_NOTE_BY_SUBJ_DATE.get(sdKey);
+      // Auto-classify session unit from auto_status.js / files_index.js / linked doc path when not manually assigned
+      if (!rec.unit) {
+        if (autoIt?.unit && /^U\d+$/i.test(autoIt.unit)) {
+          rec.unit = autoIt.unit.toUpperCase();
+          s.unitAuto = true;
+        } else if (noteIt?.unit && /^U\d+$/i.test(noteIt.unit)) {
+          rec.unit = noteIt.unit.toUpperCase();
+          s.unitAuto = true;
+        } else if (rec.doc) {
+          const dm = rec.doc.match(/(?:^|\/)(U\d+)(?:\/|C\d+)/i);
+          if (dm) {
+            rec.unit = dm[1].toUpperCase();
+            s.unitAuto = true;
+          }
+        }
+      }
       s.rec = rec;
       if (!rec.skipped) {
         perSubject[s.subject] = (perSubject[s.subject] || 0) + 1;
@@ -574,7 +600,9 @@
         if (rec.unit) {
           const uk = unitKey(s.subject, rec.unit);
           perUnit[uk] = (perUnit[uk] || 0) + 1;
-          s.unitSeq = perUnit[uk];
+          const docRef = autoIt?.docPath || noteIt?.path || "";
+          const cm = docRef.match(/U\d+C(\d+)/i);
+          s.unitSeq = cm ? parseInt(cm[1], 10) : perUnit[uk];
         } else {
           s.unitSeq = null;
         }
@@ -1783,7 +1811,11 @@
         ui.tab = "sessions";
         ui.subject = item.subject;
         ui.unit = item.unitId;
+        ui.term = "ALL";
         ui.status = "ALL";
+        ui.search = "";
+        const searchEl = document.getElementById("search-input");
+        if (searchEl) searchEl.value = "";
         syncTabs();
         renderAll();
       });

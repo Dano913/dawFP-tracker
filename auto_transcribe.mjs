@@ -1561,7 +1561,11 @@ function collectQuizSourceMaterial(config, { scope, subject, unit, classDoc }) {
   };
 }
 
-async function generateQuizWithGemini(config, params) {
+async function generateQuizWithGemini(config, params, onLog = null) {
+  const emit = (msg) => {
+    console.log(`[quiz-gen] ${msg}`);
+    if (typeof onLog === "function") onLog(msg);
+  };
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) throw new Error("Falta GEMINI_API_KEY en tracker_clases/.env para generar cuestionarios.");
 
@@ -1572,7 +1576,12 @@ async function generateQuizWithGemini(config, params) {
     ? params.previousQuestions.map((s) => String(s || "").trim()).filter(Boolean).slice(-120)
     : [];
 
+  emit(`📂 Recopilando material del vault (${scope === "class" ? "clase · 10 preg." : "unidad · 30 preg."})...`);
   const { subjectName, sourceFiles, material } = collectQuizSourceMaterial(config, params);
+  emit(`📄 Fuentes cargadas (${sourceFiles.length}): ${sourceFiles.map((f) => f.split("/").pop()).join(", ")} (${(material.length / 1000).toFixed(1)}k chars)`);
+  if (prevQs.length > 0) {
+    emit(`🚫 Anti-duplicados activo: excluyendo ${prevQs.length} preguntas de intentos previos.`);
+  }
   const unitLabel = String(params.unit || "").toUpperCase();
   const classFileName = params.classDoc ? String(params.classDoc).split("/").pop().replace(/\.md$/i, "") : "";
   const title = scope === "class"
@@ -1644,6 +1653,7 @@ ${material}`;
 
   let lastErr = null;
   for (const model of candidateModels) {
+    emit(`🧠 Solicitando ${expectedCount} preguntas a ${model} (reparto 40/30/20/10)...`);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 90000);
@@ -1712,9 +1722,11 @@ ${material}`;
 
     if (valid.length < expectedCount) {
       lastErr = `${model} solo devolvió ${valid.length}/${expectedCount} preguntas válidas.`;
+      emit(`⚠ ${lastErr} Probando siguiente modelo...`);
       continue;
     }
 
+    emit(`⚖ Validando ${valid.length} preguntas y balanceando respuestas A/B/C/D (sin rachas de 3+)...`);
     const quizId = `aiq_${params.subject}_${unitLabel}${classFileName ? "_" + classFileName : ""}_${Date.now().toString(36)}`;
     const balanced = balanceAnswerDistribution(valid).map((item, idx) => ({
       id: `${quizId}_q${idx + 1}`,
@@ -1729,6 +1741,10 @@ ${material}`;
       explanation: item.explanation,
       cognitiveType: item.cognitiveType,
     }));
+
+    const dist = [0, 0, 0, 0];
+    for (const bq of balanced) dist[bq.answer]++;
+    emit(`✓ Cuestionario listo (${model}): ${balanced.length} preguntas · A:${dist[0]} B:${dist[1]} C:${dist[2]} D:${dist[3]}`);
 
     return {
       quizId,
@@ -2709,10 +2725,35 @@ function startLocalServer(port = 4173) {
       return;
     }
 
-    // Generate a fresh AI quiz (10Q class or 30Q unit) following the Master Protocol
+    // Generate a fresh AI quiz (10Q class or 30Q unit) following the Master Protocol (supports SSE ?stream=1)
     if (reqUrl.pathname === "/api/generate-quiz" && req.method === "POST") {
       let raw = "";
       for await (const chunk of req) raw += chunk;
+      const wantStream = reqUrl.searchParams.get("stream") === "1" || String(req.headers.accept || "").includes("text/event-stream");
+      if (wantStream) {
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+          "X-Accel-Buffering": "no",
+        });
+        const sendSse = (evt, payload) => {
+          if (!res.writableEnded) res.write(`event: ${evt}\ndata: ${JSON.stringify(payload)}\n\n`);
+        };
+        try {
+          const body = JSON.parse(raw || "{}");
+          const config = readJson(CONFIG_PATH, null);
+          if (!config) throw new Error("auto_config.json no encontrado");
+          const result = await generateQuizWithGemini(config, body, (line) => sendSse("log", { line }));
+          sendSse("done", { ok: true, ...result });
+        } catch (err) {
+          sendSse("log", { line: `✗ Error: ${err.message}` });
+          sendSse("error_evt", { ok: false, error: err.message });
+        } finally {
+          if (!res.writableEnded) res.end();
+        }
+        return;
+      }
       try {
         const body = JSON.parse(raw || "{}");
         const config = readJson(CONFIG_PATH, null);

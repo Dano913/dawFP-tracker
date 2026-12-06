@@ -301,17 +301,25 @@
     const attemptNumber = completed + 1;
     const previousQuestions = collectPreviousQuestionStems({ subject, unitId: unit, classDoc });
 
-    qui.generatingQuiz = true;
     const targetDesc = scope === "class"
       ? `${classDoc.split("/").pop()} (10 preg.)`
       : `${unit} (30 preg.)`;
-    hooks.showToast(`✨ Generando cuestionario #${attemptNumber} de ${targetDesc} con Gemini...`);
+    const termTitle = `✨ Generando cuestionario #${attemptNumber} · ${targetDesc}`;
+    const term = window.TRACKER_AUTO_UI?.openCustomConsole
+      ? window.TRACKER_AUTO_UI.openCustomConsole(termTitle, "Conectando con Gemini y recopilando apuntes...")
+      : null;
+
+    qui.generatingQuiz = true;
+    hooks.showToast(`${termTitle}...`);
     render();
 
     try {
-      const resp = await fetch("/api/generate-quiz", {
+      const resp = await fetch("/api/generate-quiz?stream=1", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
         body: JSON.stringify({
           scope,
           subject,
@@ -321,11 +329,50 @@
           previousQuestions,
         }),
       });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
-        throw new Error(data.error || "Error generando el cuestionario con Gemini");
+
+      let data = null;
+      const ctype = resp.headers.get("content-type") || "";
+      if (ctype.includes("text/event-stream") && resp.body) {
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        let curEvt = "message";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split("\n\n");
+          buf = parts.pop() || "";
+          for (const block of parts) {
+            let evName = "message";
+            let dataStr = "";
+            for (const line of block.split("\n")) {
+              if (line.startsWith("event:")) evName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            let payload = null;
+            try { payload = JSON.parse(dataStr); } catch { continue; }
+            if (evName === "log" && payload?.line) {
+              term?.log(payload.line);
+            } else if (evName === "done") {
+              data = payload;
+            } else if (evName === "error_evt") {
+              throw new Error(payload?.error || "Error generando el cuestionario");
+            }
+            curEvt = evName;
+          }
+        }
+        void curEvt;
+      } else {
+        data = await resp.json().catch(() => ({}));
+      }
+
+      if (!resp.ok || !data?.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error(data?.error || "Error generando el cuestionario con Gemini");
       }
       qui.generatingQuiz = false;
+      term?.finish(true, `✓ Listo: ${data.questions.length} preguntas generadas (${data.model}). Abriendo examen...`, 1100);
       hooks.switchToQuizTab();
       startTestRun({
         questions: data.questions,
@@ -343,6 +390,7 @@
       return true;
     } catch (err) {
       qui.generatingQuiz = false;
+      term?.finish(false, `✗ Error: ${err.message}`);
       hooks.showToast(`✗ ${err.message}`);
       render();
       return false;

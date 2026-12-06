@@ -1492,6 +1492,83 @@
     render();
   }
 
+  function openCustomConsole(title, subtitle = "Ejecutando proceso...") {
+    bindActivityModalEvents();
+    runningNow = true;
+    pillDismissedJobId = "";
+    document.getElementById("modal-prometeo")?.classList.add("hidden");
+    clearInterval(actState.timerId);
+    actState = {
+      open: true,
+      jobId: `custom_${Date.now()}`,
+      title: title || "Proceso en curso",
+      subtitle,
+      isRedact: false,
+      status: "running",
+      step: "",
+      completedSteps: new Set(),
+      model: "",
+      pdfUnits: [],
+      unit: "",
+      reason: "",
+      topic: "",
+      driveChars: 0,
+      mdText: "",
+      mdMode: "preview",
+      logLines: [`▶ ${title}`, `  ${subtitle}`],
+      savedDocPath: "",
+      savedFileName: "",
+      audioPath: "",
+      audioDurationSec: 0,
+      audioPct: 0,
+      needsReloadOnClose: false,
+      startedAt: Date.now(),
+      timerId: setInterval(updateActivityTimer, 500),
+      renderScheduled: false,
+    };
+    const logWrap = document.getElementById("act-log-wrap");
+    if (logWrap) logWrap.open = true;
+    document.getElementById("modal-activity")?.classList.remove("hidden");
+    updateActivityTimer();
+    renderActivityModal();
+    updateFloatingConsolePill();
+
+    return {
+      log(line) {
+        if (!line) return;
+        actState.logLines.push(String(line));
+        actState.subtitle = String(line);
+        scheduleActivityRender();
+        updateFloatingConsolePill();
+      },
+      setSubtitle(msg) {
+        actState.subtitle = String(msg || "");
+        scheduleActivityRender();
+        updateFloatingConsolePill();
+      },
+      finish(ok, summary, autoCloseMs = 0) {
+        clearInterval(actState.timerId);
+        runningNow = false;
+        actState.status = ok ? "done" : "error";
+        if (summary) {
+          actState.subtitle = summary;
+          actState.logLines.push(summary);
+        }
+        renderActivityModal();
+        updateFloatingConsolePill();
+        if (ok && autoCloseMs > 0) {
+          setTimeout(() => {
+            if (actState.status === "done") {
+              actState.open = false;
+              document.getElementById("modal-activity")?.classList.add("hidden");
+              updateFloatingConsolePill();
+            }
+          }, autoCloseMs);
+        }
+      },
+    };
+  }
+
   window.TRACKER_AUTO_UI = {
     init(options = {}) {
       ctx = { ...ctx, ...options };
@@ -1510,6 +1587,7 @@
     generateAudioForDoc,
     openAudioPlayer,
     openConsole: reopenOrAttachConsole,
+    openCustomConsole,
     isLocalBridge: () => localBridgeAvailable,
   };
 })();

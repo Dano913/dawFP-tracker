@@ -45,24 +45,139 @@
       .replace(/"/g, "&quot;");
   }
 
-  function renderInlineMd(raw) {
-    let s = escapeHtml(raw);
-    // Inline code
-    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-    // Bold + italic
+  function slugifyHeading(txt) {
+    return String(txt || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[`*_~[\]()]/g, "")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+  }
+
+  function formatMathReadable(expr) {
+    return String(expr || "")
+      .replace(/\\text\{([^}]+)\}/g, "$1")
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1) / ($2)")
+      .replace(/\\times/g, "×")
+      .replace(/\\cdot/g, "·")
+      .replace(/\\le/g, "≤")
+      .replace(/\\ge/g, "≥")
+      .replace(/\\neq/g, "≠")
+      .replace(/\\approx/g, "≈")
+      .replace(/\\to|\\rightarrow/g, "→")
+      .replace(/\\leftarrow/g, "←")
+      .replace(/\\pm/g, "±")
+      .replace(/\\infty/g, "∞")
+      .replace(/[{}]/g, "")
+      .trim();
+  }
+
+  function resolveVaultAssetUrl(rawTarget, docRelPath) {
+    const clean = String(rawTarget || "").trim().replace(/^['"]|['"]$/g, "");
+    if (!clean) return "";
+    if (/^https?:\/\//i.test(clean)) return clean;
+    const baseDir = docRelPath && docRelPath.includes("/") ? docRelPath.slice(0, docRelPath.lastIndexOf("/")) : "";
+    const rel = clean.startsWith("/") ? clean.slice(1) : (baseDir ? `${baseDir}/${clean}` : clean);
+    return `/vault/${rel.split("/").map(encodeURIComponent).join("/")}`;
+  }
+
+  function renderInlineMd(raw, docRelPath = "") {
+    // Protect inline code spans first so markdown syntax inside code is preserved literally
+    const codeTokens = [];
+    let src = String(raw || "").replace(/`([^`]+)`/g, (_, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+      return `\u0000CODE${idx}\u0000`;
+    });
+
+    // Inline math $...$
+    src = src.replace(/\$([^$\n]+)\$/g, (_, expr) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<span class="sr-math-inline">${escapeHtml(formatMathReadable(expr))}</span>`);
+      return `\u0000CODE${idx}\u0000`;
+    });
+
+    let s = escapeHtml(src);
+
+    // Embedded images ![alt](url)
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+      const srcUrl = resolveVaultAssetUrl(url, docRelPath);
+      return `<img class="sr-img" data-nosync="1" src="${escapeHtml(srcUrl)}" alt="${alt}" loading="lazy" />`;
+    });
+    // Obsidian embedded images/SVGs ![[file.png|...]]
+    s = s.replace(/!\[\[([^\]|]+\.(?:png|jpe?g|webp|gif|svg))(?:\|[^\]]*)?\]\]/gi, (_, file) => {
+      const srcUrl = resolveVaultAssetUrl(file, docRelPath);
+      return `<img class="sr-img" data-nosync="1" src="${escapeHtml(srcUrl)}" alt="${file}" loading="lazy" />`;
+    });
+
+    // Bold + italic, bold, italic, strikethrough, Obsidian highlight
     s = s.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-    // Markdown links [text](url) -> keep text clean
-    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="sr-link">$1</span>');
+    s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+    s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+    s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    s = s.replace(/==([^=]+)==/g, "<mark class=\"sr-mark\">$1</mark>");
+
+    // Markdown links [text](url)
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => {
+      if (url.startsWith("#")) {
+        return `<a class="sr-link" href="${url}" data-sr-anchor="${url.slice(1)}">${text}</a>`;
+      }
+      if (/^https?:\/\//i.test(url)) {
+        return `<a class="sr-link" href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+      }
+      return `<span class="sr-link">${text}</span>`;
+    });
     // Obsidian wikilinks [[target|alias]] or [[target]]
     s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '<span class="sr-link">$2</span>');
     s = s.replace(/\[\[([^\]]+)\]\]/g, '<span class="sr-link">$1</span>');
+
+    // Restore protected code/math tokens
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
     return s;
   }
 
-  // Full structured Markdown -> HTML (headings, paragraphs, lists, tables, callouts, blockquotes, fenced code)
-  function markdownToHtml(md) {
+  function renderNestedList(rawItems, ordered, docRelPath) {
+    const tag = ordered ? "ol" : "ul";
+    let html = `<${tag} class="sr-list">`;
+    let prevIndent = rawItems[0]?.indent || 0;
+    const stack = [tag];
+
+    for (let idx = 0; idx < rawItems.length; idx++) {
+      const it = rawItems[idx];
+      if (it.indent > prevIndent) {
+        const subTag = it.ordered ? "ol" : "ul";
+        html += `<${subTag} class="sr-list sr-sublist">`;
+        stack.push(subTag);
+      } else if (it.indent < prevIndent) {
+        while (stack.length > 1 && it.indent < prevIndent) {
+          html += `</li></${stack.pop()}>`;
+          prevIndent -= 2;
+        }
+        html += "</li>";
+      } else if (idx > 0) {
+        html += "</li>";
+      }
+      prevIndent = it.indent;
+      const taskM = it.text.match(/^\[([ xX])\]\s+(.*)$/);
+      if (taskM) {
+        const checked = taskM[1].toLowerCase() === "x";
+        html += `<li class="sr-block sr-task-item"><span class="sr-checkbox${checked ? " is-checked" : ""}" data-nosync="1" aria-hidden="true">${checked ? "☑" : "☐"}</span>${renderInlineMd(taskM[2], docRelPath)}`;
+      } else {
+        html += `<li class="sr-block">${renderInlineMd(it.text, docRelPath)}`;
+      }
+    }
+    while (stack.length > 0) {
+      html += `</li></${stack.pop()}>`;
+    }
+    return html;
+  }
+
+  // Full structured Markdown -> HTML (faithful to Obsidian: H1-H6, nested & task lists, aligned tables, callouts, code blocks, math, images, soft breaks)
+  function markdownToHtml(md, docRelPath = "") {
     const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
     const out = [];
     let i = 0;
@@ -71,7 +186,7 @@
       const line = lines[i];
       const trimmed = line.trim();
 
-      // Skip blank lines and audio embed callout lines
+      // Skip blank lines and audio embed lines
       if (!trimmed) { i++; continue; }
       if (/^!\[\[.*\.(?:mp3|wav|ogg|m4a)\]\]$/i.test(trimmed)) { i++; continue; }
 
@@ -82,7 +197,30 @@
         continue;
       }
 
-      // Fenced code block (preserved visually, excluded from word narration)
+      // Display math block $$ ... $$
+      if (trimmed.startsWith("$$")) {
+        let expr = "";
+        if (trimmed.endsWith("$$") && trimmed.length > 4) {
+          expr = trimmed.slice(2, -2).trim();
+          i++;
+        } else {
+          const mLines = [trimmed.slice(2)];
+          i++;
+          while (i < lines.length && !lines[i].trim().endsWith("$$")) {
+            mLines.push(lines[i]);
+            i++;
+          }
+          if (i < lines.length) {
+            mLines.push(lines[i].trim().slice(0, -2));
+            i++;
+          }
+          expr = mLines.join(" ").trim();
+        }
+        out.push(`<div class="sr-math-block sr-block">${escapeHtml(formatMathReadable(expr))}</div>`);
+        continue;
+      }
+
+      // Fenced code block (preserved visually with language badge, excluded from word narration)
       if (trimmed.startsWith("```")) {
         const lang = trimmed.slice(3).trim();
         const codeLines = [];
@@ -96,20 +234,27 @@
         continue;
       }
 
-      // Heading
-      const hm = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      // Heading H1–H6
+      const hm = trimmed.match(/^(#{1,6})\s+(.+)$/);
       if (hm) {
         const lvl = hm[1].length;
-        out.push(`<h${lvl} class="sr-block">${renderInlineMd(hm[2].trim())}</h${lvl}>`);
+        const hText = hm[2].trim();
+        const hid = slugifyHeading(hText);
+        out.push(`<h${lvl} id="sr-h-${escapeHtml(hid)}" class="sr-block">${renderInlineMd(hText, docRelPath)}</h${lvl}>`);
         i++;
         continue;
       }
 
-      // Table (header | separator | rows)
+      // Table (header | alignment separator | rows)
       if (trimmed.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
         const parseRow = (rowStr) =>
           rowStr.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
         const headers = parseRow(line);
+        const aligns = parseRow(lines[i + 1]).map((sep) => {
+          if (/^:-+:$/.test(sep)) return "center";
+          if (/^-+:$/.test(sep)) return "right";
+          return "left";
+        });
         i += 2;
         const bodyRows = [];
         while (i < lines.length && lines[i].trim().includes("|") && lines[i].trim() !== "") {
@@ -117,11 +262,17 @@
           i++;
         }
         let tbl = '<div class="sr-table-wrap"><table class="sr-table"><thead><tr>';
-        for (const h of headers) tbl += `<th class="sr-block">${renderInlineMd(h)}</th>`;
+        headers.forEach((h, ci) => {
+          const al = aligns[ci] || "left";
+          tbl += `<th class="sr-block" style="text-align:${al}">${renderInlineMd(h, docRelPath)}</th>`;
+        });
         tbl += "</tr></thead><tbody>";
         for (const r of bodyRows) {
           tbl += "<tr>";
-          for (const c of r) tbl += `<td class="sr-block">${renderInlineMd(c)}</td>`;
+          r.forEach((c, ci) => {
+            const al = aligns[ci] || "left";
+            tbl += `<td class="sr-block" style="text-align:${al}">${renderInlineMd(c, docRelPath)}</td>`;
+          });
           tbl += "</tr>";
         }
         tbl += "</tbody></table></div>";
@@ -143,53 +294,57 @@
         if (cm) {
           const kind = cm[1].toLowerCase();
           const cTitle = cm[2] || cm[1];
-          const bodyHtml = qLines.slice(1).filter(Boolean).map((l) => `<p class="sr-block">${renderInlineMd(l)}</p>`).join("");
-          out.push(`<div class="sr-callout is-${escapeHtml(kind)}"><div class="sr-callout-title sr-block">${renderInlineMd(cTitle)}</div>${bodyHtml}</div>`);
+          const bodyHtml = qLines.slice(1).filter(Boolean).map((l) => `<p class="sr-block">${renderInlineMd(l, docRelPath)}</p>`).join("");
+          out.push(`<div class="sr-callout is-${escapeHtml(kind)}"><div class="sr-callout-title sr-block">${renderInlineMd(cTitle, docRelPath)}</div>${bodyHtml}</div>`);
         } else {
-          out.push(`<blockquote class="sr-quote">${qLines.filter(Boolean).map((l) => `<p class="sr-block">${renderInlineMd(l)}</p>`).join("")}</blockquote>`);
+          out.push(`<blockquote class="sr-quote">${qLines.filter(Boolean).map((l) => `<p class="sr-block">${renderInlineMd(l, docRelPath)}</p>`).join("")}</blockquote>`);
         }
         continue;
       }
 
-      // Unordered list
-      if (/^[-*+]\s+/.test(trimmed)) {
+      // Unordered or ordered list (with nesting support)
+      if (/^[-*+]\s+/.test(trimmed) || /^\d+[.)]\s+/.test(trimmed)) {
+        const startOrdered = /^\d+[.)]\s+/.test(trimmed);
         const items = [];
-        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
-          items.push(lines[i].trim().replace(/^[-*+]\s+/, ""));
-          i++;
+        while (i < lines.length) {
+          const rawL = lines[i];
+          const um = rawL.match(/^(\s*)[-*+]\s+(.+)$/);
+          const om = rawL.match(/^(\s*)\d+[.)]\s+(.+)$/);
+          if (um) {
+            items.push({ indent: um[1].replace(/\t/g, "  ").length, ordered: false, text: um[2].trim() });
+            i++;
+          } else if (om) {
+            items.push({ indent: om[1].replace(/\t/g, "  ").length, ordered: true, text: om[2].trim() });
+            i++;
+          } else {
+            break;
+          }
         }
-        out.push(`<ul class="sr-list">${items.map((it) => `<li class="sr-block">${renderInlineMd(it)}</li>`).join("")}</ul>`);
+        out.push(renderNestedList(items, startOrdered, docRelPath));
         continue;
       }
 
-      // Ordered list
-      if (/^\d+[.)]\s+/.test(trimmed)) {
-        const items = [];
-        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
-          items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ""));
-          i++;
-        }
-        out.push(`<ol class="sr-list">${items.map((it) => `<li class="sr-block">${renderInlineMd(it)}</li>`).join("")}</ol>`);
-        continue;
-      }
-
-      // Paragraph (accumulate consecutive plain lines)
+      // Paragraph (preserve Markdown trailing double-space soft line breaks as <br>)
       const pLines = [];
       while (
         i < lines.length &&
         lines[i].trim() !== "" &&
         !lines[i].trim().startsWith("#") &&
         !lines[i].trim().startsWith("```") &&
+        !lines[i].trim().startsWith("$$") &&
         !lines[i].trim().startsWith(">") &&
         !/^[-*+]\s+/.test(lines[i].trim()) &&
         !/^\d+[.)]\s+/.test(lines[i].trim()) &&
         !/^(?:---+|\*\*\*+|___+)$/.test(lines[i].trim())
       ) {
-        pLines.push(lines[i].trim());
+        pLines.push({ text: lines[i].trim(), hardBreak: /\s{2,}$/.test(lines[i]) });
         i++;
       }
       if (pLines.length) {
-        out.push(`<p class="sr-block">${renderInlineMd(pLines.join(" "))}</p>`);
+        const pHtml = pLines
+          .map((pl, idx) => renderInlineMd(pl.text, docRelPath) + (pl.hardBreak && idx < pLines.length - 1 ? "<br>" : idx < pLines.length - 1 ? " " : ""))
+          .join("");
+        out.push(`<p class="sr-block">${pHtml}</p>`);
       }
     }
 
@@ -714,8 +869,18 @@
         throw new Error(data.error || "Conecta desde el servidor local (PC o Tailscale) para usar Lectura sincronizada.");
       }
 
-      bodyEl.innerHTML = markdownToHtml(data.markdown);
+      bodyEl.innerHTML = markdownToHtml(data.markdown, relPath);
       const { docWords, wordSpans, speakText } = tokenizeDocumentDom(bodyEl);
+
+      // Enable in-document TOC anchor links (#section) inside the modal
+      bodyEl.querySelectorAll("a[data-sr-anchor]").forEach((a) => {
+        a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          const targetId = `sr-h-${slugifyHeading(a.dataset.srAnchor || "")}`;
+          const el = bodyEl.querySelector(`[id="${CSS.escape(targetId)}"]`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
 
       active = {
         relPath,

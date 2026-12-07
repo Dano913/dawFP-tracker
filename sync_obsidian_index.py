@@ -164,6 +164,7 @@ def parse_questionnaire_md(path: pathlib.Path, subject_key: str):
 
 def scan():
     files = []
+    sync_audios = []
     unit_docs = {}
     class_notes = {k: [] for k in SUBJECT_CODE}
     daw2_questions = []
@@ -187,13 +188,27 @@ def scan():
                 print(f"Warning: failed to load {rel}: {err}")
             continue
 
-        if path.name.lower().endswith(".sync.mp3") or path.name.lower().endswith(".sync.json"):
+        lower_name = path.name.lower()
+        if lower_name.endswith(".sync.mp3"):
+            if path.with_suffix(".json").is_file():
+                rel_sync = rel.as_posix()
+                sync_audios.append(rel_sync)
+                if len(rel.parts) == 4 and rel.parts[2].lower() == "audio" and re.match(r"^u\d+tema[a-z0-9]+\.sync\.mp3$", lower_name):
+                    unit_key = f"{rel.parts[0]}/{rel.parts[1]}"
+                    unit_docs.setdefault(unit_key, {})["unitAudioSync"] = rel_sync
+            continue
+        if lower_name.endswith(".sync.json"):
             continue
         if path.suffix.lower() not in VALID_EXTS:
             continue
 
         rel_str = rel.as_posix()
         files.append(rel_str)
+
+        # Detect per-unit summary audio Audio/U<N>Tema<CODE>.mp3
+        if len(rel.parts) == 4 and rel.parts[2].lower() == "audio" and re.match(r"^u\d+tema[a-z0-9]+\.mp3$", lower_name):
+            unit_key = f"{rel.parts[0]}/{rel.parts[1]}"
+            unit_docs.setdefault(unit_key, {})["unitAudioResumen"] = rel_str
 
         # Detect per-unit Temario, PDF and transcribed class notes U<N>C<K><CODE>.md inside <SubjectFolder>/<UnitFolder>/
         if len(rel.parts) == 3:
@@ -239,6 +254,7 @@ def scan():
     payload_files = {
         "generatedAt": now_iso,
         "files": files,
+        "syncAudios": sync_audios,
         "unitDocs": unit_docs,
         "classNotes": class_notes,
     }

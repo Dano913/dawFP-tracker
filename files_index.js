@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-07T01:27:28",
+  "generatedAt": "2026-12-07T01:31:24",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -421,11 +421,38 @@ window.TRACKER_FILES = {
     "Sostenibilidad/U5/pdfPROM.pdf",
     "Sostenibilidad/U6/pdfPROM.pdf"
   ],
+  "syncAudios": [
+    "ComputacionNube/U1/Audio/U1TemaCN.sync.mp3",
+    "ComputacionNube/U2/Audio/U2TemaCN.sync.mp3",
+    "ComputacionNube/U3/Audio/U3TemaCN.sync.mp3",
+    "ComputacionNube/U5/Audio/U5TemaCN.sync.mp3",
+    "Despliegue/U1/Audio/U1TemaDAW.sync.mp3",
+    "Digitalizacion/U1/Audio/U1TemaDIG.sync.mp3",
+    "Digitalizacion/U2/Audio/U2TemaDIG.sync.mp3",
+    "EntornoCliente/U1/Audio/U1TemaEC.sync.mp3",
+    "EntornoCliente/U2/Audio/U2TemaEC.sync.mp3",
+    "EntornoCliente/U3/Audio/U3TemaEC.sync.mp3",
+    "EntornoCliente/U6/Audio/U6TemaEC.sync.mp3",
+    "EntornoServidor/U1/Audio/U1TemaES.sync.mp3",
+    "EntornoServidor/U2/Audio/U2TemaES.sync.mp3",
+    "EntornoServidor/U3/Audio/U3TemaES.sync.mp3",
+    "EntornoServidor/U4/Audio/U4TemaES.sync.mp3",
+    "EntornoServidor/U5/Audio/U5C10ES.sync.mp3",
+    "IPE2/U1/Audio/U1TemaIPE2.sync.mp3",
+    "IPE2/U2/Audio/U2TemaIPE2.sync.mp3",
+    "Ingles/U1/Audio/U1TemaING.sync.mp3",
+    "Ingles/U2/Audio/U2TemaING.sync.mp3",
+    "Ingles/U3/Audio/U3TemaING.sync.mp3",
+    "Interfaces/U1/Audio/U1TemaDIW.sync.mp3",
+    "Interfaces/U2/Audio/U2TemaDIW.sync.mp3",
+    "Sostenibilidad/U1/Audio/U1TemaSOS.sync.mp3"
+  ],
   "unitDocs": {
     "ComputacionNube/U0": {
       "pdf": "ComputacionNube/U0/pdfPROM.pdf"
     },
     "ComputacionNube/U1": {
+      "unitAudioSync": "ComputacionNube/U1/Audio/U1TemaCN.sync.mp3",
       "temario": "ComputacionNube/U1/U1TemaCN.md",
       "pdf": "ComputacionNube/U1/pdfPROM.pdf"
     },
@@ -436,10 +463,12 @@ window.TRACKER_FILES = {
       "pdf": "ComputacionNube/U11/pdfPROM.pdf"
     },
     "ComputacionNube/U2": {
+      "unitAudioSync": "ComputacionNube/U2/Audio/U2TemaCN.sync.mp3",
       "temario": "ComputacionNube/U2/U2TemaCN.md",
       "pdf": "ComputacionNube/U2/pdfPROM.pdf"
     },
     "ComputacionNube/U3": {
+      "unitAudioSync": "ComputacionNube/U3/Audio/U3TemaCN.sync.mp3",
       "temario": "ComputacionNube/U3/U3TemaCN.md",
       "pdf": "ComputacionNube/U3/pdfPROM.pdf"
     },
@@ -447,6 +476,7 @@ window.TRACKER_FILES = {
       "pdf": "ComputacionNube/U4/pdfPROM.pdf"
     },
     "ComputacionNube/U5": {
+      "unitAudioSync": "ComputacionNube/U5/Audio/U5TemaCN.sync.mp3",
       "temario": "ComputacionNube/U5/U5TemaCN.md",
       "pdf": "ComputacionNube/U5/pdfPROM.pdf"
     },
@@ -466,6 +496,7 @@ window.TRACKER_FILES = {
       "pdf": "Despliegue/U0/pdfPROM.pdf"
     },
     "Despliegue/U1": {
+      "unitAudioSync": "Despliegue/U1/Audio/U1TemaDAW.sync.mp3",
       "temario": "Despliegue/U1/U1TemaDAW.md",
       "pdf": "Despliegue/U1/pdfPROM.pdf"
     },
@@ -488,10 +519,12 @@ window.TRACKER_FILES = {
       "pdf": "Digitalizacion/U0/pdfPROM.pdf"
     },
     "Digitalizacion/U1": {
+      "unitAudioSync": "Digitalizacion/U1/Audio/U1TemaDIG.sync.mp3",
       "temario": "Digitalizacion/U1/U1TemaDIG.md",
       "pdf": "Digitalizacion/U1/pdfPROM.pdf"
     },
     "Digitalizacion/U2": {
+      "unitAudioSync": "Digitalizacion/U2/Audio/U2TemaDIG.sync.mp3",
       "temario": "Digitalizacion/U2/U2TemaDIG.md",
       "pdf": "Digitalizacion/U2/pdfPROM.pdf"
     },
@@ -511,14 +544,17 @@ window.TRACKER_FILES = {
       "pdf": "EntornoCliente/U0/pdfPROM.pdf"
     },
     "EntornoCliente/U1": {
+      "unitAudioSync": "EntornoCliente/U1/Audio/U1TemaEC.sync.mp3",
       "temario": "EntornoCliente/U1/U1TemaEC.md",
       "pdf": "EntornoCliente/U1/pdfPROM.pdf"
     },
     "EntornoCliente/U2": {
+      "unitAudioSync": "EntornoCliente/U2/Audio/U2TemaEC.sync.mp3",
       "temario": "EntornoCliente/U2/U2TemaEC.md",
       "pdf": "EntornoCliente/U2/pdfPROM.pdf"
     },
     "EntornoCliente/U3": {
+      "unitAudioSync": "EntornoCliente/U3/Audio/U3TemaEC.sync.mp3",
       "temario": "EntornoCliente/U3/U3TemaEC.md",
       "pdf": "EntornoCliente/U3/pdfPROM.pdf"
     },
@@ -529,6 +565,7 @@ window.TRACKER_FILES = {
       "pdf": "EntornoCliente/U5/pdfPROM.pdf"
     },
     "EntornoCliente/U6": {
+      "unitAudioSync": "EntornoCliente/U6/Audio/U6TemaEC.sync.mp3",
       "temario": "EntornoCliente/U6/U6TemaEC.md",
       "pdf": "EntornoCliente/U6/pdfPROM.pdf"
     },
@@ -545,6 +582,7 @@ window.TRACKER_FILES = {
       "pdf": "EntornoServidor/U0/pdfPROM.pdf"
     },
     "EntornoServidor/U1": {
+      "unitAudioSync": "EntornoServidor/U1/Audio/U1TemaES.sync.mp3",
       "temario": "EntornoServidor/U1/U1TemaES.md",
       "pdf": "EntornoServidor/U1/pdfPROM.pdf"
     },
@@ -552,14 +590,17 @@ window.TRACKER_FILES = {
       "pdf": "EntornoServidor/U10/pdfPROM.pdf"
     },
     "EntornoServidor/U2": {
+      "unitAudioSync": "EntornoServidor/U2/Audio/U2TemaES.sync.mp3",
       "temario": "EntornoServidor/U2/U2TemaES.md",
       "pdf": "EntornoServidor/U2/pdfPROM.pdf"
     },
     "EntornoServidor/U3": {
+      "unitAudioSync": "EntornoServidor/U3/Audio/U3TemaES.sync.mp3",
       "temario": "EntornoServidor/U3/U3TemaES.md",
       "pdf": "EntornoServidor/U3/pdfPROM.pdf"
     },
     "EntornoServidor/U4": {
+      "unitAudioSync": "EntornoServidor/U4/Audio/U4TemaES.sync.mp3",
       "temario": "EntornoServidor/U4/U4TemaES.md",
       "pdf": "EntornoServidor/U4/pdfPROM.pdf"
     },
@@ -582,10 +623,12 @@ window.TRACKER_FILES = {
       "pdf": "IPE2/U0/pdfPROM.pdf"
     },
     "IPE2/U1": {
+      "unitAudioSync": "IPE2/U1/Audio/U1TemaIPE2.sync.mp3",
       "temario": "IPE2/U1/U1TemaIPE2.md",
       "pdf": "IPE2/U1/pdfPROM.pdf"
     },
     "IPE2/U2": {
+      "unitAudioSync": "IPE2/U2/Audio/U2TemaIPE2.sync.mp3",
       "temario": "IPE2/U2/U2TemaIPE2.md",
       "pdf": "IPE2/U2/pdfPROM.pdf"
     },
@@ -602,14 +645,17 @@ window.TRACKER_FILES = {
       "pdf": "Ingles/U0/pdfPROM.pdf"
     },
     "Ingles/U1": {
+      "unitAudioSync": "Ingles/U1/Audio/U1TemaING.sync.mp3",
       "temario": "Ingles/U1/U1TemaING.md",
       "pdf": "Ingles/U1/pdfPROM.pdf"
     },
     "Ingles/U2": {
+      "unitAudioSync": "Ingles/U2/Audio/U2TemaING.sync.mp3",
       "temario": "Ingles/U2/U2TemaING.md",
       "pdf": "Ingles/U2/pdfPROM.pdf"
     },
     "Ingles/U3": {
+      "unitAudioSync": "Ingles/U3/Audio/U3TemaING.sync.mp3",
       "temario": "Ingles/U3/U3TemaING.md",
       "pdf": "Ingles/U3/pdfPROM.pdf"
     },
@@ -635,10 +681,12 @@ window.TRACKER_FILES = {
       "pdf": "Interfaces/U0/pdfPROM.pdf"
     },
     "Interfaces/U1": {
+      "unitAudioSync": "Interfaces/U1/Audio/U1TemaDIW.sync.mp3",
       "temario": "Interfaces/U1/U1TemaDIW.md",
       "pdf": "Interfaces/U1/pdfPROM.pdf"
     },
     "Interfaces/U2": {
+      "unitAudioSync": "Interfaces/U2/Audio/U2TemaDIW.sync.mp3",
       "temario": "Interfaces/U2/U2TemaDIW.md",
       "pdf": "Interfaces/U2/pdfPROM.pdf"
     },
@@ -658,6 +706,7 @@ window.TRACKER_FILES = {
       "pdf": "Sostenibilidad/U0/pdfPROM.pdf"
     },
     "Sostenibilidad/U1": {
+      "unitAudioSync": "Sostenibilidad/U1/Audio/U1TemaSOS.sync.mp3",
       "temario": "Sostenibilidad/U1/U1TemaSOS.md",
       "pdf": "Sostenibilidad/U1/pdfPROM.pdf"
     },

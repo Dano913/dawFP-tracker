@@ -2,16 +2,26 @@
 
 (() => {
   const DATA = window.TRACKER_DATA;
-  let FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
+  let FILES_INDEX = window.TRACKER_FILES || { files: [], syncAudios: [], unitDocs: {} };
   let KNOWN_FILES = new Set(FILES_INDEX.files || []);
+  let KNOWN_SYNC_AUDIOS = new Set(FILES_INDEX.syncAudios || []);
   let AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
   const AUTO_BY_SUBJ_DATE = new Map();
   const CLASS_NOTE_BY_SUBJ_DATE = new Map();
   let DISK_UNIT_KEYS = new Set();
 
+  function resolveSyncAudioPath(docRelPath) {
+    if (!docRelPath || !/\.md$/i.test(docRelPath)) return "";
+    const lastSlash = docRelPath.lastIndexOf("/");
+    const base = docRelPath.slice(lastSlash + 1).replace(/\.md$/i, "");
+    const syncRel = lastSlash !== -1 ? `${docRelPath.slice(0, lastSlash)}/Audio/${base}.sync.mp3` : `Audio/${base}.sync.mp3`;
+    return KNOWN_SYNC_AUDIOS.has(syncRel) ? syncRel : "";
+  }
+
   function refreshLiveIndexes() {
-    FILES_INDEX = window.TRACKER_FILES || { files: [], unitDocs: {} };
+    FILES_INDEX = window.TRACKER_FILES || { files: [], syncAudios: [], unitDocs: {} };
     KNOWN_FILES = new Set(FILES_INDEX.files || []);
+    KNOWN_SYNC_AUDIOS = new Set(FILES_INDEX.syncAudios || []);
     AUTO_DATA = window.TRACKER_AUTOTRANSCRIBE || { items: [], subjects: {}, upcoming: [] };
     AUTO_BY_SUBJ_DATE.clear();
     for (const it of AUTO_DATA.items || []) {
@@ -1138,11 +1148,14 @@
       tools.appendChild(buildObsidianButton(s, false));
       const docInfo = resolveSessionDoc(s);
       if (docInfo.exists && /\.md$/i.test(docInfo.path) && window.TRACKER_SYNC_READER) {
+        const hasSyncCls = Boolean(resolveSyncAudioPath(docInfo.path));
         const srBtn = document.createElement("button");
         srBtn.type = "button";
-        srBtn.className = "icon-btn";
+        srBtn.className = "icon-btn" + (hasSyncCls ? " audio-ready-btn" : "");
         srBtn.textContent = "📖";
-        srBtn.title = `Lectura sincronizada (texto + audio palabra por palabra): ${docInfo.path}`;
+        srBtn.title = hasSyncCls
+          ? `Audio redacción de clase listo (Lectura sincronizada): ${docInfo.path}`
+          : `Audio redacción de clase (generar lectura sincronizada): ${docInfo.path}`;
         srBtn.addEventListener("click", () => {
           window.TRACKER_SYNC_READER.open(
             docInfo.path,
@@ -1163,17 +1176,17 @@
           const playBtn = document.createElement("button");
           playBtn.type = "button";
           playBtn.className = "icon-btn audio-ready-btn";
-          playBtn.title = `Escuchar audio de clase (${mp3Rel.split("/").pop()})`;
+          playBtn.title = `Audio resumen de clase (${mp3Rel.split("/").pop()})`;
           playBtn.textContent = "🎧";
           playBtn.addEventListener("click", () => {
-            window.TRACKER_AUTO_UI.openAudioPlayer(mp3Rel, `${subj.short} · ${mp3Rel.split("/").pop()}`);
+            window.TRACKER_AUTO_UI.openAudioPlayer(mp3Rel, `${subj.short} · Audio resumen · ${mp3Rel.split("/").pop()}`);
           });
           tools.appendChild(playBtn);
         } else if (isBridge) {
           const genBtn = document.createElement("button");
           genBtn.type = "button";
           genBtn.className = "icon-btn";
-          genBtn.title = `Generar audio explicativo (6–8 min · Álvaro) para ${docInfo.path.split("/").pop()}`;
+          genBtn.title = `Generar audio resumen de clase (6–8 min · Álvaro) para ${docInfo.path.split("/").pop()}`;
           genBtn.textContent = "🎙️";
           genBtn.addEventListener("click", () => {
             window.TRACKER_AUTO_UI.generateAudioForDoc(docInfo.path, `${subj.short} · ${docInfo.path.split("/").pop()}`);
@@ -1702,15 +1715,42 @@
           docsRow.appendChild(tLink);
 
           if (window.TRACKER_SYNC_READER) {
+            const hasUnitSync = Boolean(uDocs.unitAudioSync || resolveSyncAudioPath(uDocs.temario));
             const srUnitBtn = document.createElement("button");
             srUnitBtn.type = "button";
             srUnitBtn.className = "unit-doc-link is-sync";
-            srUnitBtn.title = `Lectura sincronizada del temario de ${subj.short} ${item.unitId} (audio + resaltado palabra por palabra)`;
-            srUnitBtn.textContent = "📖🎧 Lectura sincronizada";
+            srUnitBtn.title = hasUnitSync
+              ? `Audio redacción de unidad listo (lectura sincronizada palabra por palabra): ${uDocs.temario}`
+              : `Generar y abrir audio redacción de unidad (lectura sincronizada): ${uDocs.temario}`;
+            srUnitBtn.textContent = hasUnitSync ? "📖🎧 Audio redacción ✓" : "📖🎧 Audio redacción";
             srUnitBtn.addEventListener("click", () => {
               window.TRACKER_SYNC_READER.open(uDocs.temario, `${subj.name} · ${item.unitId} (Temario)`);
             });
             docsRow.appendChild(srUnitBtn);
+          }
+
+          if (window.TRACKER_AUTO_UI) {
+            if (uDocs.unitAudioResumen) {
+              const resUnitBtn = document.createElement("button");
+              resUnitBtn.type = "button";
+              resUnitBtn.className = "unit-doc-link is-temario";
+              resUnitBtn.title = `Escuchar audio resumen de unidad: ${uDocs.unitAudioResumen}`;
+              resUnitBtn.textContent = "🎧 Audio resumen";
+              resUnitBtn.addEventListener("click", () => {
+                window.TRACKER_AUTO_UI.openAudioPlayer(uDocs.unitAudioResumen, `${subj.name} · ${item.unitId} (Audio resumen)`);
+              });
+              docsRow.appendChild(resUnitBtn);
+            } else if (window.TRACKER_AUTO_UI.isLocalBridge()) {
+              const genResBtn = document.createElement("button");
+              genResBtn.type = "button";
+              genResBtn.className = "unit-doc-link";
+              genResBtn.title = `Generar audio resumen (podcast explicativo) para la unidad ${item.unitId}`;
+              genResBtn.textContent = "🎙️ Generar resumen";
+              genResBtn.addEventListener("click", () => {
+                window.TRACKER_AUTO_UI.generateAudioForDoc(uDocs.temario, `${subj.name} · ${item.unitId} (Audio resumen)`);
+              });
+              docsRow.appendChild(genResBtn);
+            }
           }
         }
         if (uDocs.pdf) {
@@ -2033,7 +2073,7 @@
     // Build structured vault model per subject (DAW2 subjects only)
     const subjKeys = Object.keys(DATA.subjects).filter((k) => k !== "master");
     const model = [];
-    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gTemariosExpected = 0, gMissingTemarios = 0, gPdfs = 0, gQuizUnits = 0, gQuizExpected = 0, gMissingQuiz = 0, gSvgUnits = 0, gSvgExpected = 0, gMissingSvg = 0, gSvgFiles = 0, gPacks = 0;
+    let gClasses = 0, gClassesForAudio = 0, gAudios = 0, gClsSyncAudios = 0, gUnitAudioResumen = 0, gUnitAudioSync = 0, gMissingUnitAudio = 0, gUnits = 0, gUnitsForPdf = 0, gUnitsWithClasses = 0, gTemarios = 0, gTemariosExpected = 0, gMissingTemarios = 0, gPdfs = 0, gQuizUnits = 0, gQuizExpected = 0, gMissingQuiz = 0, gSvgUnits = 0, gSvgExpected = 0, gMissingSvg = 0, gSvgFiles = 0, gPacks = 0;
 
     for (const subjKey of subjKeys) {
       const subj = DATA.subjects[subjKey];
@@ -2127,21 +2167,28 @@
           maxUnitNumWithClass = u.num;
         }
       }
-      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sTemariosExpected = 0, sMissingTemarios = 0, sPdfs = 0, sQuizUnits = 0, sQuizExpected = 0, sMissingQuiz = 0, sSvgUnits = 0, sSvgExpected = 0, sMissingSvg = 0, sSvgFiles = 0, sPacks = 0;
+      let sClasses = 0, sClassesForAudio = 0, sAudios = 0, sClsSyncAudios = 0, sUnitAudioResumen = 0, sUnitAudioSync = 0, sMissingUnitAudio = 0, sUnitsForPdf = 0, sUnitsWithClasses = 0, sTemarios = 0, sTemariosExpected = 0, sMissingTemarios = 0, sPdfs = 0, sQuizUnits = 0, sQuizExpected = 0, sMissingQuiz = 0, sSvgUnits = 0, sSvgExpected = 0, sMissingSvg = 0, sSvgFiles = 0, sPacks = 0;
       for (const u of units) {
         u.isPresentation = presSet.has(u.id);
         u.classes.sort((a, b) => a.seq - b.seq);
         u.svgs.sort();
         u.classesWithAudio = 0;
+        u.classesWithSyncAudio = 0;
         for (const c of u.classes) {
           c.audio = u.audios.get(c.key) || null;
+          c.syncAudio = resolveSyncAudioPath(c.rel) || null;
           if (c.audio) u.classesWithAudio++;
+          if (c.syncAudio) u.classesWithSyncAudio++;
         }
+        const temaKey = u.temario ? u.temario.split("/").pop().replace(/\.md$/i, "").toUpperCase() : "";
+        u.unitAudioResumen = temaKey ? (u.audios.get(temaKey) || null) : null;
+        u.unitAudioSync = u.temario ? (resolveSyncAudioPath(u.temario) || null) : null;
         const hasClasses = u.classes.length > 0;
         const hasNextUnitClass = maxUnitNumWithClass > u.num;
         if (u.isPresentation) {
           // Unidad de presentación: no requiere temario, cuestionario, SVGs, audio ni PDF
           u.missingAudio = 0;
+          u.missingUnitAudio = false;
           u.temarioRequired = false;
           u.missingTemario = false;
           u.quizRequired = false;
@@ -2152,9 +2199,10 @@
           u.hasMissing = false;
         } else {
           u.missingAudio = u.classes.length - u.classesWithAudio;
-          // Temario, cuestionario y SVGs solo se contabilizan como faltantes en unidades cerradas (cuando ya hay clase de una unidad posterior)
+          // Temario, cuestionario, SVGs y audios de unidad solo se contabilizan como faltantes en unidades cerradas
           u.temarioRequired = hasClasses && (hasNextUnitClass || Boolean(u.temario));
           u.missingTemario = hasClasses && !u.temario && hasNextUnitClass;
+          u.missingUnitAudio = u.temarioRequired && (!u.unitAudioResumen || !u.unitAudioSync);
           u.quizRequired = hasClasses && (hasNextUnitClass || Boolean(u.quiz));
           u.missingQuiz = hasClasses && !u.quiz && hasNextUnitClass;
           u.svgRequired = hasClasses && (hasNextUnitClass || u.svgs.length > 0);
@@ -2166,11 +2214,15 @@
         if (!u.isPresentation) {
           sClassesForAudio += u.classes.length;
           sAudios += u.classesWithAudio;
+          sClsSyncAudios += u.classesWithSyncAudio;
           sUnitsForPdf++;
           if (hasClasses) sUnitsWithClasses++;
           if (u.temario) sTemarios++;
           if (u.temarioRequired) sTemariosExpected++;
           if (u.missingTemario) sMissingTemarios++;
+          if (u.unitAudioResumen) sUnitAudioResumen++;
+          if (u.unitAudioSync) sUnitAudioSync++;
+          if (u.missingUnitAudio) sMissingUnitAudio++;
           if (u.quiz) sQuizUnits++;
           if (u.quizRequired) sQuizExpected++;
           if (u.missingQuiz) sMissingQuiz++;
@@ -2186,6 +2238,10 @@
       gClasses += sClasses;
       gClassesForAudio += sClassesForAudio;
       gAudios += sAudios;
+      gClsSyncAudios += sClsSyncAudios;
+      gUnitAudioResumen += sUnitAudioResumen;
+      gUnitAudioSync += sUnitAudioSync;
+      gMissingUnitAudio += sMissingUnitAudio;
       gUnits += units.length;
       gUnitsForPdf += sUnitsForPdf;
       gUnitsWithClasses += sUnitsWithClasses;
@@ -2213,6 +2269,10 @@
         sClasses,
         sClassesForAudio,
         sAudios,
+        sClsSyncAudios,
+        sUnitAudioResumen,
+        sUnitAudioSync,
+        sMissingUnitAudio,
         sUnitsForPdf,
         sUnitsWithClasses,
         sTemarios,
@@ -2233,7 +2293,8 @@
     // Top summary KPIs
     const kpiCards = [
       { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
-      { lbl: "Audios .mp3", val: `${gAudios}/${gClassesForAudio}`, sub: gClassesForAudio - gAudios > 0 ? `Faltan ${gClassesForAudio - gAudios}` : "Todos cubiertos", color: gAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
+      { lbl: "Audios clases", val: `Res. ${gAudios}/${gClassesForAudio}`, sub: `Redacción ${gClsSyncAudios}/${gClassesForAudio}`, color: gAudios === gClassesForAudio && gClsSyncAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
+      { lbl: "Audios unidad", val: `Red. ${gUnitAudioSync}/${gTemariosExpected}`, sub: `Resumen ${gUnitAudioResumen}/${gTemariosExpected}`, color: gUnitAudioSync === gTemariosExpected && gUnitAudioResumen === gTemariosExpected ? "#34d399" : "#38bdf8", filter: "NO_UNIT_AUDIO" },
       { lbl: "Temarios", val: `${gTemarios}/${gTemariosExpected}`, sub: gMissingTemarios > 0 ? `Faltan ${gMissingTemarios} cerradas` : "Todas las cerradas al día", color: gMissingTemarios === 0 ? "#34d399" : "#38bdf8", filter: "NO_TEMARIO" },
       { lbl: "Cuestionarios", val: `${gQuizUnits}/${gQuizExpected}`, sub: gMissingQuiz > 0 ? `Faltan ${gMissingQuiz} cerradas` : "Todas las cerradas al día", color: gMissingQuiz === 0 ? "#34d399" : "#2dd4bf", filter: "NO_QUIZ" },
       { lbl: "SVGs", val: `${gSvgUnits}/${gSvgExpected}`, sub: gMissingSvg > 0 ? `${gSvgFiles} diag. · Faltan ${gMissingSvg} cerradas` : `${gSvgFiles} diagramas · Al día`, color: gMissingSvg === 0 ? "#34d399" : "#f472b6", filter: "NO_SVG" },
@@ -2262,6 +2323,7 @@
       const filteredUnits = entry.units.filter((u) => {
         if (ui.vaultFilter === "MISSING" && !u.hasMissing) return false;
         if (ui.vaultFilter === "NO_AUDIO" && u.missingAudio === 0) return false;
+        if (ui.vaultFilter === "NO_UNIT_AUDIO" && !u.missingUnitAudio) return false;
         if (ui.vaultFilter === "NO_TEMARIO" && !u.missingTemario) return false;
         if (ui.vaultFilter === "NO_QUIZ" && !u.missingQuiz) return false;
         if (ui.vaultFilter === "NO_SVG" && !u.missingSvg) return false;
@@ -2432,13 +2494,33 @@
             if (window.TRACKER_SYNC_READER) {
               const srT = document.createElement("button");
               srT.type = "button";
-              srT.className = "vault-pill is-accent is-clickable";
-              srT.title = `Lectura sincronizada del temario: ${u.temario}`;
-              srT.textContent = "📖🎧 Lectura sincronizada";
+              srT.className = "vault-pill " + (u.unitAudioSync ? "is-ok" : "is-accent") + " is-clickable";
+              srT.title = u.unitAudioSync
+                ? `Audio redacción de unidad listo (lectura sincronizada): ${u.temario}`
+                : `Generar audio redacción de unidad (lectura sincronizada): ${u.temario}`;
+              srT.textContent = u.unitAudioSync ? "📖🎧 Redacción U ✓" : "📖🎧 Redacción U";
               srT.addEventListener("click", () => {
                 window.TRACKER_SYNC_READER.open(u.temario, `${entry.subj.name} · ${u.id} (Temario)`);
               });
               uRight.appendChild(srT);
+            }
+
+            if (u.unitAudioResumen) {
+              const urB = document.createElement("button");
+              urB.type = "button";
+              urB.className = "vault-pill is-ok is-clickable";
+              urB.title = `Escuchar audio resumen de unidad: ${u.unitAudioResumen}`;
+              urB.textContent = "🎧 Resumen U";
+              urB.addEventListener("click", () => window.TRACKER_AUTO_UI?.openAudioPlayer(u.unitAudioResumen, `${entry.subj.name} · ${u.id} (Audio resumen)`));
+              uRight.appendChild(urB);
+            } else if (isBridge) {
+              const ugB = document.createElement("button");
+              ugB.type = "button";
+              ugB.className = "vault-pill is-dim is-clickable";
+              ugB.title = `Generar audio resumen de unidad (podcast explicativo) para ${u.temario}`;
+              ugB.textContent = "🎙️ Resumen U";
+              ugB.addEventListener("click", () => window.TRACKER_AUTO_UI.generateAudioForDoc(u.temario, `${entry.subj.name} · ${u.id} (Audio resumen)`));
+              uRight.appendChild(ugB);
             }
           } else if (u.missingTemario) {
             const tm = document.createElement("span");
@@ -2558,9 +2640,11 @@
             if (window.TRACKER_SYNC_READER) {
               const srClsBtn = document.createElement("button");
               srClsBtn.type = "button";
-              srClsBtn.className = "vault-mini-btn is-sync";
-              srClsBtn.textContent = "📖🎧 Lectura sincronizada";
-              srClsBtn.title = `Abrir lectura sincronizada de ${c.name}`;
+              srClsBtn.className = "vault-mini-btn " + (c.syncAudio ? "is-ok" : "is-sync");
+              srClsBtn.textContent = c.syncAudio ? "📖🎧 Audio redacción ✓" : "📖🎧 Audio redacción";
+              srClsBtn.title = c.syncAudio
+                ? `Abrir audio redacción de clase (ya generado): ${c.name}`
+                : `Generar y abrir audio redacción de clase: ${c.name}`;
               srClsBtn.addEventListener("click", () => {
                 window.TRACKER_SYNC_READER.open(c.rel, `${entry.subj.short} · ${c.name.replace(/\.md$/i, "")}`);
               });
@@ -2586,8 +2670,8 @@
               const playB = document.createElement("button");
               playB.type = "button";
               playB.className = "vault-mini-btn is-ok";
-              playB.textContent = "🎧 Escuchar";
-              playB.addEventListener("click", () => window.TRACKER_AUTO_UI?.openAudioPlayer(c.audio, `${entry.subj.short} · ${c.name}`));
+              playB.textContent = "🎧 Audio resumen";
+              playB.addEventListener("click", () => window.TRACKER_AUTO_UI?.openAudioPlayer(c.audio, `${entry.subj.short} · Audio resumen · ${c.name}`));
               fActs.appendChild(playB);
             } else if (u.isPresentation) {
               const optA = document.createElement("span");
@@ -2597,13 +2681,13 @@
             } else {
               const noA = document.createElement("span");
               noA.className = "vault-miss-txt";
-              noA.textContent = "Sin audio";
+              noA.textContent = "Sin resumen";
               fActs.appendChild(noA);
               if (isBridge) {
                 const genB = document.createElement("button");
                 genB.type = "button";
                 genB.className = "vault-mini-btn";
-                genB.textContent = "🎙️ Generar";
+                genB.textContent = "🎙️ Generar resumen";
                 genB.addEventListener("click", () => window.TRACKER_AUTO_UI.generateAudioForDoc(c.rel, `${entry.subj.short} · ${c.name}`));
                 fActs.appendChild(genB);
               }

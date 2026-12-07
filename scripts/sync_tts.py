@@ -252,25 +252,45 @@ def extract_whisper_word_boundaries(mp3_path: str) -> list[tuple[str, float, flo
 def run_gemini_synthesis(cfg: dict) -> tuple[list[tuple[str, float, float]], str]:
     speak_text = str(cfg.get("speakText") or "").strip()
     out_mp3 = str(cfg["outMp3"])
+    doc_hash = str(cfg.get("docHash") or "nohash")[:12]
     gemini_voice = str(cfg.get("geminiVoice") or "Orus")
     api_key = load_gemini_key()
     if not api_key:
         raise RuntimeError("Falta GEMINI_API_KEY para síntesis con Gemini TTS.")
 
-    chunks = chunk_speak_text(speak_text, max_words=380)
+    # ~850 words/chunk (~5-6 min of audio per call) cuts API requests by >50% and fits inside free-tier RPD
+    chunks = chunk_speak_text(speak_text, max_words=850)
     total_chunks = len(chunks)
+    out_dir = os.path.dirname(out_mp3)
+    base_stem = os.path.basename(out_mp3).replace(".sync.mp3", "")
+    chunk_dir = os.path.join(out_dir, f".{base_stem}.gemini_chunks")
+    os.makedirs(chunk_dir, exist_ok=True)
+
     tmp_pcm = out_mp3 + ".tmp.pcm"
     tmp_mp3 = out_mp3 + ".tmp"
     silence_pcm = b"\x00\x00" * int(24000 * 0.45)  # 450ms natural silence between chunks
 
-    os.makedirs(os.path.dirname(out_mp3), exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
+    chunk_files: list[str] = []
+    for idx, ch in enumerate(chunks, start=1):
+        cpath = os.path.join(chunk_dir, f"{doc_hash}_{gemini_voice}_part_{idx:03d}.pcm")
+        chunk_files.append(cpath)
+        pct = int(((idx - 1) / max(1, total_chunks)) * 72)
+        if os.path.isfile(cpath) and os.path.getsize(cpath) > 4000:
+            print(f"PROGRESS {pct}% Reutilizando bloque {idx}/{total_chunks} en caché...", flush=True)
+            continue
+        print(f"PROGRESS {pct}% Sintetizando bloque {idx}/{total_chunks} con Gemini {gemini_voice}...", flush=True)
+        pcm = call_gemini_tts_chunk(ch, api_key, gemini_voice)
+        tmp_c = cpath + ".tmp"
+        with open(tmp_c, "wb") as fc:
+            fc.write(pcm)
+        os.replace(tmp_c, cpath)
+
     try:
         with open(tmp_pcm, "wb") as f_pcm:
-            for idx, ch in enumerate(chunks, start=1):
-                pct = int(((idx - 1) / max(1, total_chunks)) * 72)
-                print(f"PROGRESS {pct}% Sintetizando bloque {idx}/{total_chunks} con Gemini {gemini_voice}...", flush=True)
-                pcm = call_gemini_tts_chunk(ch, api_key, gemini_voice)
-                f_pcm.write(pcm)
+            for idx, cpath in enumerate(chunk_files, start=1):
+                with open(cpath, "rb") as fc:
+                    f_pcm.write(fc.read())
                 if idx < total_chunks:
                     f_pcm.write(silence_pcm)
 
@@ -288,6 +308,14 @@ def run_gemini_synthesis(cfg: dict) -> tuple[list[tuple[str, float, float]], str
             stderr=subprocess.DEVNULL,
         )
         os.replace(tmp_mp3, out_mp3)
+        # Clean up chunk cache once the final MP3 is complete
+        for cpath in chunk_files:
+            if os.path.exists(cpath):
+                os.unlink(cpath)
+        try:
+            os.rmdir(chunk_dir)
+        except OSError:
+            pass
     finally:
         if os.path.exists(tmp_pcm):
             os.unlink(tmp_pcm)

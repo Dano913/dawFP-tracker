@@ -2811,9 +2811,12 @@ function startLocalServer(port = 4173) {
         }
 
         const audioCfg = config?.audio || {};
+        const baseName = path.basename(rel).replace(/\.md$/i, "");
+        const isUnitTemario = /^u\d+tema/i.test(baseName) || /temario/i.test(baseName);
+        const engine = String(body.engine || (isUnitTemario && process.env.GEMINI_API_KEY ? "gemini" : "edge")).toLowerCase();
+        const geminiVoice = String(body.geminiVoice || "Orus");
         const voice = String(body.voice || audioCfg.voice || "es-ES-AlvaroNeural");
         const rate = String(audioCfg.rate || "+0%");
-        const baseName = path.basename(rel).replace(/\.md$/i, "");
         const relDir = path.posix.dirname(rel.replace(/\\/g, "/"));
         const relSyncMp3 = path.posix.join(relDir, "Audio", `${baseName}.sync.mp3`);
         const relSyncJson = path.posix.join(relDir, "Audio", `${baseName}.sync.json`);
@@ -2825,6 +2828,9 @@ function startLocalServer(port = 4173) {
         fs.writeFileSync(tmpIn, JSON.stringify({
           speakText,
           docWords,
+          engine,
+          geminiVoice,
+          allowFallback: body.allowFallback !== false,
           voice,
           rate,
           docHash,
@@ -2836,7 +2842,7 @@ function startLocalServer(port = 4173) {
           console.log(`[sync-tts] ${m}`);
           sendSse("log", { line: m });
         };
-        logMsg(`🎙️ Sintetizando lectura sincronizada (${docWords.length} palabras · ${voice})...`);
+        logMsg(`🎙️ Sintetizando lectura sincronizada (${docWords.length} palabras · ${engine === "gemini" ? `Gemini ${geminiVoice}` : voice})...`);
 
         try {
           await new Promise((resolve, reject) => {

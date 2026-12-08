@@ -923,11 +923,58 @@
       if (audio) audio.pause();
       active = null;
     }
+    if (document.body.classList.contains("sr-standalone")) {
+      window.close();
+      return;
+    }
     if (modal) modal.classList.add("hidden");
   }
 
+  function openInExternalWindow(relPath, title = "") {
+    if (document.body.classList.contains("sr-standalone")) {
+      return openReader(relPath, title);
+    }
+    const displayTitle = title || relPath.split("/").pop().replace(/\.md$/i, "");
+    const params = new URLSearchParams({ doc: relPath, title: displayTitle });
+    const url = `sync_reader.html?${params.toString()}`;
+    const winName = "daw2_sr_" + slugifyHeading(relPath).slice(0, 40);
+    const w = Math.min(1100, Math.max(760, Math.round(window.screen.availWidth * 0.62)));
+    const h = Math.min(920, Math.max(640, Math.round(window.screen.availHeight * 0.86)));
+    const left = Math.max(20, Math.round((window.screen.availWidth - w) / 2));
+    const top = Math.max(20, Math.round((window.screen.availHeight - h) / 2));
+    const features = `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+    const popup = window.open(url, winName, features);
+    if (popup && !popup.closed) {
+      try { popup.focus(); } catch {}
+      return;
+    }
+    // Fallback to inline modal only if the browser blocked the external window
+    openReader(relPath, displayTitle);
+  }
+
+  // Auto-boot when loaded inside standalone resizable window (sync_reader.html)
+  if (typeof document !== "undefined") {
+    const bootStandalone = () => {
+      if (!document.body.classList.contains("sr-standalone")) return;
+      const params = new URLSearchParams(location.search);
+      const doc = params.get("doc") || "";
+      const title = params.get("title") || "";
+      if (title) document.title = `${title} · Lectura sincronizada`;
+      if (doc) openReader(doc, title);
+      window.addEventListener("beforeunload", () => {
+        if (active) saveCurrentPosition();
+      });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootStandalone);
+    } else {
+      bootStandalone();
+    }
+  }
+
   window.TRACKER_SYNC_READER = {
-    open: openReader,
+    open: openInExternalWindow,
+    openInline: openReader,
     close: closeReader,
     getSavedPosition(relPath) {
       return state.positions[relPath] || 0;

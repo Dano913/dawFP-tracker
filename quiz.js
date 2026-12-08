@@ -5,6 +5,43 @@
   const GUIDES_STORAGE_KEY = "daw2_mistake_guides_v1";
   // Corte de progreso: los intentos anteriores se conservan íntegros en el historial pero no cuentan para la valoración/Índice K
   const DEFAULT_PROGRESS_RESET_AT = "2026-12-08T13:30:00.000Z";
+  const TAILSCALE_BRIDGE_BASE = "https://cachyos-dano.taildff672.ts.net";
+  const LOCAL_BRIDGE_BASE = "http://127.0.0.1:4173";
+  let resolvedBridgeBase = null;
+
+  function getBridgeCandidates() {
+    if (resolvedBridgeBase !== null) return [resolvedBridgeBase];
+    const host = location.hostname || "";
+    const isDirectBridge =
+      host === "127.0.0.1" ||
+      host === "localhost" ||
+      host.endsWith(".ts.net");
+    if (isDirectBridge) return [""];
+    // Desde GitHub Pages (PC o móvil): probar Tailscale HTTPS primero y luego localhost en PC
+    return [TAILSCALE_BRIDGE_BASE, LOCAL_BRIDGE_BASE];
+  }
+
+  async function bridgeFetch(apiPath, options = {}, timeoutMs = 8000) {
+    const candidates = getBridgeCandidates();
+    let lastErr = null;
+    for (const base of candidates) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const resp = await fetch(`${base}${apiPath}`, { ...options, signal: ctrl.signal });
+        clearTimeout(t);
+        if (resp.ok || (resp.status >= 400 && resp.status < 500)) {
+          resolvedBridgeBase = base;
+          return resp;
+        }
+        lastErr = new Error(`HTTP ${resp.status}`);
+      } catch (err) {
+        clearTimeout(t);
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("No se pudo conectar con el servidor local/Tailscale");
+  }
 
   let mistakeGuides = (() => {
     try {
@@ -22,9 +59,8 @@
   }
 
   async function syncMistakeGuidesWithBridge() {
-    if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return;
     try {
-      const resp = await fetch("/api/mistake-guides");
+      const resp = await bridgeFetch("/api/mistake-guides", { method: "GET" }, 6000);
       if (!resp.ok) return;
       const data = await resp.json().catch(() => null);
       if (data?.ok && data.guides && typeof data.guides === "object") {
@@ -240,11 +276,11 @@
       panel.innerHTML = `<div class="mistake-deep-loading">⏳ Consultando tus apuntes de ${q.unit || "la unidad"} y generando estudio profundo con Gemini...</div>`;
       toggleBtn.disabled = true;
       try {
-        const resp = await fetch("/api/mistake-guide/generate", {
+        const resp = await bridgeFetch("/api/mistake-guide/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ q, selectedIndex, force }),
-        });
+        }, 60000);
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || !data.ok || !data.guide) {
           throw new Error(data.error || "Conecta desde el servidor local (PC o Tailscale) para generar estudios profundos con IA.");
@@ -789,19 +825,29 @@
 
   let bridgeSyncTimer = null;
   async function syncQuizWithBridge(silent = true) {
-    if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return;
     try {
-      const resp = await fetch("/api/quiz-sync", {
+      const resp = await bridgeFetch("/api/quiz-sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ state: qState }),
-      });
-      if (!resp.ok) return;
+      }, 8000);
+      if (!resp.ok) {
+        if (!silent) hooks.showToast("⚠️ Error del servidor al sincronizar tests");
+        return false;
+      }
       const data = await resp.json().catch(() => null);
-      if (!data?.ok || !data.state) return;
+      if (!data?.ok || !data.state) {
+        if (!silent) hooks.showToast("⚠️ Respuesta inválida al sincronizar tests");
+        return false;
+      }
       const m = data.state;
-      const prevLen = qState.history.length;
-      const prevReset = qState.progressResetAt || "";
+      const stateSig = (s) => JSON.stringify({
+        h: (s.history || []).map((x) => x.id),
+        w: [...(s.wrongIds || [])].sort(),
+        f: [...(s.favorites || [])].sort(),
+        r: s.progressResetAt || "",
+      });
+      const prevSig = stateSig(qState);
       const nextReset = (typeof m.progressResetAt === "string" && m.progressResetAt >= DEFAULT_PROGRESS_RESET_AT)
         ? m.progressResetAt
         : DEFAULT_PROGRESS_RESET_AT;
@@ -815,15 +861,20 @@
         progressResetAt: nextReset,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(qState));
-      if ((qState.history.length !== prevLen || nextReset !== prevReset) && qui.view !== "active") {
+      const changed = stateSig(qState) !== prevSig;
+      if (changed && qui.view !== "active") {
         render();
         if (window.TRACKER_APP_RENDER) window.TRACKER_APP_RENDER();
       }
-      if (!silent && qState.history.length > prevLen) {
-        hooks.showToast(`✓ Historial sincronizado (${qState.history.length} tests)`);
+      if (!silent) {
+        hooks.showToast(`✓ Sincronizado: ${qState.history.length} tests · ${qState.wrongIds.length} en estudio`);
       }
+      return true;
     } catch {
-      // Offline or static hosting
+      if (!silent) {
+        hooks.showToast("⚠️ No se pudo conectar con el PC (activa Tailscale o abre https://cachyos-dano.taildff672.ts.net)");
+      }
+      return false;
     }
   }
 
@@ -2353,6 +2404,26 @@
     histActions.style.display = "flex";
     histActions.style.gap = "8px";
     histActions.style.flexWrap = "wrap";
+
+    const syncNowBtn = document.createElement("button");
+    syncNowBtn.type = "button";
+    syncNowBtn.className = "btn btn-sm btn-primary";
+    syncNowBtn.textContent = "🔄 Sincronizar PC ↔ Móvil";
+    syncNowBtn.title = "Sincronizar historial de tests, fallos y estudios profundos con el servidor del PC";
+    syncNowBtn.addEventListener("click", async () => {
+      syncNowBtn.disabled = true;
+      syncNowBtn.textContent = "⏳ Sincronizando...";
+      resolvedBridgeBase = null;
+      await syncQuizWithBridge(false);
+      await syncMistakeGuidesWithBridge();
+      if (window.TRACKER_SYNC && typeof window.TRACKER_SYNC.syncNow === "function" && window.TRACKER_SYNC.isConfigured?.()) {
+        try { await window.TRACKER_SYNC.syncNow(true); } catch {}
+      }
+      syncNowBtn.disabled = false;
+      syncNowBtn.textContent = "🔄 Sincronizar PC ↔ Móvil";
+      render();
+    });
+    histActions.appendChild(syncNowBtn);
 
     if (qState.history.length > 0) {
       const resetProgBtn = document.createElement("button");

@@ -897,8 +897,31 @@
         saveTick: 0,
       };
 
-      if (data.hasSync && data.audioUrl && data.sync?.words?.length === docWords.length) {
-        attachSyncAudio(data.audioUrl, data.sync);
+      if (data.hasSync && data.audioUrl && Array.isArray(data.sync?.words) && data.sync.words.length > 0) {
+        const rawWords = data.sync.words;
+        let mappedSync = data.sync;
+        if (rawWords.length !== docWords.length) {
+          const diffRatio = Math.abs(rawWords.length - docWords.length) / Math.max(1, docWords.length);
+          if (diffRatio <= 0.15) {
+            const resampled = new Array(docWords.length);
+            for (let i = 0; i < docWords.length; i++) {
+              const srcIdx = Math.min(rawWords.length - 1, Math.floor((i * rawWords.length) / docWords.length));
+              resampled[i] = rawWords[srcIdx];
+            }
+            mappedSync = { ...data.sync, words: resampled };
+          }
+        }
+        if (mappedSync.words.length === docWords.length) {
+          attachSyncAudio(data.audioUrl, mappedSync);
+        } else {
+          subEl.textContent = `${relPath} · ${docWords.length} palabras · Audio desactualizado`;
+          showBanner(
+            `<span>🔄 El documento cambió bastante desde el último audio (${rawWords.length} → ${docWords.length} palabras).</span>
+             <button type="button" class="btn btn-sm btn-primary" id="sr-gen-now">✨ Regenerar audio sincronizado</button>`,
+            "warn"
+          );
+          document.getElementById("sr-gen-now")?.addEventListener("click", generateSyncAudioForActive);
+        }
       } else {
         subEl.textContent = `${relPath} · ${docWords.length} palabras · Audio sincronizado pendiente de generar`;
         showBanner(

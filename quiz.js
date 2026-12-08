@@ -889,6 +889,33 @@
     saveQuizState();
   }
 
+  function isInStudyNotebook(qid) {
+    return Array.isArray(qState.wrongIds) && qState.wrongIds.includes(qid);
+  }
+
+  function toggleStudyNotebook(qid, run = null) {
+    if (isInStudyNotebook(qid)) {
+      qState.wrongIds = qState.wrongIds.filter((id) => id !== qid);
+      recordWrongEvent(qid, false);
+      if (run && Array.isArray(run.manualStudyIds)) {
+        run.manualStudyIds = run.manualStudyIds.filter((id) => id !== qid);
+      }
+      saveQuizState();
+      hooks.showToast("Quitada del cuaderno de estudio profundo");
+    } else {
+      const s = new Set(qState.wrongIds);
+      s.add(qid);
+      qState.wrongIds = Array.from(s);
+      recordWrongEvent(qid, true);
+      if (run) {
+        if (!Array.isArray(run.manualStudyIds)) run.manualStudyIds = [];
+        if (!run.manualStudyIds.includes(qid)) run.manualStudyIds.push(qid);
+      }
+      saveQuizState();
+      hooks.showToast("🧠 Añadida al cuaderno de estudio profundo");
+    }
+  }
+
   // Safe rich text rendering for `inline code`, **bold**, and *italic*
   function appendFormattedText(container, text) {
     const str = String(text || "");
@@ -1009,6 +1036,7 @@
       currentIndex: 0,
       answers: {}, // { [questionId]: selectedIdx }
       initialWrongIds: [...qState.wrongIds],
+      manualStudyIds: [],
       elapsed: 0,
       startedAt: Date.now(),
     };
@@ -1030,6 +1058,7 @@
     let unanswered = 0;
     let clearedCount = 0;
     const prevWrong = new Set(Array.isArray(run.initialWrongIds) ? run.initialWrongIds : qState.wrongIds);
+    const manualStudy = new Set(Array.isArray(run.manualStudyIds) ? run.manualStudyIds : []);
     const wrongSet = new Set(qState.wrongIds);
 
     const details = run.questions.map((q) => {
@@ -1040,9 +1069,14 @@
         unanswered++;
       } else if (isOk) {
         correct++;
-        if (prevWrong.has(q.id)) clearedCount++;
-        wrongSet.delete(q.id);
-        recordWrongEvent(q.id, false);
+        if (manualStudy.has(q.id)) {
+          wrongSet.add(q.id);
+          recordWrongEvent(q.id, true);
+        } else {
+          if (prevWrong.has(q.id)) clearedCount++;
+          wrongSet.delete(q.id);
+          recordWrongEvent(q.id, false);
+        }
       } else {
         wrong++;
         wrongSet.add(q.id);
@@ -1709,6 +1743,21 @@
     });
     rightTools.appendChild(favBtn);
 
+    const inStudy = isInStudyNotebook(q.id);
+    const studyBtn = document.createElement("button");
+    studyBtn.type = "button";
+    studyBtn.className = "btn btn-sm " + (inStudy ? "btn-violet" : "btn-ghost");
+    studyBtn.title = inStudy
+      ? "Guardada en Estudio profundo / Falladas (clic para quitar)"
+      : "Añadir a Estudio profundo / Falladas aunque la aciertes";
+    studyBtn.textContent = inStudy ? "🧠 En Estudio ✓" : "🧠 + Estudio";
+    studyBtn.addEventListener("click", () => {
+      toggleStudyNotebook(q.id, run);
+      persistPending();
+      render();
+    });
+    rightTools.appendChild(studyBtn);
+
     const navBtn = document.createElement("button");
     navBtn.type = "button";
     navBtn.className = "btn btn-sm " + (qui.navigatorOpen ? "btn-primary" : "btn-ghost");
@@ -1884,6 +1933,9 @@
         exp.appendChild(p);
       }
       card.appendChild(exp);
+      if (!isOk || isInStudyNotebook(q.id)) {
+        card.appendChild(createDeepStudySection(q, selectedIdx));
+      }
     }
 
     wrap.appendChild(card);
@@ -1957,11 +2009,14 @@
     run.answers[q.id] = idx;
     if (run.mode === "practice") {
       const wrongSet = new Set(qState.wrongIds);
+      const manualStudy = new Set(Array.isArray(run.manualStudyIds) ? run.manualStudyIds : []);
       if (idx === q.answer) {
-        if (wrongSet.delete(q.id)) {
-          hooks.showToast("✓ ¡Superada! Eliminada del cuaderno de falladas");
+        if (!manualStudy.has(q.id)) {
+          if (wrongSet.delete(q.id)) {
+            hooks.showToast("✓ ¡Superada! Eliminada del cuaderno de falladas");
+          }
+          recordWrongEvent(q.id, false);
         }
-        recordWrongEvent(q.id, false);
       } else {
         wrongSet.add(q.id);
         recordWrongEvent(q.id, true);
@@ -2187,6 +2242,24 @@
         ? `✓ #${idx + 1} Correcta`
         : (d.selected === null ? `○ #${idx + 1} Sin responder` : `✕ #${idx + 1} Fallada`);
 
+      const rActs = document.createElement("div");
+      rActs.style.display = "flex";
+      rActs.style.gap = "6px";
+      rActs.style.alignItems = "center";
+
+      const inStudy = isInStudyNotebook(d.q.id);
+      const rStudy = document.createElement("button");
+      rStudy.type = "button";
+      rStudy.className = "btn btn-sm " + (inStudy ? "btn-violet" : "btn-ghost");
+      rStudy.title = inStudy
+        ? "Guardada en Estudio profundo / Falladas (clic para quitar)"
+        : "Añadir a Estudio profundo / Falladas aunque la hayas acertado";
+      rStudy.textContent = inStudy ? "🧠 En Estudio ✓" : "🧠 + Estudio";
+      rStudy.addEventListener("click", () => {
+        toggleStudyNotebook(d.q.id);
+        render();
+      });
+
       const rFav = document.createElement("button");
       rFav.type = "button";
       rFav.className = "btn btn-sm " + (isFav(d.q.id) ? "btn-amber" : "btn-ghost");
@@ -2195,8 +2268,10 @@
         toggleFav(d.q.id);
         render();
       });
+      rActs.appendChild(rStudy);
+      rActs.appendChild(rFav);
       rHead.appendChild(status);
-      rHead.appendChild(rFav);
+      rHead.appendChild(rActs);
       rc.appendChild(rHead);
 
       const qP = document.createElement("div");
@@ -2237,7 +2312,7 @@
         rc.appendChild(ex);
       }
 
-      if (!d.isCorrect) {
+      if (!d.isCorrect || isInStudyNotebook(d.q.id)) {
         rc.appendChild(createDeepStudySection(d.q, d.selected));
       }
 

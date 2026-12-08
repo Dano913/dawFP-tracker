@@ -6599,8 +6599,10 @@ body.sr-standalone .sr-modal {
 }
 
 body.sr-standalone .sr-body {
-  max-width: 960px;
+  max-width: none;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
+  padding: 20px clamp(16px, 3vw, 40px);
   box-sizing: border-box;
+  overflow-wrap: break-word;
 }

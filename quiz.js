@@ -2,6 +2,8 @@
 
 (() => {
   const STORAGE_KEY = "daw2_tracker_quiz_v1";
+  // Corte de progreso: los intentos anteriores se conservan íntegros en el historial pero no cuentan para la valoración/Índice K
+  const DEFAULT_PROGRESS_RESET_AT = "2026-12-08T13:30:00.000Z";
   const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
   let hooks = {
@@ -94,10 +96,21 @@
     return Math.floor(n / 30);
   }
 
+  function isCountedForProgress(r) {
+    if (!r || r.excludeFromProgress) return false;
+    const cutoff = qState.progressResetAt || DEFAULT_PROGRESS_RESET_AT;
+    if (!cutoff) return true;
+    const rMs = Date.parse(r.date || 0);
+    const cMs = Date.parse(cutoff);
+    if (!Number.isFinite(rMs) || !Number.isFinite(cMs)) return true;
+    return rMs >= cMs;
+  }
+
   function countCompletedForTarget({ subject, unitId = "", classDoc = "", evalType = null, onlyAiGenerated = false }) {
     const normUnit = String(unitId || "").toUpperCase();
     const normClass = String(classDoc || "");
     return qState.history.filter((r) => {
+      if (!isCountedForProgress(r)) return false;
       const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
       if (sKeys.length !== 1 || sKeys[0] !== subject) return false;
       if (normUnit && String(r.unitId || "").toUpperCase() !== normUnit) return false;
@@ -145,6 +158,7 @@
     const normUnit = String(unitId || "").toUpperCase();
     const matching = (historyList || [])
       .filter((r) => {
+        if (!isCountedForProgress(r)) return false;
         const sKeys = Array.isArray(r.subjectKeys) ? r.subjectKeys : [];
         return sKeys.length === 1 && sKeys[0] === subject && String(r.unitId || "").toUpperCase() === normUnit;
       })
@@ -479,6 +493,8 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
+        const savedReset = typeof p.progressResetAt === "string" ? p.progressResetAt : "";
+        const progressResetAt = savedReset >= DEFAULT_PROGRESS_RESET_AT ? savedReset : DEFAULT_PROGRESS_RESET_AT;
         return {
           favorites: Array.isArray(p.favorites) ? p.favorites : [],
           wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
@@ -486,12 +502,61 @@
           history: Array.isArray(p.history) ? p.history : [],
           pending: p.pending && typeof p.pending === "object" ? p.pending : null,
           customQuestions: Array.isArray(p.customQuestions) ? p.customQuestions : [],
+          progressResetAt,
         };
       }
     } catch {
       // ignore corrupted storage
     }
-    return { favorites: [], wrongIds: [], wrongLog: {}, history: [], pending: null, customQuestions: [] };
+    return {
+      favorites: [],
+      wrongIds: [],
+      wrongLog: {},
+      history: [],
+      pending: null,
+      customQuestions: [],
+      progressResetAt: DEFAULT_PROGRESS_RESET_AT,
+    };
+  }
+
+  let bridgeSyncTimer = null;
+  async function syncQuizWithBridge(silent = true) {
+    if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return;
+    try {
+      const resp = await fetch("/api/quiz-sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state: qState }),
+      });
+      if (!resp.ok) return;
+      const data = await resp.json().catch(() => null);
+      if (!data?.ok || !data.state) return;
+      const m = data.state;
+      const prevLen = qState.history.length;
+      const prevReset = qState.progressResetAt || "";
+      const nextReset = (typeof m.progressResetAt === "string" && m.progressResetAt >= DEFAULT_PROGRESS_RESET_AT)
+        ? m.progressResetAt
+        : DEFAULT_PROGRESS_RESET_AT;
+      qState = {
+        favorites: Array.isArray(m.favorites) ? m.favorites : qState.favorites,
+        wrongIds: Array.isArray(m.wrongIds) ? m.wrongIds : qState.wrongIds,
+        wrongLog: m.wrongLog && typeof m.wrongLog === "object" ? m.wrongLog : qState.wrongLog,
+        history: Array.isArray(m.history) ? m.history : qState.history,
+        pending: m.pending && typeof m.pending === "object" ? m.pending : null,
+        customQuestions: Array.isArray(m.customQuestions) ? m.customQuestions : qState.customQuestions,
+        progressResetAt: nextReset,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(qState));
+      if ((qState.history.length !== prevLen || nextReset !== prevReset) && qui.view !== "active") {
+        render();
+        if (window.TRACKER_APP_RENDER) window.TRACKER_APP_RENDER();
+      }
+      if (!silent && qState.history.length > prevLen) {
+        hooks.showToast(`✓ Historial sincronizado (${qState.history.length} tests)`);
+      }
+    } catch {
+      // Offline or static hosting
+    }
   }
 
   function recordWrongEvent(qid, isWrong) {
@@ -502,6 +567,8 @@
   function saveQuizState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(qState));
     if (window.TRACKER_SYNC) window.TRACKER_SYNC.notifyLocalChange();
+    clearTimeout(bridgeSyncTimer);
+    bridgeSyncTimer = setTimeout(() => syncQuizWithBridge(true), 600);
   }
 
   function getAllQuestions() {
@@ -1935,19 +2002,27 @@
     left.appendChild(h2);
     head.appendChild(left);
 
+    const histActions = document.createElement("div");
+    histActions.style.display = "flex";
+    histActions.style.gap = "8px";
+    histActions.style.flexWrap = "wrap";
+
     if (qState.history.length > 0) {
-      const clr = document.createElement("button");
-      clr.type = "button";
-      clr.className = "btn btn-sm btn-ghost";
-      clr.textContent = "🗑 Limpiar historial";
-      clr.addEventListener("click", () => {
-        if (!confirm("¿Borrar el historial de intentos?")) return;
-        qState.history = [];
+      const resetProgBtn = document.createElement("button");
+      resetProgBtn.type = "button";
+      resetProgBtn.className = "btn btn-sm btn-ghost";
+      resetProgBtn.title = "Pone a 0 el progreso e Índice K de las asignaturas conservando todos los tests anteriores en el historial";
+      resetProgBtn.textContent = "🔄 Reiniciar progreso (conservar historial)";
+      resetProgBtn.addEventListener("click", () => {
+        if (!confirm("¿Empezar de nuevo el progreso de valoración de las asignaturas? Todos los tests anteriores se conservarán visibles en el historial pero no contarán para el Índice K.")) return;
+        qState.progressResetAt = new Date().toISOString();
         saveQuizState();
+        hooks.showToast("✓ Progreso reiniciado · Historial conservado íntegro");
         render();
       });
-      head.appendChild(clr);
+      histActions.appendChild(resetProgBtn);
     }
+    head.appendChild(histActions);
     wrap.appendChild(head);
 
     if (qState.history.length === 0) {
@@ -1960,10 +2035,14 @@
     }
 
     const totalRuns = qState.history.length;
-    const totalAns = qState.history.reduce((a, r) => a + r.total, 0);
-    const totalOk = qState.history.reduce((a, r) => a + r.score, 0);
-    const avgPct = totalAns ? Math.round((totalOk / totalAns) * 100) : 0;
-    const avgGrade = (qState.history.reduce((a, r) => a + r.grade10, 0) / totalRuns).toFixed(2);
+    const activeRuns = qState.history.filter((r) => isCountedForProgress(r));
+    const archivedCount = totalRuns - activeRuns.length;
+    const activeAns = activeRuns.reduce((a, r) => a + r.total, 0);
+    const activeOk = activeRuns.reduce((a, r) => a + r.score, 0);
+    const avgPct = activeAns ? Math.round((activeOk / activeAns) * 100) : 0;
+    const avgGrade = activeRuns.length
+      ? (activeRuns.reduce((a, r) => a + r.grade10, 0) / activeRuns.length).toFixed(2)
+      : "—";
 
     const kpi = document.createElement("div");
     kpi.className = "kpi-grid";
@@ -1982,18 +2061,20 @@
       c.appendChild(v);
       return c;
     };
-    kpi.appendChild(mkK("Tests completados", String(totalRuns), "#38bdf8"));
-    kpi.appendChild(mkK("Nota media", `${avgGrade}/10`, "#a78bfa"));
-    kpi.appendChild(mkK("Acierto global", `${avgPct}% (${totalOk}/${totalAns})`, "#34d399"));
+    kpi.appendChild(mkK("Historial total", `${totalRuns} (${archivedCount} históricos)`, "#38bdf8"));
+    kpi.appendChild(mkK("Activos (progreso)", String(activeRuns.length), "#34d399"));
+    kpi.appendChild(mkK("Nota media activa", activeRuns.length ? `${avgGrade}/10` : "Sin tests nuevos", "#a78bfa"));
+    kpi.appendChild(mkK("Acierto activo", activeAns ? `${avgPct}% (${activeOk}/${activeAns})` : "—", "#fbbf24"));
     wrap.appendChild(kpi);
 
     const list = document.createElement("div");
     list.className = "quiz-hist-list";
     for (const r of qState.history) {
       const hasDetail = Array.isArray(r.details) && r.details.length > 0;
+      const isCounted = isCountedForProgress(r);
       const row = document.createElement("div");
-      row.className = "quiz-hist-row" + (hasDetail ? " is-clickable" : "");
-      row.style.borderLeftColor = r.pct >= 50 ? "#34d399" : "#fb7185";
+      row.className = "quiz-hist-row" + (hasDetail ? " is-clickable" : "") + (!isCounted ? " is-archived" : "");
+      row.style.borderLeftColor = !isCounted ? "#64748b" : (r.pct >= 50 ? "#34d399" : "#fb7185");
 
       const openDetail = () => {
         if (!hasDetail) {
@@ -2008,8 +2089,18 @@
       if (hasDetail) row.addEventListener("click", openDetail);
 
       const l = document.createElement("div");
+      l.className = "quiz-hist-left";
+      const titleLine = document.createElement("div");
+      titleLine.className = "quiz-hist-title-line";
       const ttl = document.createElement("strong");
       ttl.textContent = r.title;
+      titleLine.appendChild(ttl);
+      if (!isCounted) {
+        const badge = document.createElement("span");
+        badge.className = "quiz-hist-badge";
+        badge.textContent = "📦 Histórico (no cuenta)";
+        titleLine.appendChild(badge);
+      }
       const dt = new Date(r.date);
       const rType = EVAL_TYPES[inferEvalType(r)] || EVAL_TYPES.ai_unit;
       const rAtt = r.attemptNumber || 1;
@@ -2019,14 +2110,12 @@
       const sub = document.createElement("div");
       sub.style.fontSize = "0.78rem";
       sub.style.color = "#94a3b8";
-      sub.textContent = `${dt.toLocaleDateString("es-ES")} ${dt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · ${rType.short} · Intento #${rAtt} (×${rMult.toFixed(2)}) · Peso ${rEff.toFixed(2)}${typeof r.indexKAfter === "number" ? ` · K=${r.indexKAfter}` : ""}`;
-      l.appendChild(ttl);
+      sub.textContent = `${dt.toLocaleDateString("es-ES")} ${dt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · ${rType.short} · Intento #${rAtt} (×${rMult.toFixed(2)})${isCounted ? ` · Peso ${rEff.toFixed(2)}${typeof r.indexKAfter === "number" ? ` · K=${r.indexKAfter}` : ""}` : " · Conservado solo en historial"}`;
+      l.appendChild(titleLine);
       l.appendChild(sub);
 
       const rtWrap = document.createElement("div");
-      rtWrap.style.display = "flex";
-      rtWrap.style.alignItems = "center";
-      rtWrap.style.gap = "12px";
+      rtWrap.className = "quiz-hist-right";
 
       const rt = document.createElement("div");
       rt.style.textAlign = "right";
@@ -2807,11 +2896,16 @@
     init(h) {
       hooks = { ...hooks, ...h };
       initQuizModalEvents();
+      syncQuizWithBridge(true);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && qui.view !== "active") syncQuizWithBridge(true);
+      });
     },
     reloadFromStorage() {
       qState = loadQuizState();
       if (qui.view !== "active") render();
     },
+    syncWithBridge: syncQuizWithBridge,
     render,
     isQuizActive() {
       const viewEl = document.getElementById("view-quizzes");

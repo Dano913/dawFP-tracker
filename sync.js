@@ -123,7 +123,7 @@
     }
     const history = Array.from(histMap.values())
       .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
-      .slice(0, 60);
+      .slice(0, 1000);
     const finishedIds = new Set(history.map((h) => h.id));
 
     // 2. Merge mistakes notebook using per-question timestamps (wrongLog)
@@ -163,7 +163,11 @@
       pending = lp || rp;
     }
 
-    return { favorites, wrongIds, wrongLog, history, pending, customQuestions };
+    const rReset = typeof rq.progressResetAt === "string" ? rq.progressResetAt : "";
+    const lReset = typeof lq.progressResetAt === "string" ? lq.progressResetAt : "";
+    const progressResetAt = lReset >= rReset ? lReset : rReset;
+
+    return { favorites, wrongIds, wrongLog, history, pending, customQuestions, progressResetAt };
   }
 
   function mergeTracker(lt, rt, preferLocal) {

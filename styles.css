@@ -2417,6 +2417,42 @@ body.compact .note-input {
   border-color: var(--border-strong);
 }
 
+.quiz-hist-row.is-archived {
+  opacity: 0.82;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.quiz-hist-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.quiz-hist-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quiz-hist-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(100, 116, 139, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.quiz-hist-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .quiz-mistake-details {
   font-size: 0.82rem;
   color: var(--text-muted);
@@ -2565,7 +2601,18 @@ body.compact .note-input {
 
   .quiz-hist-row {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .quiz-hist-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .quiz-hist-right > div {
+    text-align: left !important;
   }
 
   .modal {

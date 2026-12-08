@@ -2726,6 +2726,100 @@ function startLocalServer(port = 4173) {
       return;
     }
 
+    // Shared Quiz State Sync (lossless bidirectional merge across PC 127.0.0.1 and Tailscale mobile)
+    if (reqUrl.pathname === "/api/quiz-sync" && (req.method === "GET" || req.method === "POST")) {
+      try {
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        const sharedPath = path.join(CACHE_DIR, "quiz_shared_state.json");
+        const readShared = () => {
+          try {
+            return fs.existsSync(sharedPath) ? JSON.parse(fs.readFileSync(sharedPath, "utf8")) : null;
+          } catch {
+            return null;
+          }
+        };
+        const mergeQuizPayload = (a, b) => {
+          const s1 = a && typeof a === "object" ? a : {};
+          const s2 = b && typeof b === "object" ? b : {};
+          const histMap = new Map();
+          for (const item of [...(s1.history || []), ...(s2.history || [])]) {
+            if (!item || !item.id) continue;
+            const prev = histMap.get(item.id);
+            if (!prev) {
+              histMap.set(item.id, item);
+            } else {
+              const mergedItem = { ...prev, ...item };
+              if (prev.details && (!item.details || !item.details.length)) mergedItem.details = prev.details;
+              if (prev.excludeFromProgress || item.excludeFromProgress) mergedItem.excludeFromProgress = true;
+              histMap.set(item.id, mergedItem);
+            }
+          }
+          const history = Array.from(histMap.values())
+            .sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")))
+            .slice(0, 1000);
+          const finishedIds = new Set(history.map((h) => h.id));
+
+          const wrongLog = {};
+          const absorbWrong = (src) => {
+            if (!src) return;
+            for (const qid of src.wrongIds || []) {
+              if (!wrongLog[qid]) wrongLog[qid] = { wrong: true, ts: 1 };
+            }
+            if (src.wrongLog && typeof src.wrongLog === "object") {
+              for (const [qid, ev] of Object.entries(src.wrongLog)) {
+                if (!ev || typeof ev !== "object") continue;
+                const prev = wrongLog[qid];
+                if (!prev || (ev.ts || 0) >= (prev.ts || 0)) {
+                  wrongLog[qid] = { wrong: Boolean(ev.wrong), ts: ev.ts || 1 };
+                }
+              }
+            }
+          };
+          absorbWrong(s1);
+          absorbWrong(s2);
+          const wrongIds = Object.entries(wrongLog).filter(([, ev]) => ev.wrong).map(([qid]) => qid);
+
+          const favorites = Array.from(new Set([...(s1.favorites || []), ...(s2.favorites || [])]));
+          const customMap = new Map();
+          for (const q of [...(s1.customQuestions || []), ...(s2.customQuestions || [])]) {
+            if (q && q.id) customMap.set(q.id, q);
+          }
+          const customQuestions = Array.from(customMap.values());
+
+          const p1 = s1.pending && !finishedIds.has(s1.pending.id) ? s1.pending : null;
+          const p2 = s2.pending && !finishedIds.has(s2.pending.id) ? s2.pending : null;
+          let pending = null;
+          if (p1 && p2) pending = String(p1.savedAt || "") >= String(p2.savedAt || "") ? p1 : p2;
+          else pending = p1 || p2;
+
+          const r1 = typeof s1.progressResetAt === "string" ? s1.progressResetAt : "";
+          const r2 = typeof s2.progressResetAt === "string" ? s2.progressResetAt : "";
+          const progressResetAt = r1 >= r2 ? r1 : r2;
+
+          return { favorites, wrongIds, wrongLog, history, pending, customQuestions, progressResetAt };
+        };
+
+        if (req.method === "GET") {
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: true, state: readShared() }));
+          return;
+        }
+
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const existing = readShared();
+        const merged = mergeQuizPayload(existing, body.state || body);
+        fs.writeFileSync(sharedPath, JSON.stringify(merged), "utf8");
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, state: merged }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
     // Sync Reader: load Markdown document + cached word-level timestamps if up-to-date
     if (reqUrl.pathname === "/api/sync-reader" && req.method === "GET") {
       try {

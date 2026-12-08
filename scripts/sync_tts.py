@@ -227,12 +227,27 @@ def call_gemini_tts_chunk(text: str, api_key: str, voice_name: str = "Orus") -> 
 
 
 def extract_whisper_word_boundaries(mp3_path: str) -> list[tuple[str, float, float]]:
+    import numpy as np
     from faster_whisper import WhisperModel
 
     print("PROGRESS 78% Alineando marcas palabra por palabra (faster-whisper local)...", flush=True)
+    # Decode MP3 -> 16kHz mono float32 via ffmpeg (avoids PyAV metadata_errors incompatibility on Python 3.14)
+    proc = subprocess.run(
+        [
+            "ffmpeg", "-v", "error",
+            "-i", mp3_path,
+            "-f", "f32le", "-ar", "16000", "-ac", "1",
+            "pipe:1",
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    audio = np.frombuffer(proc.stdout, dtype=np.float32)
+
     model = WhisperModel("base", device="cpu", compute_type="int8")
     segments, _info = model.transcribe(
-        mp3_path,
+        audio,
         language="es",
         word_timestamps=True,
         vad_filter=False,

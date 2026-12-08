@@ -1578,8 +1578,38 @@ async function generateMistakeGuideWithGemini(config, body) {
       const mat = collectQuizSourceMaterial(config, { scope: "unit", subject: q.subject, unit: q.unit });
       subjectName = mat.subjectName || subjectName;
       notesDoc = (mat.sourceFiles || []).find((f) => /tema|temario/i.test(f)) || (mat.sourceFiles || [])[0] || "";
-      // Limit notes context to ~24k chars so the response is fast and grounded
-      notesSnippet = String(mat.material || "").slice(0, 24000);
+      // Select most relevant sections of the notes (~12k chars max) for fast, grounded answers
+      const rawNotes = String(mat.material || "");
+      if (rawNotes.length <= 12000) {
+        notesSnippet = rawNotes;
+      } else {
+        const keywords = `${q.q} ${(q.options || []).join(" ")} ${q.explanation || ""}`
+          .toLowerCase()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .split(/[^a-z0-9_]+/)
+          .filter((w) => w.length >= 4);
+        const kwSet = new Set(keywords);
+        const sections = rawNotes.split(/\n(?=#{1,3}\s)/);
+        const scored = sections.map((sec, idx) => {
+          const norm = sec.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          let hits = 0;
+          for (const kw of kwSet) {
+            if (norm.includes(kw)) hits++;
+          }
+          return { idx, sec, hits };
+        });
+        scored.sort((a, b) => b.hits - a.hits || a.idx - b.idx);
+        const chosen = [];
+        let totalLen = 0;
+        for (const item of scored) {
+          if (totalLen + item.sec.length > 12000 && chosen.length > 0) continue;
+          chosen.push(item);
+          totalLen += item.sec.length;
+          if (totalLen >= 11000) break;
+        }
+        chosen.sort((a, b) => a.idx - b.idx);
+        notesSnippet = chosen.map((c) => c.sec).join("\n\n").slice(0, 12500);
+      }
     }
   } catch {
     // Fallback if unit has no notes yet
@@ -1634,21 +1664,26 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del 
   ]
 }`;
 
-  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "gemini-2.5-flash";
+  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "";
+  const retired = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]);
   const candidateModels = [...new Set([
-    primaryModel,
-    "gemini-2.5-flash",
-    "gemini-flash-latest",
+    ...(primaryModel && !retired.has(primaryModel) ? [primaryModel] : []),
+    "gemini-3.1-flash-lite-preview",
+    "gemini-3-flash-preview",
     "gemini-flash-lite-latest",
+    "gemini-flash-latest",
   ])];
 
   let lastErr = null;
   for (const model of candidateModels) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 22000);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
@@ -1657,6 +1692,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del 
           },
         }),
       });
+      clearTimeout(timer);
       if (!resp.ok) {
         const errTxt = (await resp.text()).slice(0, 260);
         lastErr = new Error(`${model} HTTP ${resp.status}: ${errTxt}`);
@@ -1684,6 +1720,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del 
         practiceExercises: Array.isArray(parsed.practiceExercises) ? parsed.practiceExercises : [],
       };
     } catch (e) {
+      clearTimeout(timer);
       lastErr = e;
     }
   }

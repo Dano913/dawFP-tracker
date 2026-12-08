@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-07T15:23:12",
+  "generatedAt": "2026-12-08T11:13:38",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -163,6 +163,7 @@ window.TRACKER_FILES = {
     "EntornoCliente/U6/pdfPROM.pdf",
     "EntornoCliente/U7/U7C1EC.md",
     "EntornoCliente/U7/U7C2EC.md",
+    "EntornoCliente/U7/U7C3EC.md",
     "EntornoCliente/U7/pdfPROM.pdf",
     "EntornoCliente/U8/pdfPROM.pdf",
     "EntornoCliente/U9/pdfPROM.pdf",
@@ -242,10 +243,12 @@ window.TRACKER_FILES = {
     "EntornoServidor/U4/U4TemaES.md",
     "EntornoServidor/U4/pdfPROM.pdf",
     "EntornoServidor/U5/Audio/U5C10ES.mp3",
+    "EntornoServidor/U5/Audio/U5C11ES.mp3",
     "EntornoServidor/U5/Audio/U5C7ES.mp3",
     "EntornoServidor/U5/Audio/U5C8ES.mp3",
     "EntornoServidor/U5/Audio/U5C9ES.mp3",
     "EntornoServidor/U5/U5C10ES.md",
+    "EntornoServidor/U5/U5C11ES.md",
     "EntornoServidor/U5/U5C1ES.md",
     "EntornoServidor/U5/U5C2ES.md",
     "EntornoServidor/U5/U5C3ES.md",
@@ -965,6 +968,13 @@ window.TRACKER_FILES = {
         "seq": 10,
         "path": "EntornoServidor/U5/U5C10ES.md",
         "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 11,
+        "path": "EntornoServidor/U5/U5C11ES.md",
+        "date": "2026-12-04"
       }
     ],
     "cliente": [
@@ -1134,6 +1144,13 @@ window.TRACKER_FILES = {
         "unitNum": 7,
         "seq": 2,
         "path": "EntornoCliente/U7/U7C2EC.md",
+        "date": null
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 3,
+        "path": "EntornoCliente/U7/U7C3EC.md",
         "date": null
       }
     ],

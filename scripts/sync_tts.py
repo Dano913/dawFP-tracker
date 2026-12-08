@@ -301,6 +301,7 @@ def run_gemini_synthesis(cfg: dict) -> tuple[list[tuple[str, float, float]], str
                 "-f", "s16le", "-ar", "24000", "-ac", "1",
                 "-i", tmp_pcm,
                 "-c:a", "libmp3lame", "-b:a", "64k",
+                "-f", "mp3",
                 tmp_mp3,
             ],
             check=True,

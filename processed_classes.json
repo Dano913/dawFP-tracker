@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-04T21:15:55.129Z",
-  "lastScanAt": "2026-12-04T15:19:26.510Z",
-  "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
+  "lastRunAt": "2026-12-07T21:15:18.691Z",
+  "lastScanAt": "2026-12-07T21:17:39.809Z",
+  "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
       "subject": "nube",
@@ -2052,6 +2052,38 @@
       "topicTitle": "Innovación, Metodologías Emprendedoras e Intraemprendimiento",
       "audioPath": "IPE2/U3/Audio/U3C1IPE2.mp3",
       "audioDurationSec": 402
+    },
+    "1F8xlSWlK3cIXSQLekXDlStcl--6BgFg0": {
+      "subject": "servidor",
+      "date": "2026-12-04",
+      "campus": "Caja Mágica",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1F8xlSWlK3cIXSQLekXDlStcl--6BgFg0/view",
+      "status": "done",
+      "detectedAt": "2026-12-07T15:17:02.599Z",
+      "updatedAt": "2026-12-07T15:27:47.942Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-12-04_1F8xlSWlK3cIXSQLekXDlStcl--6BgFg0.txt",
+      "transcriptChars": 52781,
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C11ES.md",
+      "topicTitle": "Operaciones de Borrado Lógico y Físico con PDO y Patrón Repository",
+      "audioPath": "EntornoServidor/U5/Audio/U5C11ES.mp3",
+      "audioDurationSec": 401
+    },
+    "19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje": {
+      "subject": "cliente",
+      "date": "2026-12-04",
+      "campus": "Caja Mágica",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje/view",
+      "status": "done",
+      "detectedAt": "2026-12-07T15:17:28.013Z",
+      "updatedAt": "2026-12-07T15:30:13.381Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-04_19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje.txt",
+      "transcriptChars": 54204,
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C3EC.md",
+      "topicTitle": "Validación personalizada de formularios y campos dependientes"
     }
   },
   "upcoming": [
@@ -2094,11 +2126,6 @@
       "subject": "nube",
       "date": "2027-02-22",
       "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
-    },
-    {
-      "subject": "servidor",
-      "date": "2026-12-04",
-      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
     {
       "subject": "servidor",
@@ -2224,11 +2251,6 @@
       "subject": "servidor",
       "date": "2027-02-26",
       "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "cliente",
-      "date": "2026-12-04",
-      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
     {
       "subject": "cliente",

@@ -1,9 +1,9 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-07T13:37:28.025Z",
-  "lastRunAt": "2026-12-04T21:15:55.129Z",
-  "lastScanAt": "2026-12-04T15:19:26.510Z",
-  "lastError": "JS error en página: SecurityError: Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.\n    at <anonymous>:3:33\n    at new Promise (<anonymous>)\n    at <anonymous>:2:16\n    at <anonymous>:22:9",
+  "generatedAt": "2026-12-08T09:16:06.495Z",
+  "lastRunAt": "2026-12-07T21:15:18.691Z",
+  "lastScanAt": "2026-12-07T21:17:39.809Z",
+  "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,
@@ -38,14 +38,14 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e592ecfe90be9bfae4d",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 34,
+      "localMdCount": 35,
       "localPdfCount": 11,
-      "done": 34,
+      "done": 35,
       "detected": 0,
       "pending": 0,
       "ignored": 6,
       "errors": 0,
-      "upcoming": 26
+      "upcoming": 25
     },
     "cliente": {
       "name": "Entorno Cliente",
@@ -54,14 +54,14 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e102ecfe90be9bfae31",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 24,
+      "localMdCount": 25,
       "localPdfCount": 10,
-      "done": 23,
+      "done": 24,
       "detected": 0,
       "pending": 0,
       "ignored": 5,
       "errors": 0,
-      "upcoming": 18
+      "upcoming": 17
     },
     "despliegue": {
       "name": "Despliegue Web",
@@ -161,6 +161,36 @@ window.TRACKER_AUTOTRANSCRIBE = {
     }
   },
   "items": [
+    {
+      "fileId": "1F8xlSWlK3cIXSQLekXDlStcl--6BgFg0",
+      "subject": "servidor",
+      "date": "2026-12-04",
+      "campus": "Caja Mágica",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1F8xlSWlK3cIXSQLekXDlStcl--6BgFg0/view",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C11ES.md",
+      "audioPath": "EntornoServidor/U5/Audio/U5C11ES.mp3",
+      "audioDurationSec": 401,
+      "error": "",
+      "updatedAt": "2026-12-07T15:27:47.942Z"
+    },
+    {
+      "fileId": "19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje",
+      "subject": "cliente",
+      "date": "2026-12-04",
+      "campus": "Caja Mágica",
+      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje/view",
+      "status": "done",
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C3EC.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-07T15:30:13.381Z"
+    },
     {
       "fileId": "16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7",
       "subject": "servidor",
@@ -2111,11 +2141,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "servidor",
-      "date": "2026-12-04",
-      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "servidor",
       "date": "2026-12-10",
       "title": "1. [10-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
@@ -2238,11 +2263,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "servidor",
       "date": "2027-02-26",
       "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "cliente",
-      "date": "2026-12-04",
-      "title": "1. [04-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
     {
       "subject": "cliente",

@@ -77,13 +77,24 @@
     const bar = document.createElement("div");
     bar.className = "mistake-deep-bar";
 
+    const notesBtn = document.createElement("button");
+    notesBtn.type = "button";
+    notesBtn.className = "btn btn-sm btn-ghost";
+    notesBtn.textContent = "📖 Ver apuntes (0 IA)";
+    notesBtn.title = "Muestra al instante el extracto de tus apuntes de la unidad sin gastar IA";
+    bar.appendChild(notesBtn);
+
     const hasCached = Boolean(mistakeGuides[q.id]);
     const toggleBtn = document.createElement("button");
     toggleBtn.type = "button";
     toggleBtn.className = "btn btn-sm " + (hasCached ? "btn-emerald" : "btn-violet");
-    toggleBtn.textContent = hasCached ? "🧠 Ver estudio profundo ✓" : "🧠 Estudio profundo (IA + Apuntes)";
+    toggleBtn.textContent = hasCached ? "🧠 Ver estudio IA ✓" : "🧠 Explicar con IA";
     bar.appendChild(toggleBtn);
     wrap.appendChild(bar);
+
+    const notesPanel = document.createElement("div");
+    notesPanel.className = "mistake-deep-panel hidden";
+    wrap.appendChild(notesPanel);
 
     const panel = document.createElement("div");
     panel.className = "mistake-deep-panel hidden";
@@ -219,15 +230,27 @@
         panel.appendChild(sEx);
       }
 
-      // 6. Ejercicios cortos para practicar
-      if (Array.isArray(g.practiceExercises) && g.practiceExercises.length > 0) {
-        const sPr = document.createElement("div");
-        sPr.className = "mistake-deep-sec";
-        const lbl = document.createElement("div");
-        lbl.className = "mistake-deep-lbl is-warn";
-        lbl.textContent = "🧪 Mini-ejercicios para practicar ahora";
-        sPr.appendChild(lbl);
+      // 6. Ejercicios cortos para practicar (bajo demanda para ahorrar tokens)
+      const sPr = document.createElement("div");
+      sPr.className = "mistake-deep-sec";
+      const prHead = document.createElement("div");
+      prHead.className = "mistake-deep-head";
+      const prLbl = document.createElement("div");
+      prLbl.className = "mistake-deep-lbl is-warn";
+      prLbl.style.marginBottom = "0";
+      prLbl.textContent = "🧪 Mini-ejercicios para practicar";
+      prHead.appendChild(prLbl);
 
+      const hasEx = Array.isArray(g.practiceExercises) && g.practiceExercises.length > 0;
+      const exBtn = document.createElement("button");
+      exBtn.type = "button";
+      exBtn.className = "btn btn-sm " + (hasEx ? "btn-ghost" : "btn-amber");
+      exBtn.textContent = hasEx ? "🔄 Nuevos ejercicios" : "🧪 Generar 2 ejercicios (IA)";
+      exBtn.addEventListener("click", () => loadOrGenerateExercises(hasEx));
+      prHead.appendChild(exBtn);
+      sPr.appendChild(prHead);
+
+      if (hasEx) {
         g.practiceExercises.forEach((ex, idx) => {
           const card = document.createElement("div");
           card.className = "mistake-deep-ex";
@@ -261,19 +284,116 @@
           }
           sPr.appendChild(card);
         });
-        panel.appendChild(sPr);
+      }
+      panel.appendChild(sPr);
+    };
+
+    const loadOrGenerateExercises = async (force = false) => {
+      const statusEl = document.createElement("div");
+      statusEl.className = "mistake-deep-loading";
+      statusEl.textContent = "⏳ Generando 2 mini-ejercicios prácticos con Gemini...";
+      panel.appendChild(statusEl);
+      try {
+        const resp = await bridgeFetch("/api/mistake-guide/exercises", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q, force }),
+        }, 45000);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.guide) {
+          throw new Error(data.error || "No se pudieron generar los ejercicios.");
+        }
+        mistakeGuides[q.id] = { ...(mistakeGuides[q.id] || {}), ...data.guide };
+        saveMistakeGuidesLocal();
+        renderGuideContent(mistakeGuides[q.id]);
+      } catch (err) {
+        statusEl.className = "mistake-deep-err";
+        statusEl.textContent = `✗ ${String(err.message || err)}`;
       }
     };
+
+    let notesLoaded = false;
+    notesBtn.addEventListener("click", async () => {
+      if (!notesPanel.classList.contains("hidden")) {
+        notesPanel.classList.add("hidden");
+        notesBtn.textContent = "📖 Ver apuntes (0 IA)";
+        return;
+      }
+      notesPanel.classList.remove("hidden");
+      notesBtn.textContent = "📖 Ocultar apuntes";
+      if (notesLoaded) return;
+      notesPanel.innerHTML = `<div class="mistake-deep-loading">📖 Buscando en tus apuntes de ${q.unit || "la unidad"} (0 IA)...</div>`;
+      try {
+        const resp = await bridgeFetch("/api/mistake-guide/notes-excerpt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q }),
+        }, 8000);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) throw new Error(data.error || "No se pudieron leer los apuntes locales.");
+        notesPanel.replaceChildren();
+        const head = document.createElement("div");
+        head.className = "mistake-deep-head";
+        const hT = document.createElement("strong");
+        hT.textContent = `📖 Apuntes locales (0 IA) · ${data.notesDoc || q.unit || "Unidad"}`;
+        head.appendChild(hT);
+        if (data.notesDoc) {
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "6px";
+          btns.style.flexWrap = "wrap";
+          const vault = encodeURIComponent(window.TRACKER_DATA?.obsidianVault || "DAW2");
+          const obsA = document.createElement("a");
+          obsA.className = "btn btn-sm btn-ghost";
+          obsA.href = `obsidian://open?vault=${vault}&file=${encodeURIComponent(data.notesDoc)}`;
+          obsA.textContent = "🟣 Obsidian";
+          btns.appendChild(obsA);
+          if (window.TRACKER_SYNC_READER) {
+            const srB = document.createElement("button");
+            srB.type = "button";
+            srB.className = "btn btn-sm btn-primary";
+            srB.textContent = "📖🎧 Audio redacción";
+            srB.addEventListener("click", () => window.TRACKER_SYNC_READER.open(data.notesDoc, `${q.unit || ""} · Temario`));
+            btns.appendChild(srB);
+          }
+          head.appendChild(btns);
+        }
+        notesPanel.appendChild(head);
+        if (Array.isArray(data.sections) && data.sections.length > 0) {
+          for (const sec of data.sections) {
+            const box = document.createElement("div");
+            box.className = "mistake-deep-ex";
+            const sh = document.createElement("div");
+            sh.className = "mistake-deep-lbl is-info";
+            sh.textContent = `📌 ${sec.heading}`;
+            const st = document.createElement("div");
+            st.className = "mistake-deep-txt";
+            st.style.whiteSpace = "pre-wrap";
+            st.textContent = sec.excerpt;
+            box.append(sh, st);
+            notesPanel.appendChild(box);
+          }
+        } else {
+          const empty = document.createElement("div");
+          empty.className = "mistake-deep-txt";
+          empty.textContent = "No se encontró temario local indexado para esta unidad.";
+          notesPanel.appendChild(empty);
+        }
+        notesLoaded = true;
+      } catch (err) {
+        notesPanel.innerHTML = `<div class="mistake-deep-err">✗ ${String(err.message || err)}</div>`;
+      }
+    });
 
     const loadOrGenerate = async (force = false) => {
       if (!force && mistakeGuides[q.id]) {
         panel.classList.remove("hidden");
         renderGuideContent(mistakeGuides[q.id]);
-        toggleBtn.textContent = "🧠 Ocultar estudio profundo";
+        toggleBtn.textContent = "🧠 Ocultar estudio IA";
         return;
       }
       panel.classList.remove("hidden");
-      panel.innerHTML = `<div class="mistake-deep-loading">⏳ Consultando tus apuntes de ${q.unit || "la unidad"} y generando estudio profundo con Gemini...</div>`;
+      panel.innerHTML = `<div class="mistake-deep-loading">⏳ Consultando tus apuntes de ${q.unit || "la unidad"} y generando explicación ligera con Gemini...</div>`;
       toggleBtn.disabled = true;
       try {
         const resp = await bridgeFetch("/api/mistake-guide/generate", {
@@ -289,7 +409,7 @@
         saveMistakeGuidesLocal();
         renderGuideContent(data.guide);
         toggleBtn.className = "btn btn-sm btn-emerald";
-        toggleBtn.textContent = "🧠 Ocultar estudio profundo";
+        toggleBtn.textContent = "🧠 Ocultar estudio IA";
       } catch (err) {
         panel.innerHTML = `<div class="mistake-deep-err">✗ ${String(err.message || err)}</div>`;
       } finally {
@@ -300,7 +420,7 @@
     toggleBtn.addEventListener("click", () => {
       if (!panel.classList.contains("hidden") && mistakeGuides[q.id]) {
         panel.classList.add("hidden");
-        toggleBtn.textContent = "🧠 Ver estudio profundo ✓";
+        toggleBtn.textContent = "🧠 Ver estudio IA ✓";
       } else {
         loadOrGenerate(false);
       }
@@ -1120,13 +1240,10 @@
         unanswered++;
       } else if (isOk) {
         correct++;
+        // Las preguntas del cuaderno de falladas/estudio permanecen hasta retirada manual ("✓ Ya me la sé")
         if (manualStudy.has(q.id)) {
           wrongSet.add(q.id);
           recordWrongEvent(q.id, true);
-        } else {
-          if (prevWrong.has(q.id)) clearedCount++;
-          wrongSet.delete(q.id);
-          recordWrongEvent(q.id, false);
         }
       } else {
         wrong++;
@@ -2059,20 +2176,12 @@
 
     run.answers[q.id] = idx;
     if (run.mode === "practice") {
-      const wrongSet = new Set(qState.wrongIds);
-      const manualStudy = new Set(Array.isArray(run.manualStudyIds) ? run.manualStudyIds : []);
-      if (idx === q.answer) {
-        if (!manualStudy.has(q.id)) {
-          if (wrongSet.delete(q.id)) {
-            hooks.showToast("✓ ¡Superada! Eliminada del cuaderno de falladas");
-          }
-          recordWrongEvent(q.id, false);
-        }
-      } else {
+      if (idx !== q.answer) {
+        const wrongSet = new Set(qState.wrongIds);
         wrongSet.add(q.id);
         recordWrongEvent(q.id, true);
+        qState.wrongIds = Array.from(wrongSet);
       }
-      qState.wrongIds = Array.from(wrongSet);
     }
     persistPending();
     render();
@@ -2629,7 +2738,7 @@
       const p2 = document.createElement("p");
       p2.style.fontSize = "0.86rem";
       p2.style.marginTop = "6px";
-      p2.textContent = "Cada pregunta que falles en cualquier test se acumulará aquí automáticamente, y desaparecerá en cuanto la aciertes.";
+      p2.textContent = "Cada pregunta que falles (o añadas con «🧠 + Estudio») se acumulará aquí y permanecerá hasta que tú la retires con «✓ Ya me la sé».";
       emp.appendChild(p1);
       emp.appendChild(p2);
       wrap.appendChild(emp);
@@ -2725,7 +2834,7 @@
     const note = document.createElement("span");
     note.style.fontSize = "0.78rem";
     note.style.color = "#94a3b8";
-    note.textContent = "Las preguntas que aciertes se borran solas de este cuaderno";
+    note.textContent = "Permanecen en el cuaderno hasta que las retires manualmente con «✓ Ya me la sé»";
 
     const runBtn = document.createElement("button");
     runBtn.type = "button";

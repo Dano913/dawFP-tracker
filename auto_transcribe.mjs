@@ -1562,107 +1562,67 @@ function collectQuizSourceMaterial(config, { scope, subject, unit, classDoc }) {
   };
 }
 
-async function generateMistakeGuideWithGemini(config, body) {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (!apiKey) throw new Error("Falta GEMINI_API_KEY en tracker_clases/.env.");
-  const q = body?.q;
-  if (!q || !q.id || !q.q || !Array.isArray(q.options)) {
-    throw new Error("Datos de pregunta incompletos para generar el estudio profundo.");
-  }
+const STOPWORDS_ES = new Set([
+  "para", "como", "cual", "esta", "este", "esto", "esos", "esas", "entre", "sobre",
+  "tiene", "tienen", "puede", "pueden", "donde", "todos", "todas", "cuando", "porque",
+  "siguiente", "siguientes", "correcta", "incorrecta", "opcion", "pregunta", "respuesta",
+  "permite", "sirve", "utiliza", "mediante", "desde", "hasta", "pero", "sino", "mas",
+  "menos", "solo", "cada", "otro", "otra", "otros", "otras", "seria", "debe", "deben",
+]);
 
-  let notesSnippet = "";
+function extractRelevantNotesForQuestion(config, q, maxChars = 3500) {
   let notesDoc = "";
-  let subjectName = q.subject || "DAW2";
+  let subjectName = q?.subject || "DAW2";
+  const sectionsOut = [];
+  let snippet = "";
   try {
-    if (q.subject && q.unit && /^U\d+$/i.test(q.unit)) {
+    if (q?.subject && q?.unit && /^U\d+$/i.test(q.unit)) {
       const mat = collectQuizSourceMaterial(config, { scope: "unit", subject: q.subject, unit: q.unit });
       subjectName = mat.subjectName || subjectName;
       notesDoc = (mat.sourceFiles || []).find((f) => /tema|temario/i.test(f)) || (mat.sourceFiles || [])[0] || "";
-      // Select most relevant sections of the notes (~12k chars max) for fast, grounded answers
-      const rawNotes = String(mat.material || "");
-      if (rawNotes.length <= 12000) {
-        notesSnippet = rawNotes;
-      } else {
-        const keywords = `${q.q} ${(q.options || []).join(" ")} ${q.explanation || ""}`
+      const rawNotes = String(mat.material || "").trim();
+      if (rawNotes) {
+        const keywords = `${q.q || ""} ${(q.options || []).join(" ")} ${q.explanation || ""}`
           .toLowerCase()
           .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
           .split(/[^a-z0-9_]+/)
-          .filter((w) => w.length >= 4);
+          .filter((w) => w.length >= 4 && !STOPWORDS_ES.has(w));
         const kwSet = new Set(keywords);
-        const sections = rawNotes.split(/\n(?=#{1,3}\s)/);
-        const scored = sections.map((sec, idx) => {
+        const rawSections = rawNotes.split(/\n(?=#{1,3}\s)/).map((s) => s.trim()).filter((s) => s.length > 40);
+        const scored = rawSections.map((sec, idx) => {
+          const firstLine = sec.split("\n")[0] || "";
+          const heading = firstLine.replace(/^#+\s*/, "").trim() || `Apartado ${idx + 1}`;
           const norm = sec.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const normHead = heading.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
           let hits = 0;
           for (const kw of kwSet) {
-            if (norm.includes(kw)) hits++;
+            if (normHead.includes(kw)) hits += 3;
+            else if (norm.includes(kw)) hits += 1;
           }
-          return { idx, sec, hits };
+          return { idx, heading, sec, hits };
         });
         scored.sort((a, b) => b.hits - a.hits || a.idx - b.idx);
-        const chosen = [];
-        let totalLen = 0;
-        for (const item of scored) {
-          if (totalLen + item.sec.length > 12000 && chosen.length > 0) continue;
-          chosen.push(item);
-          totalLen += item.sec.length;
-          if (totalLen >= 11000) break;
+        const top = scored.slice(0, 3);
+        let acc = 0;
+        for (const item of top) {
+          const budget = Math.max(600, maxChars - acc);
+          const trimmed = item.sec.length > budget ? item.sec.slice(0, budget).trim() + "…" : item.sec;
+          sectionsOut.push({ heading: item.heading, excerpt: trimmed, hits: item.hits });
+          acc += trimmed.length;
+          if (acc >= maxChars) break;
         }
-        chosen.sort((a, b) => a.idx - b.idx);
-        notesSnippet = chosen.map((c) => c.sec).join("\n\n").slice(0, 12500);
+        snippet = sectionsOut.map((s) => s.excerpt).join("\n\n").slice(0, maxChars);
       }
     }
   } catch {
     // Fallback if unit has no notes yet
   }
+  return { subjectName, notesDoc, snippet, sections: sectionsOut };
+}
 
-  const letters = ["A", "B", "C", "D"];
-  const correctLetter = letters[q.answer] || "A";
-  const selectedIdx = typeof body.selectedIndex === "number" ? body.selectedIndex : null;
-  const selectedLetter = selectedIdx !== null && selectedIdx >= 0 && selectedIdx < 4 ? letters[selectedIdx] : null;
-  const optsBlock = q.options.map((o, i) => `${letters[i]}) ${o}`).join("\n");
-
-  const prompt = `Eres un profesor experto de 2.º DAW (Desarrollo de Aplicaciones Web). El estudiante ha fallado una pregunta de test y necesita una FICHA DE ESTUDIO PROFUNDO rigurosa, clara y práctica basada en sus propios apuntes.
-
-ASIGNATURA: ${subjectName} (${q.unit || "General"})
-PREGUNTA FALLADA:
-${q.q}
-${q.code ? `\nCÓDIGO:\n${q.code}\n` : ""}
-OPCIONES:
-${optsBlock}
-
-RESPUESTA CORRECTA: ${correctLetter}
-${selectedLetter && selectedLetter !== correctLetter ? `OPCIÓN QUE MARCÓ EL ALUMNO (ERRÓNEA): ${selectedLetter}` : "EL ALUMNO LA DEJÓ EN BLANCO O LA TIENE EN SU CUADERNO DE FALLOS."}
-${q.explanation ? `EXPLICACIÓN BREVE ORIGINAL: ${q.explanation}` : ""}
-${notesSnippet ? `\nAPUNTES REALES DE LA UNIDAD (${notesDoc}):\n${notesSnippet}` : ""}
-
-Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del JSON) con esta estructura exacta:
-{
-  "conceptTitle": "Título corto del concepto clave (máx. 8 palabras)",
-  "whyCorrect": "Explicación profunda, didáctica y rigurosa (2-3 párrafos cortos) de por qué ${correctLetter} es la respuesta correcta, conectándola con los apuntes reales de la unidad.",
-  "userTrapNote": "Explica brevemente cuál es la trampa mental habitual en esta pregunta${selectedLetter && selectedLetter !== correctLetter ? ` y por qué la opción ${selectedLetter} resulta engañosa` : ""}.",
-  "optionsBreakdown": [
-    { "letter": "A", "isCorrect": ${q.answer === 0}, "analysis": "Análisis concreto de por qué A es ${q.answer === 0 ? "correcta" : "incorrecta"}." },
-    { "letter": "B", "isCorrect": ${q.answer === 1}, "analysis": "Análisis concreto de por qué B es ${q.answer === 1 ? "correcta" : "incorrecta"}." },
-    { "letter": "C", "isCorrect": ${q.answer === 2}, "analysis": "Análisis concreto de por qué C es ${q.answer === 2 ? "correcta" : "incorrecta"}." },
-    { "letter": "D", "isCorrect": ${q.answer === 3}, "analysis": "Análisis concreto de por qué D es ${q.answer === 3 ? "correcta" : "incorrecta"}." }
-  ],
-  "notesReference": "Sección o apartado concreto de los apuntes donde se explica este tema (si está en el material proporcionado).",
-  "exampleTitle": "Título del ejemplo práctico",
-  "exampleBody": "Explicación clara de un ejemplo real o caso práctico aplicado a DAW.",
-  "exampleCode": "Fragmento breve de código o esquema de texto ilustrativo (o cadena vacía si es una asignatura puramente teórica/normativa).",
-  "practiceExercises": [
-    {
-      "prompt": "Mini-ejercicio 1 práctico o caso breve para que el alumno lo resuelva sin mirar.",
-      "hint": "Pista socrática breve sin dar la solución.",
-      "solution": "Solución completa y justificada."
-    },
-    {
-      "prompt": "Mini-ejercicio 2 de distinto ángulo (trampa o variación de examen).",
-      "hint": "Pista socrática breve.",
-      "solution": "Solución completa y justificada."
-    }
-  ]
-}`;
+async function callGeminiJson(config, prompt, maxOutputTokens = 1100) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("Falta GEMINI_API_KEY en tracker_clases/.env.");
 
   const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "";
   const retired = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]);
@@ -1687,14 +1647,15 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del 
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.35,
+            temperature: 0.3,
+            maxOutputTokens,
             responseMimeType: "application/json",
           },
         }),
       });
       clearTimeout(timer);
       if (!resp.ok) {
-        const errTxt = (await resp.text()).slice(0, 260);
+        const errTxt = (await resp.text()).slice(0, 220);
         lastErr = new Error(`${model} HTTP ${resp.status}: ${errTxt}`);
         continue;
       }
@@ -1702,29 +1663,95 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del 
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
       const parsed = JSON.parse(cleaned);
-      return {
-        questionId: q.id,
-        subject: q.subject || "",
-        unit: q.unit || "",
-        notesDoc,
-        model,
-        generatedAt: new Date().toISOString(),
-        conceptTitle: String(parsed.conceptTitle || "Estudio profundo del fallo"),
-        whyCorrect: String(parsed.whyCorrect || ""),
-        userTrapNote: String(parsed.userTrapNote || ""),
-        optionsBreakdown: Array.isArray(parsed.optionsBreakdown) ? parsed.optionsBreakdown : [],
-        notesReference: String(parsed.notesReference || ""),
-        exampleTitle: String(parsed.exampleTitle || "Ejemplo práctico"),
-        exampleBody: String(parsed.exampleBody || ""),
-        exampleCode: String(parsed.exampleCode || ""),
-        practiceExercises: Array.isArray(parsed.practiceExercises) ? parsed.practiceExercises : [],
-      };
+      return { parsed, model };
     } catch (e) {
       clearTimeout(timer);
       lastErr = e;
     }
   }
-  throw lastErr || new Error("No se pudo generar el estudio profundo con Gemini.");
+  throw lastErr || new Error("No se pudo conectar con Gemini.");
+}
+
+async function generateMistakeGuideWithGemini(config, body) {
+  const q = body?.q;
+  if (!q || !q.id || !q.q || !Array.isArray(q.options)) {
+    throw new Error("Datos de pregunta incompletos para generar el estudio profundo.");
+  }
+
+  const { subjectName, notesDoc, snippet: notesSnippet } = extractRelevantNotesForQuestion(config, q, 3500);
+  const letters = ["A", "B", "C", "D"];
+  const correctLetter = letters[q.answer] || "A";
+  const selectedIdx = typeof body.selectedIndex === "number" ? body.selectedIndex : null;
+  const selectedLetter = selectedIdx !== null && selectedIdx >= 0 && selectedIdx < 4 ? letters[selectedIdx] : null;
+  const optsBlock = q.options.map((o, i) => `${letters[i]}) ${o}`).join("\n");
+
+  const prompt = `Profesor 2.º DAW. Ficha concisa, rigurosa y práctica en JSON puro (sin markdown fuera del JSON).
+MATERIA: ${subjectName} (${q.unit || "General"})
+PREGUNTA: ${q.q}
+${q.code ? `CÓDIGO:\n${q.code}\n` : ""}OPCIONES:
+${optsBlock}
+CORRECTA: ${correctLetter}${selectedLetter && selectedLetter !== correctLetter ? ` | MARCADA ERRÓNEA: ${selectedLetter}` : ""}
+${q.explanation ? `NOTA: ${q.explanation}` : ""}
+${notesSnippet ? `APUNTES (${notesDoc}):\n${notesSnippet}` : ""}
+
+Devuelve JSON exacto:
+{
+  "conceptTitle": "Concepto clave (máx 8 palabras)",
+  "whyCorrect": "Explicación clara y directa (máx 2 párrafos cortos) de por qué ${correctLetter} es correcta, enlazada con los apuntes.",
+  "userTrapNote": "Trampa habitual en 1-2 frases${selectedLetter && selectedLetter !== correctLetter ? ` (por qué engaña la ${selectedLetter})` : ""}.",
+  "optionsBreakdown": [
+    { "letter": "A", "isCorrect": ${q.answer === 0}, "analysis": "1-2 frases concretas." },
+    { "letter": "B", "isCorrect": ${q.answer === 1}, "analysis": "1-2 frases concretas." },
+    { "letter": "C", "isCorrect": ${q.answer === 2}, "analysis": "1-2 frases concretas." },
+    { "letter": "D", "isCorrect": ${q.answer === 3}, "analysis": "1-2 frases concretas." }
+  ],
+  "notesReference": "Apartado concreto de los apuntes.",
+  "exampleTitle": "Título breve del ejemplo",
+  "exampleBody": "Caso práctico real en 2-3 frases.",
+  "exampleCode": "Código corto ilustrativo o cadena vacía si es teoría pura."
+}`;
+
+  const { parsed, model } = await callGeminiJson(config, prompt, 1100);
+  return {
+    questionId: q.id,
+    subject: q.subject || "",
+    unit: q.unit || "",
+    notesDoc,
+    model,
+    generatedAt: new Date().toISOString(),
+    conceptTitle: String(parsed.conceptTitle || "Estudio profundo"),
+    whyCorrect: String(parsed.whyCorrect || ""),
+    userTrapNote: String(parsed.userTrapNote || ""),
+    optionsBreakdown: Array.isArray(parsed.optionsBreakdown) ? parsed.optionsBreakdown : [],
+    notesReference: String(parsed.notesReference || ""),
+    exampleTitle: String(parsed.exampleTitle || "Ejemplo práctico"),
+    exampleBody: String(parsed.exampleBody || ""),
+    exampleCode: String(parsed.exampleCode || ""),
+    practiceExercises: [],
+  };
+}
+
+async function generateMistakeExercisesWithGemini(config, body) {
+  const q = body?.q;
+  if (!q || !q.id || !q.q || !Array.isArray(q.options)) {
+    throw new Error("Datos de pregunta incompletos para generar ejercicios.");
+  }
+  const letters = ["A", "B", "C", "D"];
+  const correctLetter = letters[q.answer] || "A";
+  const prompt = `Profesor 2.º DAW (${q.subject || "DAW2"} ${q.unit || ""}). Genera 2 mini-ejercicios cortos y prácticos en JSON puro para dominar el concepto de esta pregunta:
+PREGUNTA: ${q.q}
+CORRECTA (${correctLetter}): ${q.options[q.answer] || ""}
+${q.code ? `CÓDIGO:\n${q.code}\n` : ""}
+Devuelve JSON exacto:
+{
+  "practiceExercises": [
+    { "prompt": "Mini-ejercicio 1 práctico/código breve para resolver sin mirar.", "hint": "Pista socrática en 1 frase sin dar la solución.", "solution": "Solución clara y breve." },
+    { "prompt": "Mini-ejercicio 2 desde otro ángulo o trampa de examen.", "hint": "Pista socrática en 1 frase.", "solution": "Solución clara y breve." }
+  ]
+}`;
+  const { parsed, model } = await callGeminiJson(config, prompt, 900);
+  const exercises = Array.isArray(parsed.practiceExercises) ? parsed.practiceExercises : [];
+  return { exercises, model };
 }
 
 async function generateQuizWithGemini(config, params, onLog = null) {
@@ -3000,6 +3027,23 @@ function startLocalServer(port = 4173) {
       return;
     }
 
+    // Layer 0 (0 tokens, instant): local notes excerpt matching the question
+    if (reqUrl.pathname === "/api/mistake-guide/notes-excerpt" && req.method === "POST") {
+      try {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const config = readJson(CONFIG_PATH, null) || {};
+        const resNotes = extractRelevantNotesForQuestion(config, body?.q, 3200);
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, ...resNotes }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
     if (reqUrl.pathname === "/api/mistake-guide/generate" && req.method === "POST") {
       try {
         const chunks = [];
@@ -3019,10 +3063,48 @@ function startLocalServer(port = 4173) {
 
         const config = readJson(CONFIG_PATH, null) || {};
         const guide = await generateMistakeGuideWithGemini(config, body);
+        if (!body.force && Array.isArray(guides[qid]?.practiceExercises) && guides[qid].practiceExercises.length) {
+          guide.practiceExercises = guides[qid].practiceExercises;
+        }
         guides[qid] = guide;
         fs.writeFileSync(guidesPath, JSON.stringify(guides, null, 2), "utf8");
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: true, cached: false, guide }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    // On-demand practice exercises (separate lighter call, cached into mistake_guides.json)
+    if (reqUrl.pathname === "/api/mistake-guide/exercises" && req.method === "POST") {
+      try {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const qid = body?.q?.id;
+        if (!qid) throw new Error("Falta q.id");
+
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        const guidesPath = path.join(CACHE_DIR, "mistake_guides.json");
+        const guides = fs.existsSync(guidesPath) ? JSON.parse(fs.readFileSync(guidesPath, "utf8")) : {};
+        const existing = guides[qid] || { questionId: qid, subject: body.q.subject || "", unit: body.q.unit || "" };
+        if (!body.force && Array.isArray(existing.practiceExercises) && existing.practiceExercises.length > 0) {
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: true, cached: true, guide: existing }));
+          return;
+        }
+
+        const config = readJson(CONFIG_PATH, null) || {};
+        const { exercises, model } = await generateMistakeExercisesWithGemini(config, body);
+        existing.practiceExercises = exercises;
+        existing.exercisesModel = model;
+        existing.exercisesGeneratedAt = new Date().toISOString();
+        guides[qid] = existing;
+        fs.writeFileSync(guidesPath, JSON.stringify(guides, null, 2), "utf8");
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, cached: false, guide: existing }));
       } catch (err) {
         res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: false, error: err.message }));

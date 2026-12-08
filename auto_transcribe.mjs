@@ -1562,6 +1562,134 @@ function collectQuizSourceMaterial(config, { scope, subject, unit, classDoc }) {
   };
 }
 
+async function generateMistakeGuideWithGemini(config, body) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("Falta GEMINI_API_KEY en tracker_clases/.env.");
+  const q = body?.q;
+  if (!q || !q.id || !q.q || !Array.isArray(q.options)) {
+    throw new Error("Datos de pregunta incompletos para generar el estudio profundo.");
+  }
+
+  let notesSnippet = "";
+  let notesDoc = "";
+  let subjectName = q.subject || "DAW2";
+  try {
+    if (q.subject && q.unit && /^U\d+$/i.test(q.unit)) {
+      const mat = collectQuizSourceMaterial(config, { scope: "unit", subject: q.subject, unit: q.unit });
+      subjectName = mat.subjectName || subjectName;
+      notesDoc = (mat.sourceFiles || []).find((f) => /tema|temario/i.test(f)) || (mat.sourceFiles || [])[0] || "";
+      // Limit notes context to ~24k chars so the response is fast and grounded
+      notesSnippet = String(mat.material || "").slice(0, 24000);
+    }
+  } catch {
+    // Fallback if unit has no notes yet
+  }
+
+  const letters = ["A", "B", "C", "D"];
+  const correctLetter = letters[q.answer] || "A";
+  const selectedIdx = typeof body.selectedIndex === "number" ? body.selectedIndex : null;
+  const selectedLetter = selectedIdx !== null && selectedIdx >= 0 && selectedIdx < 4 ? letters[selectedIdx] : null;
+  const optsBlock = q.options.map((o, i) => `${letters[i]}) ${o}`).join("\n");
+
+  const prompt = `Eres un profesor experto de 2.º DAW (Desarrollo de Aplicaciones Web). El estudiante ha fallado una pregunta de test y necesita una FICHA DE ESTUDIO PROFUNDO rigurosa, clara y práctica basada en sus propios apuntes.
+
+ASIGNATURA: ${subjectName} (${q.unit || "General"})
+PREGUNTA FALLADA:
+${q.q}
+${q.code ? `\nCÓDIGO:\n${q.code}\n` : ""}
+OPCIONES:
+${optsBlock}
+
+RESPUESTA CORRECTA: ${correctLetter}
+${selectedLetter && selectedLetter !== correctLetter ? `OPCIÓN QUE MARCÓ EL ALUMNO (ERRÓNEA): ${selectedLetter}` : "EL ALUMNO LA DEJÓ EN BLANCO O LA TIENE EN SU CUADERNO DE FALLOS."}
+${q.explanation ? `EXPLICACIÓN BREVE ORIGINAL: ${q.explanation}` : ""}
+${notesSnippet ? `\nAPUNTES REALES DE LA UNIDAD (${notesDoc}):\n${notesSnippet}` : ""}
+
+Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown ni texto fuera del JSON) con esta estructura exacta:
+{
+  "conceptTitle": "Título corto del concepto clave (máx. 8 palabras)",
+  "whyCorrect": "Explicación profunda, didáctica y rigurosa (2-3 párrafos cortos) de por qué ${correctLetter} es la respuesta correcta, conectándola con los apuntes reales de la unidad.",
+  "userTrapNote": "Explica brevemente cuál es la trampa mental habitual en esta pregunta${selectedLetter && selectedLetter !== correctLetter ? ` y por qué la opción ${selectedLetter} resulta engañosa` : ""}.",
+  "optionsBreakdown": [
+    { "letter": "A", "isCorrect": ${q.answer === 0}, "analysis": "Análisis concreto de por qué A es ${q.answer === 0 ? "correcta" : "incorrecta"}." },
+    { "letter": "B", "isCorrect": ${q.answer === 1}, "analysis": "Análisis concreto de por qué B es ${q.answer === 1 ? "correcta" : "incorrecta"}." },
+    { "letter": "C", "isCorrect": ${q.answer === 2}, "analysis": "Análisis concreto de por qué C es ${q.answer === 2 ? "correcta" : "incorrecta"}." },
+    { "letter": "D", "isCorrect": ${q.answer === 3}, "analysis": "Análisis concreto de por qué D es ${q.answer === 3 ? "correcta" : "incorrecta"}." }
+  ],
+  "notesReference": "Sección o apartado concreto de los apuntes donde se explica este tema (si está en el material proporcionado).",
+  "exampleTitle": "Título del ejemplo práctico",
+  "exampleBody": "Explicación clara de un ejemplo real o caso práctico aplicado a DAW.",
+  "exampleCode": "Fragmento breve de código o esquema de texto ilustrativo (o cadena vacía si es una asignatura puramente teórica/normativa).",
+  "practiceExercises": [
+    {
+      "prompt": "Mini-ejercicio 1 práctico o caso breve para que el alumno lo resuelva sin mirar.",
+      "hint": "Pista socrática breve sin dar la solución.",
+      "solution": "Solución completa y justificada."
+    },
+    {
+      "prompt": "Mini-ejercicio 2 de distinto ángulo (trampa o variación de examen).",
+      "hint": "Pista socrática breve.",
+      "solution": "Solución completa y justificada."
+    }
+  ]
+}`;
+
+  const primaryModel = process.env.GEMINI_MODEL || config.geminiModel || "gemini-2.5-flash";
+  const candidateModels = [...new Set([
+    primaryModel,
+    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+  ])];
+
+  let lastErr = null;
+  for (const model of candidateModels) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.35,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+      if (!resp.ok) {
+        const errTxt = (await resp.text()).slice(0, 260);
+        lastErr = new Error(`${model} HTTP ${resp.status}: ${errTxt}`);
+        continue;
+      }
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        questionId: q.id,
+        subject: q.subject || "",
+        unit: q.unit || "",
+        notesDoc,
+        model,
+        generatedAt: new Date().toISOString(),
+        conceptTitle: String(parsed.conceptTitle || "Estudio profundo del fallo"),
+        whyCorrect: String(parsed.whyCorrect || ""),
+        userTrapNote: String(parsed.userTrapNote || ""),
+        optionsBreakdown: Array.isArray(parsed.optionsBreakdown) ? parsed.optionsBreakdown : [],
+        notesReference: String(parsed.notesReference || ""),
+        exampleTitle: String(parsed.exampleTitle || "Ejemplo práctico"),
+        exampleBody: String(parsed.exampleBody || ""),
+        exampleCode: String(parsed.exampleCode || ""),
+        practiceExercises: Array.isArray(parsed.practiceExercises) ? parsed.practiceExercises : [],
+      };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("No se pudo generar el estudio profundo con Gemini.");
+}
+
 async function generateQuizWithGemini(config, params, onLog = null) {
   const emit = (msg) => {
     console.log(`[quiz-gen] ${msg}`);
@@ -2813,6 +2941,51 @@ function startLocalServer(port = 4173) {
         fs.writeFileSync(sharedPath, JSON.stringify(merged), "utf8");
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: true, state: merged }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    // Deep-study guides for failed questions (cached across PC + mobile in .auto_cache/mistake_guides.json)
+    if (reqUrl.pathname === "/api/mistake-guides" && req.method === "GET") {
+      try {
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        const guidesPath = path.join(CACHE_DIR, "mistake_guides.json");
+        const guides = fs.existsSync(guidesPath) ? JSON.parse(fs.readFileSync(guidesPath, "utf8")) : {};
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, guides }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+      return;
+    }
+
+    if (reqUrl.pathname === "/api/mistake-guide/generate" && req.method === "POST") {
+      try {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+        const qid = body?.q?.id;
+        if (!qid) throw new Error("Falta q.id");
+
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        const guidesPath = path.join(CACHE_DIR, "mistake_guides.json");
+        const guides = fs.existsSync(guidesPath) ? JSON.parse(fs.readFileSync(guidesPath, "utf8")) : {};
+        if (!body.force && guides[qid]) {
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ ok: true, cached: true, guide: guides[qid] }));
+          return;
+        }
+
+        const config = readJson(CONFIG_PATH, null) || {};
+        const guide = await generateMistakeGuideWithGemini(config, body);
+        guides[qid] = guide;
+        fs.writeFileSync(guidesPath, JSON.stringify(guides, null, 2), "utf8");
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ ok: true, cached: false, guide }));
       } catch (err) {
         res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: false, error: err.message }));

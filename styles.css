@@ -6606,3 +6606,171 @@ body.sr-standalone .sr-body {
   box-sizing: border-box;
   overflow-wrap: break-word;
 }
+
+/* ==================== ESTUDIO PROFUNDO DE FALLOS (IA + APUNTES) ==================== */
+.mistake-deep-wrap {
+  margin-top: 10px;
+}
+
+.mistake-deep-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mistake-deep-panel {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mistake-deep-panel.hidden {
+  display: none;
+}
+
+.mistake-deep-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: #e9d5ff;
+  font-size: 0.96rem;
+}
+
+.mistake-deep-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mistake-deep-lbl {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  letter-spacing: 0.01em;
+}
+
+.mistake-deep-lbl.is-ok { color: #6ee7b7; }
+.mistake-deep-lbl.is-info { color: #7dd3fc; }
+.mistake-deep-lbl.is-warn { color: #fcd34d; }
+
+.mistake-deep-txt {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+  white-space: pre-line;
+}
+
+.mistake-deep-trap {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.08);
+  border-left: 3px solid #fbbf24;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #fef3c7;
+}
+
+.mistake-deep-opts {
+  display: grid;
+  gap: 6px;
+}
+
+.mistake-deep-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+}
+
+.mistake-deep-opt.is-ok {
+  background: rgba(52, 211, 153, 0.09);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #d1fae5;
+}
+
+.mistake-deep-opt.is-bad {
+  background: rgba(251, 113, 133, 0.06);
+  border-color: rgba(251, 113, 133, 0.25);
+  color: #e2e8f0;
+}
+
+.mistake-deep-opt-key {
+  font-weight: 800;
+  flex-shrink: 0;
+  min-width: 34px;
+}
+
+.mistake-deep-opt.is-ok .mistake-deep-opt-key { color: #34d399; }
+.mistake-deep-opt.is-bad .mistake-deep-opt-key { color: #fb7185; }
+
+.mistake-deep-ref {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 0.83rem;
+  color: #e0f2fe;
+}
+
+.mistake-deep-ex {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mistake-deep-det {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.mistake-deep-det summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.mistake-deep-det.is-sol summary {
+  color: #6ee7b7;
+}
+
+.mistake-deep-det > div {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.48;
+}
+
+.mistake-deep-loading {
+  font-size: 0.85rem;
+  color: #7dd3fc;
+  padding: 8px 4px;
+}
+
+.mistake-deep-err {
+  font-size: 0.84rem;
+  color: #fda4af;
+  padding: 6px 4px;
+}

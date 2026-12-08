@@ -2,8 +2,276 @@
 
 (() => {
   const STORAGE_KEY = "daw2_tracker_quiz_v1";
+  const GUIDES_STORAGE_KEY = "daw2_mistake_guides_v1";
   // Corte de progreso: los intentos anteriores se conservan íntegros en el historial pero no cuentan para la valoración/Índice K
   const DEFAULT_PROGRESS_RESET_AT = "2026-12-08T13:30:00.000Z";
+
+  let mistakeGuides = (() => {
+    try {
+      const raw = localStorage.getItem(GUIDES_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  })();
+
+  function saveMistakeGuidesLocal() {
+    try {
+      localStorage.setItem(GUIDES_STORAGE_KEY, JSON.stringify(mistakeGuides));
+    } catch {}
+  }
+
+  async function syncMistakeGuidesWithBridge() {
+    if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return;
+    try {
+      const resp = await fetch("/api/mistake-guides");
+      if (!resp.ok) return;
+      const data = await resp.json().catch(() => null);
+      if (data?.ok && data.guides && typeof data.guides === "object") {
+        mistakeGuides = { ...mistakeGuides, ...data.guides };
+        saveMistakeGuidesLocal();
+      }
+    } catch {}
+  }
+
+  function createDeepStudySection(q, selectedIndex = null) {
+    const wrap = document.createElement("div");
+    wrap.className = "mistake-deep-wrap";
+
+    const bar = document.createElement("div");
+    bar.className = "mistake-deep-bar";
+
+    const hasCached = Boolean(mistakeGuides[q.id]);
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "btn btn-sm " + (hasCached ? "btn-emerald" : "btn-violet");
+    toggleBtn.textContent = hasCached ? "🧠 Ver estudio profundo ✓" : "🧠 Estudio profundo (IA + Apuntes)";
+    bar.appendChild(toggleBtn);
+    wrap.appendChild(bar);
+
+    const panel = document.createElement("div");
+    panel.className = "mistake-deep-panel hidden";
+    wrap.appendChild(panel);
+
+    const renderGuideContent = (g) => {
+      panel.replaceChildren();
+      const head = document.createElement("div");
+      head.className = "mistake-deep-head";
+      const hTitle = document.createElement("strong");
+      hTitle.textContent = `🧠 ${g.conceptTitle || "Estudio profundo del fallo"}`;
+      head.appendChild(hTitle);
+
+      const regenBtn = document.createElement("button");
+      regenBtn.type = "button";
+      regenBtn.className = "btn btn-sm btn-ghost";
+      regenBtn.textContent = "🔄 Regenerar";
+      regenBtn.title = "Generar una nueva explicación y ejemplos prácticos con Gemini";
+      regenBtn.addEventListener("click", () => loadOrGenerate(true));
+      head.appendChild(regenBtn);
+      panel.appendChild(head);
+
+      // 1. Por qué es correcta
+      if (g.whyCorrect) {
+        const s1 = document.createElement("div");
+        s1.className = "mistake-deep-sec";
+        const lbl = document.createElement("div");
+        lbl.className = "mistake-deep-lbl is-ok";
+        lbl.textContent = `🎯 Por qué la correcta es la ${LETTERS[q.answer]}`;
+        const body = document.createElement("div");
+        body.className = "mistake-deep-txt";
+        appendFormattedText(body, g.whyCorrect);
+        s1.append(lbl, body);
+        panel.appendChild(s1);
+      }
+
+      // 2. Trampa habitual
+      if (g.userTrapNote) {
+        const sTrap = document.createElement("div");
+        sTrap.className = "mistake-deep-trap";
+        const lbl = document.createElement("strong");
+        lbl.textContent = "⚠️ Trampa habitual: ";
+        sTrap.appendChild(lbl);
+        appendFormattedText(sTrap, g.userTrapNote);
+        panel.appendChild(sTrap);
+      }
+
+      // 3. Análisis opción por opción (A, B, C, D)
+      if (Array.isArray(g.optionsBreakdown) && g.optionsBreakdown.length > 0) {
+        const s2 = document.createElement("div");
+        s2.className = "mistake-deep-sec";
+        const lbl = document.createElement("div");
+        lbl.className = "mistake-deep-lbl";
+        lbl.textContent = "🔎 Por qué las demás opciones son incorrectas (análisis A–D)";
+        s2.appendChild(lbl);
+        const oList = document.createElement("div");
+        oList.className = "mistake-deep-opts";
+        for (const item of g.optionsBreakdown) {
+          const row = document.createElement("div");
+          const isOk = Boolean(item.isCorrect);
+          row.className = "mistake-deep-opt " + (isOk ? "is-ok" : "is-bad");
+          const badge = document.createElement("span");
+          badge.className = "mistake-deep-opt-key";
+          badge.textContent = `${isOk ? "✓" : "✕"} ${item.letter}`;
+          const txt = document.createElement("div");
+          appendFormattedText(txt, item.analysis || "");
+          row.append(badge, txt);
+          oList.appendChild(row);
+        }
+        s2.appendChild(oList);
+        panel.appendChild(s2);
+      }
+
+      // 4. Referencia a tus apuntes + accesos directos
+      if (g.notesReference || g.notesDoc) {
+        const sRef = document.createElement("div");
+        sRef.className = "mistake-deep-ref";
+        const refTxt = document.createElement("div");
+        refTxt.innerHTML = `<strong>📖 En tus apuntes:</strong> `;
+        refTxt.appendChild(document.createTextNode(g.notesReference || g.notesDoc));
+        sRef.appendChild(refTxt);
+
+        if (g.notesDoc) {
+          const refBtns = document.createElement("div");
+          refBtns.style.display = "flex";
+          refBtns.style.gap = "6px";
+          refBtns.style.flexWrap = "wrap";
+
+          const vault = encodeURIComponent(window.TRACKER_DATA?.obsidianVault || "DAW2");
+          const obsA = document.createElement("a");
+          obsA.className = "btn btn-sm btn-ghost";
+          obsA.href = `obsidian://open?vault=${vault}&file=${encodeURIComponent(g.notesDoc)}`;
+          obsA.textContent = "🟣 Abrir en Obsidian";
+          refBtns.appendChild(obsA);
+
+          if (window.TRACKER_SYNC_READER) {
+            const srB = document.createElement("button");
+            srB.type = "button";
+            srB.className = "btn btn-sm btn-primary";
+            srB.textContent = "📖🎧 Audio redacción";
+            srB.addEventListener("click", () => {
+              window.TRACKER_SYNC_READER.open(g.notesDoc, `${q.unit || ""} · Temario`);
+            });
+            refBtns.appendChild(srB);
+          }
+          sRef.appendChild(refBtns);
+        }
+        panel.appendChild(sRef);
+      }
+
+      // 5. Ejemplo práctico comentado
+      if (g.exampleBody || g.exampleCode) {
+        const sEx = document.createElement("div");
+        sEx.className = "mistake-deep-sec";
+        const lbl = document.createElement("div");
+        lbl.className = "mistake-deep-lbl is-info";
+        lbl.textContent = `💻 ${g.exampleTitle || "Ejemplo práctico"}`;
+        sEx.appendChild(lbl);
+        if (g.exampleBody) {
+          const eb = document.createElement("div");
+          eb.className = "mistake-deep-txt";
+          appendFormattedText(eb, g.exampleBody);
+          sEx.appendChild(eb);
+        }
+        if (g.exampleCode && g.exampleCode.trim()) {
+          const pre = document.createElement("pre");
+          pre.className = "quiz-code-block";
+          const codeEl = document.createElement("code");
+          codeEl.textContent = g.exampleCode;
+          pre.appendChild(codeEl);
+          sEx.appendChild(pre);
+        }
+        panel.appendChild(sEx);
+      }
+
+      // 6. Ejercicios cortos para practicar
+      if (Array.isArray(g.practiceExercises) && g.practiceExercises.length > 0) {
+        const sPr = document.createElement("div");
+        sPr.className = "mistake-deep-sec";
+        const lbl = document.createElement("div");
+        lbl.className = "mistake-deep-lbl is-warn";
+        lbl.textContent = "🧪 Mini-ejercicios para practicar ahora";
+        sPr.appendChild(lbl);
+
+        g.practiceExercises.forEach((ex, idx) => {
+          const card = document.createElement("div");
+          card.className = "mistake-deep-ex";
+          const p = document.createElement("div");
+          p.className = "mistake-deep-txt";
+          const strong = document.createElement("strong");
+          strong.textContent = `Práctica ${idx + 1}: `;
+          p.appendChild(strong);
+          appendFormattedText(p, ex.prompt || "");
+          card.appendChild(p);
+
+          if (ex.hint) {
+            const dh = document.createElement("details");
+            dh.className = "mistake-deep-det";
+            const sh = document.createElement("summary");
+            sh.textContent = "💡 Ver pista";
+            const bh = document.createElement("div");
+            appendFormattedText(bh, ex.hint);
+            dh.append(sh, bh);
+            card.appendChild(dh);
+          }
+          if (ex.solution) {
+            const ds = document.createElement("details");
+            ds.className = "mistake-deep-det is-sol";
+            const ss = document.createElement("summary");
+            ss.textContent = "✅ Ver solución explicada";
+            const bs = document.createElement("div");
+            appendFormattedText(bs, ex.solution);
+            ds.append(ss, bs);
+            card.appendChild(ds);
+          }
+          sPr.appendChild(card);
+        });
+        panel.appendChild(sPr);
+      }
+    };
+
+    const loadOrGenerate = async (force = false) => {
+      if (!force && mistakeGuides[q.id]) {
+        panel.classList.remove("hidden");
+        renderGuideContent(mistakeGuides[q.id]);
+        toggleBtn.textContent = "🧠 Ocultar estudio profundo";
+        return;
+      }
+      panel.classList.remove("hidden");
+      panel.innerHTML = `<div class="mistake-deep-loading">⏳ Consultando tus apuntes de ${q.unit || "la unidad"} y generando estudio profundo con Gemini...</div>`;
+      toggleBtn.disabled = true;
+      try {
+        const resp = await fetch("/api/mistake-guide/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q, selectedIndex, force }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.guide) {
+          throw new Error(data.error || "Conecta desde el servidor local (PC o Tailscale) para generar estudios profundos con IA.");
+        }
+        mistakeGuides[q.id] = data.guide;
+        saveMistakeGuidesLocal();
+        renderGuideContent(data.guide);
+        toggleBtn.className = "btn btn-sm btn-emerald";
+        toggleBtn.textContent = "🧠 Ocultar estudio profundo";
+      } catch (err) {
+        panel.innerHTML = `<div class="mistake-deep-err">✗ ${String(err.message || err)}</div>`;
+      } finally {
+        toggleBtn.disabled = false;
+      }
+    };
+
+    toggleBtn.addEventListener("click", () => {
+      if (!panel.classList.contains("hidden") && mistakeGuides[q.id]) {
+        panel.classList.add("hidden");
+        toggleBtn.textContent = "🧠 Ver estudio profundo ✓";
+      } else {
+        loadOrGenerate(false);
+      }
+    });
+
+    return wrap;
+  }
   const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
   let hooks = {
@@ -1969,6 +2237,10 @@
         rc.appendChild(ex);
       }
 
+      if (!d.isCorrect) {
+        rc.appendChild(createDeepStudySection(d.q, d.selected));
+      }
+
       revList.appendChild(rc);
     });
 
@@ -2440,6 +2712,7 @@
         det.appendChild(ex);
       }
       card.appendChild(det);
+      card.appendChild(createDeepStudySection(q, null));
 
       mList.appendChild(card);
     });
@@ -2897,8 +3170,12 @@
       hooks = { ...hooks, ...h };
       initQuizModalEvents();
       syncQuizWithBridge(true);
+      syncMistakeGuidesWithBridge();
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && qui.view !== "active") syncQuizWithBridge(true);
+        if (!document.hidden && qui.view !== "active") {
+          syncQuizWithBridge(true);
+          syncMistakeGuidesWithBridge();
+        }
       });
     },
     reloadFromStorage() {

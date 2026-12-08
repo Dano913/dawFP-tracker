@@ -6588,7 +6588,7 @@ body.sr-standalone #modal-sync-reader {
   background: var(--bg);
 }
 
-body.sr-standalone .sr-modal {
+body.sr-standalone .sync-reader-modal {
   width: 100vw;
   height: 100vh;
   max-width: none;

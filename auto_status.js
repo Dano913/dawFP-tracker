@@ -1,9 +1,9 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-08T14:03:01.780Z",
-  "lastRunAt": "2026-12-07T21:15:18.691Z",
+  "generatedAt": "2026-12-08T15:16:39.124Z",
+  "lastRunAt": "2026-12-08T15:16:35.887Z",
   "lastScanAt": "2026-12-07T21:17:39.809Z",
-  "lastError": null,
+  "lastError": "JS error en página: Error: HTTP 401 en https://api.thepowermba.com/api/promotions/67bd8f7e52d5550bd8d16fae/modules\n    at getJson (<anonymous>:6:24)\n    at async <anonymous>:9:18",
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,

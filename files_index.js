@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-08T15:11:32",
+  "generatedAt": "2026-12-08T16:48:23",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -107,6 +107,19 @@ window.TRACKER_FILES = {
     "Digitalizacion/U6/pdfPROM.pdf",
     "EntornoCliente/Pizarra/U1_20261103_161457_Arquitectura_Cliente_Web_y_Entorno.jpg",
     "EntornoCliente/Pizarra/U3_20261107_141621_Objetos_Predefinidos_y_DOM.jpg",
+    "EntornoCliente/Practicas_Sin_IA/01_U2_logica_y_carrito/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/01_U2_logica_y_carrito/README.md",
+    "EntornoCliente/Practicas_Sin_IA/02_U2_dom_seguro_xss/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/02_U2_dom_seguro_xss/README.md",
+    "EntornoCliente/Practicas_Sin_IA/03_U3_webstorage_y_json/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/03_U3_webstorage_y_json/README.md",
+    "EntornoCliente/Practicas_Sin_IA/04_U3_formdata_y_validacion/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/04_U3_formdata_y_validacion/README.md",
+    "EntornoCliente/Practicas_Sin_IA/05_U6_delegacion_y_eventos/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/05_U6_delegacion_y_eventos/README.md",
+    "EntornoCliente/Practicas_Sin_IA/06_U6_debounce_throttle_customevent/PISTAS.md",
+    "EntornoCliente/Practicas_Sin_IA/06_U6_debounce_throttle_customevent/README.md",
+    "EntornoCliente/Practicas_Sin_IA/README.md",
     "EntornoCliente/U0/pdfPROM.pdf",
     "EntornoCliente/U1/SVGs/U1_01_Arquitectura_Navegador_y_Renderizado.svg",
     "EntornoCliente/U1/SVGs/U1_02_Motor_JS_CallStack_y_EventLoop.svg",

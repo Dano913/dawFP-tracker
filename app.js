@@ -3309,8 +3309,20 @@
     const todayYMD = toYMD(now);
     const todayD = parseYMD(todayYMD);
 
+    const doneDelivMap = (state.prefs && state.prefs.doneDeliveries && typeof state.prefs.doneDeliveries === "object")
+      ? state.prefs.doneDeliveries
+      : {};
+
     const allItems = [
-      ...DATA.milestones.map((m) => ({ ...m, isCustom: false, done: false })),
+      ...DATA.milestones.map((m) => {
+        const delivKey = `${m.date}__${m.subject || m.label}`;
+        return {
+          ...m,
+          delivKey,
+          isCustom: false,
+          done: m.type === "delivery" ? Boolean(doneDelivMap[delivKey]) : false,
+        };
+      }),
       ...state.reminders.map((r) => ({
         id: r.id,
         date: r.date,
@@ -3323,7 +3335,7 @@
 
     const filtered = allItems.filter((m) => {
       const end = m.endDate || m.date;
-      if (ui.milestoneFilter === "CUSTOM") return m.isCustom;
+      if (ui.milestoneFilter === "CUSTOM") return m.type === "delivery" || m.isCustom;
       if (ui.milestoneFilter === "OFFICIAL") return !m.isCustom;
       if (ui.milestoneFilter === "EXAMS") return m.type === "exam";
       if (ui.milestoneFilter === "UPCOMING") return end >= todayYMD && !m.done;
@@ -3466,6 +3478,23 @@
           renderAll();
         });
         right.appendChild(delBtn);
+      } else if (m.type === "delivery" && m.delivKey) {
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "icon-btn";
+        doneBtn.title = m.done ? "Marcar como pendiente" : "Marcar como entregada";
+        doneBtn.textContent = m.done ? "↺" : "✓";
+        doneBtn.addEventListener("click", () => {
+          if (!state.prefs) state.prefs = {};
+          if (!state.prefs.doneDeliveries || typeof state.prefs.doneDeliveries !== "object") {
+            state.prefs.doneDeliveries = {};
+          }
+          state.prefs.doneDeliveries[m.delivKey] = !m.done;
+          saveState();
+          showToast(!m.done ? "✓ Entrega marcada como hecha" : "Entrega marcada como pendiente");
+          renderAll();
+        });
+        right.appendChild(doneBtn);
       }
 
       item.appendChild(right);

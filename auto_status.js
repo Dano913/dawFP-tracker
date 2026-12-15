@@ -1,9 +1,9 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-15T16:28:16.694Z",
-  "lastRunAt": "2026-12-15T16:25:28.865Z",
-  "lastScanAt": "2026-12-15T15:19:16.689Z",
-  "lastError": "No se encontró pista de subtítulos (timedtext) en Google Drive para 1nspK2xhB74VMjPlCMPGw4v6FgtYsnTxv",
+  "generatedAt": "2026-12-15T17:18:18.011Z",
+  "lastRunAt": "2026-12-15T17:15:41.375Z",
+  "lastScanAt": "2026-12-15T17:18:17.979Z",
+  "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
   "ntfyConfigured": false,

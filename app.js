@@ -3349,14 +3349,77 @@
       item.style.borderLeftColor = MILESTONE_COLORS[m.type] || "#64748b";
 
       const left = document.createElement("div");
+      left.style.flex = "1";
+      left.style.minWidth = "0";
       const dt = document.createElement("div");
       dt.className = "milestone-date";
       dt.textContent = (m.isCustom ? "📌 Propio · " : "") + (m.endDate ? `${formatFullDate(m.date)} – ${formatFullDate(m.endDate)}` : formatFullDate(m.date));
+      if (m.subject && DATA.subjects[m.subject]) {
+        const sObj = DATA.subjects[m.subject];
+        const sPill = document.createElement("span");
+        sPill.className = "subj-tag";
+        sPill.style.marginLeft = "8px";
+        sPill.style.background = sObj.bg;
+        sPill.style.color = sObj.fg;
+        sPill.style.border = `1px solid ${sObj.bar}55`;
+        sPill.textContent = sObj.short;
+        dt.appendChild(sPill);
+      }
       const lb = document.createElement("div");
       lb.className = "milestone-label";
       lb.textContent = m.label;
       left.appendChild(dt);
       left.appendChild(lb);
+
+      if (m.format || m.weight || (Array.isArray(m.details) && m.details.length) || m.classDoc) {
+        const det = document.createElement("details");
+        det.className = "milestone-doc-details";
+        const sum = document.createElement("summary");
+        sum.textContent = "📋 Ver requisitos, formato y documentación";
+        det.appendChild(sum);
+
+        const body = document.createElement("div");
+        body.className = "milestone-doc-body";
+        if (m.format) {
+          const fp = document.createElement("div");
+          fp.innerHTML = `<strong>📦 Formato:</strong> `;
+          fp.appendChild(document.createTextNode(m.format));
+          body.appendChild(fp);
+        }
+        if (m.weight) {
+          const wp = document.createElement("div");
+          wp.innerHTML = `<strong>⚖️ Peso / Rúbrica:</strong> `;
+          wp.appendChild(document.createTextNode(m.weight));
+          body.appendChild(wp);
+        }
+        if (Array.isArray(m.details) && m.details.length) {
+          const ul = document.createElement("ul");
+          ul.className = "milestone-doc-list";
+          for (const line of m.details) {
+            const li = document.createElement("li");
+            li.textContent = line;
+            ul.appendChild(li);
+          }
+          body.appendChild(ul);
+        }
+        if (m.classDoc) {
+          const acts = document.createElement("div");
+          acts.style.display = "flex";
+          acts.style.gap = "6px";
+          acts.style.flexWrap = "wrap";
+          acts.style.marginTop = "8px";
+          const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
+          const obsA = document.createElement("a");
+          obsA.className = "btn btn-sm btn-ghost";
+          obsA.href = `obsidian://open?vault=${vault}&file=${encodeURIComponent(m.classDoc)}`;
+          obsA.textContent = "🟣 Ver clase donde se explicó (Obsidian)";
+          acts.appendChild(obsA);
+          body.appendChild(acts);
+        }
+        det.appendChild(body);
+        left.appendChild(det);
+      }
+
       item.appendChild(left);
 
       const right = document.createElement("div");

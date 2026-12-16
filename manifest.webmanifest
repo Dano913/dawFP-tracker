@@ -1,19 +1,31 @@
 {
-  "name": "Tracker de Clases · 2º DAW + Máster",
-  "short_name": "DAW2 Tracker",
+  "name": "DAW — 2º DAW + Máster",
+  "short_name": "DAW",
   "description": "Seguimiento de clases, unidades, Obsidian y tests de 2º DAW Online + Máster Data Analytics",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#07050c",
+  "theme_color": "#07050c",
   "orientation": "any",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "daw-w-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "daw-w-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "daw-w-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

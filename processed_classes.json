@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-15T17:15:41.375Z",
-  "lastScanAt": "2026-12-15T17:18:17.979Z",
+  "lastRunAt": "2026-12-16T19:16:26.240Z",
+  "lastScanAt": "2026-12-16T19:18:54.919Z",
   "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
@@ -2247,6 +2247,56 @@
       "detectedAt": "2026-12-15T15:18:04.838Z",
       "updatedAt": "2026-12-15T16:28:16.568Z",
       "error": "Clip secundario/vacío sin subtítulos (clase completa del 11/12 ya transcrita en EntornoCliente/U7/U7C4EC.md)"
+    },
+    "1OwXTombq6z32fuMHEf9A9Xxu7kvw0EBm": {
+      "subject": "cliente",
+      "date": "2026-12-15",
+      "campus": "Caja Mágica",
+      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1OwXTombq6z32fuMHEf9A9Xxu7kvw0EBm/view",
+      "status": "detected",
+      "detectedAt": "2026-12-15T19:19:04.971Z",
+      "updatedAt": "2026-12-15T19:19:04.971Z"
+    },
+    "1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy": {
+      "subject": "interfaces",
+      "date": "2026-12-15",
+      "campus": "Caja Mágica",
+      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy/view",
+      "status": "detected",
+      "detectedAt": "2026-12-15T21:19:22.143Z",
+      "updatedAt": "2026-12-15T21:19:22.143Z"
+    },
+    "1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG": {
+      "subject": "sostenib",
+      "date": "2026-12-15",
+      "campus": "Caja Mágica",
+      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
+      "driveUrl": "https://drive.google.com/file/d/1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG/view",
+      "status": "detected",
+      "detectedAt": "2026-12-15T21:19:33.464Z",
+      "updatedAt": "2026-12-15T21:19:33.464Z"
+    },
+    "1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r": {
+      "subject": "despliegue",
+      "date": "2026-12-16",
+      "campus": "Caja Mágica",
+      "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - Despliegue de aplicaciones web",
+      "driveUrl": "https://drive.google.com/file/d/1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r/view",
+      "status": "detected",
+      "detectedAt": "2026-12-16T17:17:57.562Z",
+      "updatedAt": "2026-12-16T17:17:57.562Z"
+    },
+    "1eb0dUOn7cWTWnpohyJUQ3DrOOWoeRTGe": {
+      "subject": "ingles",
+      "date": "2026-12-16",
+      "campus": "Caja Mágica",
+      "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
+      "driveUrl": "https://drive.google.com/file/d/1eb0dUOn7cWTWnpohyJUQ3DrOOWoeRTGe/view",
+      "status": "detected",
+      "detectedAt": "2026-12-16T19:18:30.488Z",
+      "updatedAt": "2026-12-16T19:18:30.488Z"
     }
   },
   "upcoming": [
@@ -2397,11 +2447,6 @@
     },
     {
       "subject": "cliente",
-      "date": "2026-12-15",
-      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
-    },
-    {
-      "subject": "cliente",
       "date": "2026-12-18",
       "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
@@ -2477,11 +2522,6 @@
     },
     {
       "subject": "despliegue",
-      "date": "2026-12-16",
-      "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - Despliegue de aplicaciones web"
-    },
-    {
-      "subject": "despliegue",
       "date": "2027-01-11",
       "title": "1. [11-01-2027]  DAW 2.º Caja Mágica - 0614 Despliegue de aplicaciones web"
     },
@@ -2509,11 +2549,6 @@
       "subject": "despliegue",
       "date": "2027-02-22",
       "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - 0614 Despliegue de aplicaciones web"
-    },
-    {
-      "subject": "interfaces",
-      "date": "2026-12-15",
-      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
     },
     {
       "subject": "interfaces",
@@ -2557,11 +2592,6 @@
     },
     {
       "subject": "sostenib",
-      "date": "2026-12-15",
-      "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
-    },
-    {
-      "subject": "sostenib",
       "date": "2026-12-22",
       "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
     },
@@ -2599,11 +2629,6 @@
       "subject": "sostenib",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
-    },
-    {
-      "subject": "ingles",
-      "date": "2026-12-16",
-      "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)"
     },
     {
       "subject": "ingles",

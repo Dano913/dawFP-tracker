@@ -26,7 +26,7 @@ dns.setDefaultResultOrder("ipv4first");
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, "auto_config.json");
 const STATE_PATH = path.join(__dirname, "processed_classes.json");
-const STATUS_JS_PATH = path.join(__dirname, "auto_status.js");
+const STATUS_JS_PATH = path.join(__dirname, "..", "src", "js", "auto_status.js");
 const CACHE_DIR = path.join(__dirname, ".auto_cache");
 const TRANSCRIPTS_DIR = path.join(CACHE_DIR, "transcripts");
 const PDF_TOC_DIR = path.join(CACHE_DIR, "pdf_toc");
@@ -2637,7 +2637,7 @@ function startLocalServer(port = 4173) {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
       const config = readJson(CONFIG_PATH, { subjects: {} });
       const liveStatus = readWindowJsonJs(STATUS_JS_PATH, "TRACKER_AUTOTRANSCRIBE");
-      const liveFiles = readWindowJsonJs(path.join(__dirname, "files_index.js"), "TRACKER_FILES");
+      const liveFiles = readWindowJsonJs(path.join(__dirname, "..", "src", "js", "files_index.js"), "TRACKER_FILES");
       const activeJob = currentJob
         ? {
             id: currentJob.id,

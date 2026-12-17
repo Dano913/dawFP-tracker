@@ -6099,6 +6099,38 @@ a.vault-pill:hover {
   gap: 6px;
 }
 
+.vault-file-audio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-left: 6px;
+}
+
+.audio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  white-space: nowrap;
+}
+
+.audio-pill.is-ok {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+
+.audio-pill.is-dim {
+  opacity: 0.55;
+  border-color: rgba(120, 120, 130, 0.3);
+  color: var(--text-dim);
+}
+
 .vault-mini-btn {
   border: 1px solid var(--border);
   background: var(--surface-2);

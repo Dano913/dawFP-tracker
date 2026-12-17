@@ -2635,6 +2635,17 @@
             link.innerHTML = `<span>🟣</span><span>${c.name}</span>`;
             fRow.appendChild(link);
 
+            // Estado de audios de la clase (resumen corto + lectura sincronizada larga)
+            const fAudioStatus = document.createElement("div");
+            fAudioStatus.className = "vault-file-audio-status";
+            const clsResumenOk = Boolean(c.audio);
+            const clsLargoOk = Boolean(c.syncAudio);
+            fAudioStatus.innerHTML = `
+              <span class="audio-pill ${clsResumenOk ? 'is-ok' : 'is-dim'}" title="Audio resumen">${clsResumenOk ? '🎙️' : '🎙️✗'}</span>
+              <span class="audio-pill ${clsLargoOk ? 'is-ok' : 'is-dim'}" title="Audio lectura sincronizada (largo)">${clsLargoOk ? '📖🎧' : '📖🎧✗'}</span>
+            `;
+            fRow.appendChild(fAudioStatus);
+
             const fActs = document.createElement("div");
             fActs.className = "vault-file-actions";
             if (window.TRACKER_SYNC_READER) {

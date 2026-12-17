@@ -2379,7 +2379,7 @@
       const qDen = entry.sQuizExpected;
       const sumPill = document.createElement("span");
       sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · ${entry.sAudios}/${entry.sClassesForAudio} 🎧 · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${qDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
+      sumPill.textContent = `${entry.sClasses} .md · 🎙️ ${entry.sAudios}/${entry.sClassesForAudio} · 📖🎧 ${entry.sClsSyncAudios}/${entry.sClassesForAudio} · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${qDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
       badgesSide.appendChild(sumPill);
 
       if (isBridge && entry.sPdfs < entry.sUnitsForPdf) {
@@ -2478,7 +2478,7 @@
           aPill.type = "button";
           aPill.className = `vault-pill ${aCls} is-clickable`;
           aPill.title = "Desplegar clases y audios de esta unidad";
-          aPill.textContent = `🎧 ${u.classesWithAudio}/${u.classes.length}`;
+          aPill.textContent = `🎙️ ${u.classesWithAudio}/${u.classes.length} · 📖🎧 ${u.classesWithSyncAudio}/${u.classes.length}`;
           aPill.addEventListener("click", () => toggleUnitOpen(true));
           uRight.appendChild(aPill);
 

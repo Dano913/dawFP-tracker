@@ -57,7 +57,7 @@ NTFY_TOPIC=              # opcional; notificaciones push en Android vía ntfy.sh
 ```
 index.html               # SPA principal
 sync_reader.html         # lectura sincronizada (standalone)
-styles.css               # estilos y responsive
+src/css/                 # estilos por ámbito (base, views, quiz, activities, auto, layout, components)
 data.js                  # datos oficiales del curso (trimestres, asignaturas, horario, hitos, exámenes)
 sw.js                    # service worker (network-first + ETag)
 manifest.webmanifest     # metadatos PWA

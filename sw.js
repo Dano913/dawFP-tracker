@@ -2,12 +2,18 @@
 // - Navegaciones (HTML): network-first con fallback a caché.
 // - Estáticos propios: stale-while-revalidate (arranque rápido + actualización en segundo plano).
 // - La caché se normaliza sin query string (?v=NN) para que el precache y el runtime coincidan.
-const CACHE_NAME = "daw2-tracker-v67";
+const CACHE_NAME = "daw2-tracker-v68";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./sync_reader.html",
-  "./styles.css",
+  "./src/css/base.css",
+  "./src/css/views.css",
+  "./src/css/quiz.css",
+  "./src/css/activities.css",
+  "./src/css/auto.css",
+  "./src/css/layout.css",
+  "./src/css/components.css",
   "./data.js",
   "./src/js/files_index.js",
   "./src/js/auto_status.js",

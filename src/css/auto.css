@@ -1,0 +1,274 @@
+/* dawFP-tracker · auto (split from styles.css) */
+/* Auto-Transcripción Prometeo (Pestaña 8 + Pills en Clases y Pendientes) */
+
+.txt-emerald { color: var(--emerald); }
+.txt-amber { color: var(--amber); }
+
+.auto-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.auto-admin-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auto-admin-card.is-enabled {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.auto-admin-card.is-disabled {
+  opacity: 0.78;
+}
+
+.auto-admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.auto-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.auto-switch input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+.auto-admin-path {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.auto-admin-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.auto-promo-input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.76rem !important;
+  padding: 6px 8px !important;
+}
+
+.auto-items-list,
+.auto-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.auto-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.auto-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+
+.auto-date {
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--cyan);
+}
+
+.auto-item-title {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.auto-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auto-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
+.badge-new { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.5); }
+.badge-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+.badge-err { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+.badge-unit { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.4); }
+.badge-dim { background: var(--surface-3); color: var(--text-muted); border: 1px solid var(--border); }
+
+.auto-up-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.auto-empty {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding: 10px;
+}
+
+/* Inline pills inside Clases y Pendientes */
+.auto-inline-pill {
+  cursor: pointer;
+  background: transparent;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.auto-inline-pill:hover {
+  transform: translateY(-1px);
+}
+
+.auto-inline-pill.is-apply {
+  background: rgba(167, 139, 250, 0.18);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+.auto-inline-pill.is-synced {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.auto-inline-pill.is-new {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.55);
+  font-weight: 700;
+}
+
+.auto-inline-pill.is-pending {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+/* Integrated Prometeo Auto Strip & Collapsible Drawer inside Clases y Pendientes */
+
+.auto-strip-stat {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.auto-strip-dot {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.auto-strip-dot.is-on {
+  color: var(--emerald);
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.auto-queue-banner {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auto-queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--cyan);
+}
+
+.auto-drawer-collapsibles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auto-details {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+.auto-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.auto-details[open] summary {
+  color: var(--text);
+}
+
+.chip-new-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.auto-queue-group + .auto-queue-group {
+  padding-top: 10px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+}

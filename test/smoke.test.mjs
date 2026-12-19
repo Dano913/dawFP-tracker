@@ -143,6 +143,25 @@ test("index.html no carga los bancos generados en el arranque", () => {
   }
 });
 
+test("index.html y sync_reader.html referencian hojas de estilo existentes y balanceadas", () => {
+  for (const file of ["index.html", "sync_reader.html"]) {
+    const html = readFileSync(path.join(ROOT, file), "utf8");
+    const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(links.length > 0, `${file} debe cargar hojas de estilo`);
+    for (const ref of links) {
+      const rel = ref.split("?")[0];
+      const abs = path.join(ROOT, rel);
+      assert.ok(existsSync(abs), `${file}: hoja de estilo inexistente ${rel}`);
+      const css = readFileSync(abs, "utf8");
+      assert.equal(
+        (css.match(/\{/g) || []).length,
+        (css.match(/\}/g) || []).length,
+        `${rel}: llaves desbalanceadas`
+      );
+    }
+  }
+});
+
 test("sync_reader.html referencia solo recursos locales existentes", () => {
   const html = readFileSync(path.join(ROOT, "sync_reader.html"), "utf8");
   const re = /(?:src|href)="([^"]+)"/g;

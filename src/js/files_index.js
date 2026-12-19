@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-17T17:16:57",
+  "generatedAt": "2026-12-19T17:55:24",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -476,6 +476,7 @@ window.TRACKER_FILES = {
     "EntornoCliente/U2/Audio/U2TemaEC.sync.mp3",
     "EntornoCliente/U3/Audio/U3TemaEC.sync.mp3",
     "EntornoCliente/U6/Audio/U6TemaEC.sync.mp3",
+    "EntornoServidor/U1/Audio/U1C1ES.sync.mp3",
     "EntornoServidor/U1/Audio/U1C2ES.sync.mp3",
     "EntornoServidor/U1/Audio/U1C3ES.sync.mp3",
     "EntornoServidor/U1/Audio/U1C4ES.sync.mp3",

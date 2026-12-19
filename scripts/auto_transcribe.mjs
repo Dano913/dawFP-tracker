@@ -24,13 +24,14 @@ import { fileURLToPath } from "node:url";
 dns.setDefaultResultOrder("ipv4first");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CONFIG_PATH = path.join(__dirname, "auto_config.json");
-const STATE_PATH = path.join(__dirname, "processed_classes.json");
-const STATUS_JS_PATH = path.join(__dirname, "..", "src", "js", "auto_status.js");
-const CACHE_DIR = path.join(__dirname, ".auto_cache");
+const ROOT_DIR = path.join(__dirname, ".."); // scripts/ -> raíz del repo
+const CONFIG_PATH = path.join(ROOT_DIR, "assets", "data", "auto_config.json");
+const STATE_PATH = path.join(ROOT_DIR, "assets", "data", "processed_classes.json");
+const STATUS_JS_PATH = path.join(ROOT_DIR, "src", "js", "auto_status.js");
+const CACHE_DIR = path.join(ROOT_DIR, ".auto_cache");
 const TRANSCRIPTS_DIR = path.join(CACHE_DIR, "transcripts");
 const PDF_TOC_DIR = path.join(CACHE_DIR, "pdf_toc");
-const ENV_PATH = path.join(__dirname, ".env");
+const ENV_PATH = path.join(ROOT_DIR, ".env");
 const LOCAL_URL = "http://127.0.0.1:4173";
 
 // ---------- Helpers ----------
@@ -961,7 +962,7 @@ async function extractOneIntoState(cdp, config, state, fileId) {
     state.records[fileId] = {
       ...rec,
       status: "pending_redaction",
-      rawTranscriptFile: path.relative(__dirname, rawPath),
+      rawTranscriptFile: path.relative(ROOT_DIR, rawPath),
       transcriptChars: transcript.length,
       error: undefined,
       updatedAt: nowISO(),
@@ -1264,7 +1265,7 @@ async function redactOneRecord(config, state, fileId) {
   const subj = config.subjects[rec.subject];
   if (!subj) throw new Error(`Asignatura desconocida: ${rec.subject}`);
 
-  const rawPath = path.join(__dirname, rec.rawTranscriptFile || "");
+  const rawPath = path.join(ROOT_DIR, rec.rawTranscriptFile || "");
   if (!rec.rawTranscriptFile || !fs.existsSync(rawPath)) {
     throw new Error("Falta la transcripción extraída; ejecuta primero la extracción de Drive.");
   }
@@ -1340,7 +1341,7 @@ async function redactOneRecord(config, state, fileId) {
 
 // ---------- Stage 2.5: Spoken Class Audio Generation (6-8 min · Gemini Script + edge-tts) ----------
 
-const EDGE_TTS_BIN = path.join(__dirname, ".venv-tts", "bin", "edge-tts");
+const EDGE_TTS_BIN = path.join(ROOT_DIR, ".venv-tts", "bin", "edge-tts");
 
 function sanitizeSpokenText(raw) {
   return String(raw || "")
@@ -2114,7 +2115,7 @@ async function processSingleFile(config, state, fileId) {
   if (!rec) throw new Error(`No se encontró la grabación ${fileId} en processed_classes.json`);
 
   // Step 1: Extract transcript from Drive if missing
-  const rawExists = rec.rawTranscriptFile && fs.existsSync(path.join(__dirname, rec.rawTranscriptFile));
+  const rawExists = rec.rawTranscriptFile && fs.existsSync(path.join(ROOT_DIR, rec.rawTranscriptFile));
   if (!rawExists) {
     const cdp = await connectBraveCDP(config);
     try {
@@ -3201,8 +3202,8 @@ function startLocalServer(port = 4173) {
           throw new Error("El documento no contiene texto narrable para sincronizar.");
         }
 
-        const venvPython = path.join(__dirname, ".venv-tts", "bin", "python");
-        const scriptPath = path.join(__dirname, "scripts", "sync_tts.py");
+        const venvPython = path.join(ROOT_DIR, ".venv-tts", "bin", "python");
+        const scriptPath = path.join(__dirname, "sync_tts.py");
         if (!fs.existsSync(venvPython) || !fs.existsSync(scriptPath)) {
           throw new Error("Falta .venv-tts o scripts/sync_tts.py para generar marcas temporales.");
         }
@@ -3445,8 +3446,8 @@ function startLocalServer(port = 4173) {
 
     let relPath = reqUrl.pathname === "/" ? "/index.html" : reqUrl.pathname;
     const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, "");
-    const absPath = path.join(__dirname, safePath);
-    if (!absPath.startsWith(__dirname) || !fs.existsSync(absPath) || fs.statSync(absPath).isDirectory()) {
+    const absPath = path.join(ROOT_DIR, safePath);
+    if (!absPath.startsWith(ROOT_DIR) || !fs.existsSync(absPath) || fs.statSync(absPath).isDirectory()) {
       res.writeHead(404);
       res.end("Not found");
       return;

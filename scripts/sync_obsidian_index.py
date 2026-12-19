@@ -9,10 +9,12 @@ import os
 import pathlib
 import re
 
-ROOT = pathlib.Path(os.environ.get("DAW2_VAULT_ROOT", "/home/dano/Escritorio/DAW2"))
-OUT_FILES = ROOT / "tracker_clases" / "files_index.js"
-OUT_QUIZ = ROOT / "tracker_clases" / "quiz_daw2_bank.js"
-OUT_ACTS = ROOT / "tracker_clases" / "activities_bank.js"
+VAULT_ROOT = pathlib.Path(os.environ.get("DAW2_VAULT_ROOT", "/home/dano/Escritorio/DAW2"))
+# Los archivos generados se escriben en src/js/ de ESTE repo (no en tracker_clases/ del vault).
+OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "src" / "js"
+OUT_FILES = OUT_DIR / "files_index.js"
+OUT_QUIZ = OUT_DIR / "quiz_daw2_bank.js"
+OUT_ACTS = OUT_DIR / "activities_bank.js"
 SKIP_DIRS = {"tracker_clases", "scripts", ".obsidian", ".git", "node_modules"}
 VALID_EXTS = {".md", ".pdf", ".svg", ".mp3", ".jpg", ".jpeg", ".png", ".webp"}
 
@@ -171,10 +173,10 @@ def scan():
     daw2_questions = []
     activity_packs = []
 
-    for path in sorted(ROOT.rglob("*")):
+    for path in sorted(VAULT_ROOT.rglob("*")):
         if not path.is_file():
             continue
-        rel = path.relative_to(ROOT)
+        rel = path.relative_to(VAULT_ROOT)
         if any(part in SKIP_DIRS or part.startswith(".") for part in rel.parts):
             continue
 

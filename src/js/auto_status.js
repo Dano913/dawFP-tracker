@@ -1,8 +1,8 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-16T19:18:54.972Z",
-  "lastRunAt": "2026-12-16T19:16:26.240Z",
-  "lastScanAt": "2026-12-16T19:18:54.919Z",
+  "generatedAt": "2026-12-19T17:04:45.417Z",
+  "lastRunAt": "2026-12-18T21:16:27.842Z",
+  "lastScanAt": "2026-12-18T21:18:57.831Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
@@ -41,11 +41,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 38,
       "localPdfCount": 11,
       "done": 38,
-      "detected": 0,
+      "detected": 2,
       "pending": 0,
       "ignored": 6,
       "errors": 0,
-      "upcoming": 22
+      "upcoming": 20
     },
     "cliente": {
       "name": "Entorno Cliente",
@@ -54,14 +54,14 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e102ecfe90be9bfae31",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 26,
+      "localMdCount": 27,
       "localPdfCount": 10,
-      "done": 25,
+      "done": 26,
       "detected": 1,
       "pending": 0,
       "ignored": 5,
       "errors": 0,
-      "upcoming": 15
+      "upcoming": 14
     },
     "despliegue": {
       "name": "Despliegue Web",
@@ -70,10 +70,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8e8a52d5550bd8d16f78",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 11,
+      "localMdCount": 12,
       "localPdfCount": 7,
-      "done": 11,
-      "detected": 1,
+      "done": 12,
+      "detected": 0,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
@@ -86,10 +86,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ef12ecfe90be9bfaebc",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 9,
+      "localMdCount": 10,
       "localPdfCount": 7,
-      "done": 9,
-      "detected": 1,
+      "done": 10,
+      "detected": 0,
       "pending": 0,
       "ignored": 1,
       "errors": 0,
@@ -102,10 +102,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8ff32ecfe90be9bfaef4",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 9,
+      "localMdCount": 10,
       "localPdfCount": 7,
-      "done": 9,
-      "detected": 1,
+      "done": 10,
+      "detected": 0,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
@@ -118,10 +118,10 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "promotionId": "67bd8f2252d5550bd8d16f94",
       "enabled": true,
       "rawEnabled": true,
-      "localMdCount": 13,
+      "localMdCount": 14,
       "localPdfCount": 10,
-      "done": 13,
-      "detected": 1,
+      "done": 14,
+      "detected": 0,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
@@ -137,11 +137,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 13,
       "localPdfCount": 7,
       "done": 13,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
-      "upcoming": 8
+      "upcoming": 7
     },
     "ipe": {
       "name": "IPE II",
@@ -153,14 +153,89 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 11,
       "localPdfCount": 6,
       "done": 11,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
-      "upcoming": 8
+      "upcoming": 7
     }
   },
   "items": [
+    {
+      "fileId": "1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc",
+      "subject": "servidor",
+      "date": "2026-12-18",
+      "campus": "Caja Mágica",
+      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-18T17:18:19.630Z"
+    },
+    {
+      "fileId": "1hFYlnFr0_FjAEpP98LbDj3ZgHUy7ZS0t",
+      "subject": "cliente",
+      "date": "2026-12-18",
+      "campus": "Caja Mágica",
+      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1hFYlnFr0_FjAEpP98LbDj3ZgHUy7ZS0t/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-18T17:18:45.091Z"
+    },
+    {
+      "fileId": "1-CvYHSySNlIyCN4ukZpcJ243VBi6F2-h",
+      "subject": "servidor",
+      "date": "2026-12-17",
+      "campus": "Caja Mágica",
+      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1-CvYHSySNlIyCN4ukZpcJ243VBi6F2-h/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-18T15:17:18.423Z"
+    },
+    {
+      "fileId": "1wkqy95E5X28AuhaerZlll9S_rIQktjp2",
+      "subject": "digitaliz",
+      "date": "2026-12-17",
+      "campus": "Caja Mágica",
+      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
+      "driveUrl": "https://drive.google.com/file/d/1wkqy95E5X28AuhaerZlll9S_rIQktjp2/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-18T15:18:43.313Z"
+    },
+    {
+      "fileId": "1NugtBeILbcE3ATa9bjqv-Pv5p85PfywE",
+      "subject": "ipe",
+      "date": "2026-12-17",
+      "campus": "Caja Mágica",
+      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
+      "driveUrl": "https://drive.google.com/file/d/1NugtBeILbcE3ATa9bjqv-Pv5p85PfywE/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-18T15:18:53.960Z"
+    },
     {
       "fileId": "1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r",
       "subject": "despliegue",
@@ -168,13 +243,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - Despliegue de aplicaciones web",
       "driveUrl": "https://drive.google.com/file/d/1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Despliegue/U2/U2C6DAW.md",
+      "audioPath": "Despliegue/U2/Audio/U2C6DAW.mp3",
+      "audioDurationSec": 470,
       "error": "",
-      "updatedAt": "2026-12-16T17:17:57.562Z"
+      "updatedAt": "2026-12-17T13:20:44.759Z"
     },
     {
       "fileId": "1eb0dUOn7cWTWnpohyJUQ3DrOOWoeRTGe",
@@ -183,13 +258,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [16-12-2026]  DAW 2.º Caja Mágica - 0179 Inglés profesional (GS)",
       "driveUrl": "https://drive.google.com/file/d/1eb0dUOn7cWTWnpohyJUQ3DrOOWoeRTGe/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Ingles/U2/U2C4ING.md",
+      "audioPath": "Ingles/U2/Audio/U2C4ING.mp3",
+      "audioDurationSec": 306,
       "error": "",
-      "updatedAt": "2026-12-16T19:18:30.488Z"
+      "updatedAt": "2026-12-17T13:40:10.602Z"
     },
     {
       "fileId": "1OwXTombq6z32fuMHEf9A9Xxu7kvw0EBm",
@@ -198,13 +273,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1OwXTombq6z32fuMHEf9A9Xxu7kvw0EBm/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C5EC.md",
+      "audioPath": "EntornoCliente/U7/Audio/U7C5EC.mp3",
+      "audioDurationSec": 342,
       "error": "",
-      "updatedAt": "2026-12-15T19:19:04.971Z"
+      "updatedAt": "2026-12-17T13:30:37.140Z"
     },
     {
       "fileId": "1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy",
@@ -213,13 +288,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C2DIW.md",
+      "audioPath": "Interfaces/U2/Audio/U2C2DIW.mp3",
+      "audioDurationSec": 353,
       "error": "",
-      "updatedAt": "2026-12-15T21:19:22.143Z"
+      "updatedAt": "2026-12-17T13:34:25.236Z"
     },
     {
       "fileId": "1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG",
@@ -228,13 +303,13 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "campus": "Caja Mágica",
       "title": "1. [15-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
       "driveUrl": "https://drive.google.com/file/d/1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG/view",
-      "status": "detected",
-      "unit": "",
-      "docPath": "",
-      "audioPath": "",
-      "audioDurationSec": 0,
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Sostenibilidad/U3/U3C1SOS.md",
+      "audioPath": "Sostenibilidad/U3/Audio/U3C1SOS.mp3",
+      "audioDurationSec": 379,
       "error": "",
-      "updatedAt": "2026-12-15T21:19:33.464Z"
+      "updatedAt": "2026-12-17T13:37:25.856Z"
     },
     {
       "fileId": "1zUBzyIBEqPS-oiZBB9l0Acv6eRTUtZTH",
@@ -2361,16 +2436,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "servidor",
-      "date": "2026-12-17",
-      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "servidor",
-      "date": "2026-12-18",
-      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "servidor",
       "date": "2026-12-21",
       "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
@@ -2468,11 +2533,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "servidor",
       "date": "2027-02-26",
       "title": "1. [26-02-2027]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
-    },
-    {
-      "subject": "cliente",
-      "date": "2026-12-18",
-      "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
     {
       "subject": "cliente",
@@ -2691,11 +2751,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "digitaliz",
-      "date": "2026-12-17",
-      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "digitaliz",
       "date": "2027-01-14",
       "title": "1. [14-01-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
     },
@@ -2728,11 +2783,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "digitaliz",
       "date": "2027-02-25",
       "title": "1. [25-02-2027]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo"
-    },
-    {
-      "subject": "ipe",
-      "date": "2026-12-17",
-      "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II"
     },
     {
       "subject": "ipe",

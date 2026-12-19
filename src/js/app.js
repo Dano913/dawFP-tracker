@@ -85,6 +85,84 @@
     { key: "practica", label: "💻 Práctica / Entrega" },
   ];
 
+  // Generated banks (quizzes/activities) are lazy-loaded on demand to keep the
+  // initial shell payload small; they are not part of index.html anymore.
+  const BANK_SETS = {
+    quizzes: [
+      { src: "src/js/quiz_daw2_bank.js", loaded: () => Array.isArray(window.TRACKER_QUIZ_DAW2) },
+      { src: "src/js/quiz_exalumno_bank.js", loaded: () => Array.isArray(window.TRACKER_QUIZ_EXALUMNO) },
+    ],
+    activities: [
+      { src: "src/js/activities_bank.js", loaded: () => Array.isArray(window.TRACKER_ACTIVITIES) },
+    ],
+  };
+  const TAB_BANKS = {
+    units: ["quizzes", "activities"],
+    vault: ["quizzes"],
+    quizzes: ["quizzes"],
+    activities: ["activities"],
+  };
+  const bankScriptLoads = new Map();
+  const bankLoadErrors = new Set();
+  const pendingBankNames = new Set();
+  let bankLoadScheduled = false;
+
+  function loadScriptOnce(src) {
+    if (!bankScriptLoads.has(src)) {
+      bankScriptLoads.set(src, new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+        document.head.appendChild(script);
+      }));
+    }
+    return bankScriptLoads.get(src);
+  }
+
+  function banksReady(names) {
+    return names.every((name) =>
+      bankLoadErrors.has(name) || (BANK_SETS[name] || []).every((spec) => spec.loaded())
+    );
+  }
+
+  function scheduleBanks(names) {
+    names.forEach((name) => pendingBankNames.add(name));
+    if (bankLoadScheduled) return;
+    const pending = [];
+    for (const name of pendingBankNames) {
+      if (bankLoadErrors.has(name) || banksReady([name])) continue;
+      for (const spec of BANK_SETS[name] || []) {
+        if (spec.loaded()) continue;
+        pending.push(
+          loadScriptOnce(spec.src).catch(() => {
+            bankLoadErrors.add(name);
+            showToast("No se pudieron cargar los bancos de tests. Recarga la página.");
+          })
+        );
+      }
+    }
+    pendingBankNames.clear();
+    if (!pending.length) return;
+    bankLoadScheduled = true;
+    Promise.all(pending).then(() => {
+      bankLoadScheduled = false;
+      renderAll();
+    });
+  }
+
+  function showTabBankLoading(tab) {
+    const targetIds = { quizzes: "quiz-root", activities: "activities-root", units: "units-grid", vault: "vault-tree" };
+    const root = document.getElementById(targetIds[tab] || "");
+    if (!root) return;
+    root.replaceChildren();
+    const msg = document.createElement("div");
+    msg.className = "empty-state";
+    msg.textContent = "Cargando banco de tests…";
+    root.appendChild(msg);
+  }
+
   // State persisted in localStorage
   // records[id] = { t, r, p, note, skipped, unit }
   // extras = [{ id, date, start, end, subject }]
@@ -625,6 +703,14 @@
     return sessions;
   }
 
+  function debounce(fn, wait = 150) {
+    let timer = null;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), wait);
+    };
+  }
+
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -680,19 +766,24 @@
   }
 
   // Render Today & Milestones Banner
+  function updateClockLabels(now) {
+    const dow = now.getDay();
+    const clockSub = document.getElementById("clock-subtitle");
+    if (clockSub) clockSub.textContent = `${DAYS_ES[dow]} ${pad2(now.getDate())} ${MONTHS_ES[now.getMonth()]} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    const wsSub = document.getElementById("workspace-subtitle");
+    if (wsSub && ui.tab === "today") {
+      wsSub.textContent = `${DAYS_FULL[dow]}, ${formatFullDate(toYMD(now))} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    }
+  }
+
   function renderTopBanner(now) {
     const todayYMD = toYMD(now);
     const dow = now.getDay();
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    const clockSub = document.getElementById("clock-subtitle");
-    if (clockSub) clockSub.textContent = `${DAYS_ES[dow]} ${pad2(now.getDate())} ${MONTHS_ES[now.getMonth()]} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    updateClockLabels(now);
     const wsSub = document.getElementById("workspace-subtitle");
-    if (wsSub) {
-      wsSub.textContent = ui.tab === "today"
-        ? `${DAYS_FULL[dow]}, ${formatFullDate(todayYMD)} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`
-        : "";
-    }
+    if (wsSub && ui.tab !== "today") wsSub.textContent = "";
 
     const todayCard = document.getElementById("today-card");
     todayCard.replaceChildren();
@@ -3652,6 +3743,12 @@
       ui.subject = key;
       renderAll();
     });
+    const requiredBanks = TAB_BANKS[ui.tab] || [];
+    if (requiredBanks.length && !banksReady(requiredBanks)) {
+      showTabBankLoading(ui.tab);
+      scheduleBanks(requiredBanks);
+      return;
+    }
     if (ui.tab === "sessions") {
       syncFilterControls();
       renderSessions(allSessions);
@@ -3951,9 +4048,10 @@
       window.TRACKER_AUTO_UI.triggerWatch(subj);
     });
 
+    const runSearchFilter = debounce(() => renderAll(), 150);
     document.getElementById("filter-search").addEventListener("input", (e) => {
       ui.search = e.target.value;
-      renderAll();
+      runSearchFilter();
     });
 
     // Collapsible Batch Drawer
@@ -4170,9 +4268,10 @@
       renderVaultDirectory();
     });
 
+    const runVaultSearch = debounce(() => renderVaultDirectory(), 150);
     document.getElementById("vault-search")?.addEventListener("input", (e) => {
       ui.vaultSearch = e.target.value;
-      renderVaultDirectory();
+      runVaultSearch();
     });
 
     // Custom Reminder Modal
@@ -4388,6 +4487,37 @@
     // Automatically link & mark completed auto-transcribed notes on load
     applyAutoTranscribedToSessions(generateSessions(new Date()), true);
   }
+  const TIME_BOUNDARY_MINUTES = new Set();
+  for (const slot of DATA.schedule || []) {
+    TIME_BOUNDARY_MINUTES.add(timeToMinutes(slot.start));
+    TIME_BOUNDARY_MINUTES.add(timeToMinutes(slot.end));
+  }
+  for (const sp of DATA.specialSessions || []) {
+    if (sp.start) TIME_BOUNDARY_MINUTES.add(timeToMinutes(sp.start));
+    if (sp.end) TIME_BOUNDARY_MINUTES.add(timeToMinutes(sp.end));
+  }
+  let lastClockTick = new Date();
+
+  function clockTick() {
+    const now = new Date();
+    const prev = lastClockTick;
+    lastClockTick = now;
+    updateClockLabels(now);
+    const dayChanged = toYMD(prev) !== toYMD(now);
+    let crossedBoundary = dayChanged;
+    if (!crossedBoundary) {
+      const prevMin = prev.getHours() * 60 + prev.getMinutes();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      for (const boundary of TIME_BOUNDARY_MINUTES) {
+        if (boundary > prevMin && boundary <= nowMin) {
+          crossedBoundary = true;
+          break;
+        }
+      }
+    }
+    if (crossedBoundary) renderAll(true);
+  }
+
   renderAll();
-  setInterval(() => renderAll(true), 60000);
+  setInterval(clockTick, 60000);
 })();

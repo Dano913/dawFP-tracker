@@ -68,14 +68,14 @@ assets/                  # imágenes, config y estado
 
 ### Archivos generados (commiteados a propósito)
 
-`src/js/files_index.js`, `src/js/quiz_daw2_bank.js`, `src/js/quiz_exalumno_bank.js`, `src/js/activities_bank.js`, `src/js/auto_status.js` y `assets/data/processed_classes.json` son **generados** por `sync_obsidian_index.py` y `auto_transcribe.mjs`, pero se commitean **a propósito**: la PWA es un sitio estático y los carga directamente desde GitHub Pages. `scripts/publicar.sh` los regenera antes de cada publicación para evitar drift con el vault de Obsidian.
+`src/js/files_index.js`, `src/js/quiz_daw2_bank.js`, `src/js/quiz_exalumno_bank.js`, `src/js/activities_bank.js`, `src/js/auto_status.js` y `assets/data/processed_classes.json` son **generados** por `sync_obsidian_index.py` y `auto_transcribe.mjs`, pero se commitean **a propósito**: la PWA es un sitio estático y los carga directamente desde GitHub Pages. Los bancos de preguntas y actividades se cargan **bajo demanda** al abrir las vistas que los usan (Unidades, Vault, Tests, Práctica). `scripts/publicar.sh` los regenera antes de cada publicación para evitar drift con el vault de Obsidian.
 
 ## Tests
 
 Tests de humo (sin dependencias, usan `node:test` de Node):
 
 ```
-node --test test/
+node --test test/smoke.test.mjs
 ```
 
 Validan la integridad de `data.js`, el índice del vault, los bancos de preguntas/actividades, los JSON de configuración/estado y que `index.html` no referencie scripts inexistentes.

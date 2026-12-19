@@ -131,3 +131,28 @@ test("index.html referencia solo scripts existentes", () => {
   }
   assert.deepEqual(missing, [], "scripts referenciados deben existir");
 });
+
+test("index.html no carga los bancos generados en el arranque", () => {
+  const html = readFileSync(path.join(ROOT, "index.html"), "utf8");
+  for (const rel of [
+    "src/js/quiz_daw2_bank.js",
+    "src/js/quiz_exalumno_bank.js",
+    "src/js/activities_bank.js",
+  ]) {
+    assert.ok(!html.includes(rel), `${rel} debe cargarse bajo demanda`);
+  }
+});
+
+test("sync_reader.html referencia solo recursos locales existentes", () => {
+  const html = readFileSync(path.join(ROOT, "sync_reader.html"), "utf8");
+  const re = /(?:src|href)="([^"]+)"/g;
+  let m;
+  const missing = [];
+  while ((m = re.exec(html)) !== null) {
+    const ref = m[1];
+    if (/^(https?:|#|data:)/.test(ref)) continue;
+    const rel = ref.split("?")[0];
+    if (!existsSync(path.join(ROOT, rel))) missing.push(ref);
+  }
+  assert.deepEqual(missing, [], "recursos locales referenciados deben existir");
+});

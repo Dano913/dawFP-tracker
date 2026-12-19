@@ -70,6 +70,17 @@ function readJson(p, fallback) {
   }
 }
 
+// Ruta del vault de Obsidian. Sobrescribible con la variable de entorno DAW2_VAULT_ROOT.
+const DEFAULT_VAULT_ROOT = process.env.DAW2_VAULT_ROOT || "/home/dano/Escritorio/DAW2";
+
+function loadConfig(fallback) {
+  const config = readJson(CONFIG_PATH, fallback);
+  if (config && process.env.DAW2_VAULT_ROOT) {
+    config.vaultRoot = process.env.DAW2_VAULT_ROOT;
+  }
+  return config;
+}
+
 function writeJson(p, data) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, JSON.stringify(data, null, 2) + "\n", "utf8");
@@ -1495,7 +1506,7 @@ function balanceAnswerDistribution(questions) {
 }
 
 function collectQuizSourceMaterial(config, { scope, subject, unit, classDoc }) {
-  const vaultRoot = path.resolve(config.vaultRoot || "/home/dano/Escritorio/DAW2");
+  const vaultRoot = path.resolve(config.vaultRoot || DEFAULT_VAULT_ROOT);
   const subjCfg = (config.subjects || {})[subject];
   if (!subjCfg) throw new Error(`Asignatura desconocida: ${subject}`);
   const folder = subjCfg.folder;
@@ -2635,7 +2646,7 @@ function startLocalServer(port = 4173) {
 
     if (reqUrl.pathname === "/api/auto-status" && req.method === "GET") {
       const state = readJson(STATE_PATH, { records: {}, upcoming: [] });
-      const config = readJson(CONFIG_PATH, { subjects: {} });
+      const config = loadConfig({ subjects: {} });
       const liveStatus = readWindowJsonJs(STATUS_JS_PATH, "TRACKER_AUTOTRANSCRIBE");
       const liveFiles = readWindowJsonJs(path.join(__dirname, "..", "src", "js", "files_index.js"), "TRACKER_FILES");
       const activeJob = currentJob
@@ -2668,7 +2679,7 @@ function startLocalServer(port = 4173) {
       for await (const chunk of req) body += chunk;
       try {
         const patch = JSON.parse(body || "{}");
-        const config = readJson(CONFIG_PATH, null);
+        const config = loadConfig(null);
         if (!config) throw new Error("auto_config.json no encontrado");
         if (patch.audio && typeof patch.audio === "object") {
           config.audio = {
@@ -2875,7 +2886,7 @@ function startLocalServer(port = 4173) {
       for await (const chunk of req) body += chunk;
       try {
         const parsed = JSON.parse(body || "{}");
-        const config = readJson(CONFIG_PATH, null);
+        const config = loadConfig(null);
         const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
         let marked = 0;
         if (parsed.fileId) {
@@ -3033,7 +3044,7 @@ function startLocalServer(port = 4173) {
         const chunks = [];
         for await (const chunk of req) chunks.push(chunk);
         const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
-        const config = readJson(CONFIG_PATH, null) || {};
+        const config = loadConfig(null) || {};
         const resNotes = extractRelevantNotesForQuestion(config, body?.q, 3200);
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify({ ok: true, ...resNotes }));
@@ -3061,7 +3072,7 @@ function startLocalServer(port = 4173) {
           return;
         }
 
-        const config = readJson(CONFIG_PATH, null) || {};
+        const config = loadConfig(null) || {};
         const guide = await generateMistakeGuideWithGemini(config, body);
         if (!body.force && Array.isArray(guides[qid]?.practiceExercises) && guides[qid].practiceExercises.length) {
           guide.practiceExercises = guides[qid].practiceExercises;
@@ -3096,7 +3107,7 @@ function startLocalServer(port = 4173) {
           return;
         }
 
-        const config = readJson(CONFIG_PATH, null) || {};
+        const config = loadConfig(null) || {};
         const { exercises, model } = await generateMistakeExercisesWithGemini(config, body);
         existing.practiceExercises = exercises;
         existing.exercisesModel = model;
@@ -3116,8 +3127,8 @@ function startLocalServer(port = 4173) {
     if (reqUrl.pathname === "/api/sync-reader" && req.method === "GET") {
       try {
         const rel = String(reqUrl.searchParams.get("doc") || "").replace(/^\/+/, "").trim();
-        const config = readJson(CONFIG_PATH, null);
-        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const config = loadConfig(null);
+        const vaultRoot = path.resolve(config?.vaultRoot || DEFAULT_VAULT_ROOT);
         const absDoc = path.resolve(vaultRoot, rel);
         if (!rel || !absDoc.startsWith(vaultRoot + path.sep) || !absDoc.toLowerCase().endsWith(".md") || !fs.existsSync(absDoc)) {
           res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
@@ -3180,8 +3191,8 @@ function startLocalServer(port = 4173) {
         const speakText = String(body.speakText || "").trim();
         const docWords = Array.isArray(body.docWords) ? body.docWords : [];
         const docHash = String(body.docHash || "");
-        const config = readJson(CONFIG_PATH, null);
-        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const config = loadConfig(null);
+        const vaultRoot = path.resolve(config?.vaultRoot || DEFAULT_VAULT_ROOT);
         const absDoc = path.resolve(vaultRoot, rel);
         if (!rel || !absDoc.startsWith(vaultRoot + path.sep) || !fs.existsSync(absDoc)) {
           throw new Error(`Documento no encontrado: ${rel}`);
@@ -3294,7 +3305,7 @@ function startLocalServer(port = 4173) {
         };
         try {
           const body = JSON.parse(raw || "{}");
-          const config = readJson(CONFIG_PATH, null);
+          const config = loadConfig(null);
           if (!config) throw new Error("auto_config.json no encontrado");
           const result = await generateQuizWithGemini(config, body, (line) => sendSse("log", { line }));
           sendSse("done", { ok: true, ...result });
@@ -3308,7 +3319,7 @@ function startLocalServer(port = 4173) {
       }
       try {
         const body = JSON.parse(raw || "{}");
-        const config = readJson(CONFIG_PATH, null);
+        const config = loadConfig(null);
         if (!config) throw new Error("auto_config.json no encontrado");
         const result = await generateQuizWithGemini(config, body);
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
@@ -3327,8 +3338,8 @@ function startLocalServer(port = 4173) {
       try {
         const body = JSON.parse(raw || "{}");
         const rel = String(body?.relPath || "").trim();
-        const config = readJson(CONFIG_PATH, null);
-        const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+        const config = loadConfig(null);
+        const vaultRoot = path.resolve(config?.vaultRoot || DEFAULT_VAULT_ROOT);
         const absFile = path.resolve(vaultRoot, rel);
         if (!rel || !absFile.startsWith(vaultRoot + path.sep) || !fs.existsSync(absFile)) {
           res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
@@ -3389,8 +3400,8 @@ function startLocalServer(port = 4173) {
         ".webp": "image/webp",
         ".pdf": "application/pdf",
       };
-      const config = readJson(CONFIG_PATH, null);
-      const vaultRoot = path.resolve(config?.vaultRoot || "/home/dano/Escritorio/DAW2");
+      const config = loadConfig(null);
+      const vaultRoot = path.resolve(config?.vaultRoot || DEFAULT_VAULT_ROOT);
       const rel = decodeURIComponent(reqUrl.pathname.slice("/vault/".length));
       const absFile = path.resolve(vaultRoot, rel);
       const ext = path.extname(absFile).toLowerCase();
@@ -3458,7 +3469,7 @@ function startLocalServer(port = 4173) {
 async function main() {
   loadDotEnv();
   const args = process.argv.slice(2);
-  const config = readJson(CONFIG_PATH, null);
+  const config = loadConfig(null);
   if (!config) throw new Error(`No se encontró ${CONFIG_PATH}`);
   const state = readJson(STATE_PATH, { version: 1, records: {}, upcoming: [] });
 

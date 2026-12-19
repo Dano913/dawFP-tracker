@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROFILE_DIR="/home/dano/.config/BraveSoftware/Brave-Prometeo"
+PROFILE_DIR="${DAW2_BRAVE_PROFILE_DIR:-/home/dano/.config/BraveSoftware/Brave-Prometeo}"
 SERVICE_NAME="daw2-brave-prometeo.service"
 
 mkdir -p "$PROFILE_DIR"

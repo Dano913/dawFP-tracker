@@ -5,10 +5,11 @@
 """
 import datetime
 import json
+import os
 import pathlib
 import re
 
-ROOT = pathlib.Path("/home/dano/Escritorio/DAW2")
+ROOT = pathlib.Path(os.environ.get("DAW2_VAULT_ROOT", "/home/dano/Escritorio/DAW2"))
 OUT_FILES = ROOT / "tracker_clases" / "files_index.js"
 OUT_QUIZ = ROOT / "tracker_clases" / "quiz_daw2_bank.js"
 OUT_ACTS = ROOT / "tracker_clases" / "activities_bank.js"

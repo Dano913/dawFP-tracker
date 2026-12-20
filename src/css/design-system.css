@@ -366,7 +366,7 @@ input[type="radio"] {
   text-overflow: ellipsis;
 }
 
-.sidebar-plus {
+.sidebar-theme-btn {
   width: 30px;
   height: 30px;
   display: inline-flex;
@@ -382,24 +382,16 @@ input[type="radio"] {
   transition: background var(--motion), border-color var(--motion), color var(--motion);
 }
 
-.sidebar-plus:hover,
-.sidebar-plus[aria-expanded="true"] {
+.sidebar-theme-btn:hover {
   background: var(--surface-2);
   border-color: var(--border-strong);
   color: var(--text);
 }
 
-.sidebar-brand .quick-add-wrap {
-  position: static;
-  flex: none;
-}
-
-.sidebar-brand .popover-menu {
-  top: calc(100% + 8px);
-  right: 0;
-  left: 0;
-  width: auto;
-  min-width: 0;
+.sidebar-theme-btn .theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sidebar-nav,

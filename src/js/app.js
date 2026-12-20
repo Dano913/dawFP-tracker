@@ -32,6 +32,7 @@
     check: "m5 12 4 4L19 6",
     close: "m6 6 12 12M18 6 6 18",
     theme: "M12 3a9 9 0 1 0 9 9c0-1-.2-2-.5-3A7 7 0 0 1 12 3Z",
+    sun: "M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.42-1.42M4.92 19.08l1.42-1.42m11.32 0 1.42 1.42M4.92 4.92l1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
     more: "M5 12h.01M12 12h.01M19 12h.01",
   };
 
@@ -61,10 +62,14 @@
     document.documentElement.dataset.theme = next;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", next === "light" ? "#f4f6f9" : "#0b0e14");
-    const label = document.querySelector("#btn-theme-toggle .theme-label");
-    if (label) label.textContent = next === "light" ? "Tema oscuro" : "Tema claro";
-    const icon = document.querySelector("#btn-theme-toggle .popover-ico");
-    if (icon) icon.innerHTML = iconSvg(next === "light" ? "theme" : "theme", 16);
+    const btn = document.getElementById("btn-theme-toggle");
+    if (btn) {
+      const label = next === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      const icon = btn.querySelector(".theme-icon");
+      if (icon) icon.innerHTML = iconSvg(next === "light" ? "theme" : "sun", 18);
+    }
   }
 
   function toggleTheme() {
@@ -3801,13 +3806,6 @@
     renderOfficialExams(now);
   }
 
-  function applyCompactMode() {
-    const on = Boolean(state.prefs?.compact);
-    document.body.classList.toggle("compact", on);
-    const btn = document.getElementById("btn-compact");
-    if (btn) btn.classList.toggle("is-active-toggle", on);
-  }
-
   function syncTabs() {
     const areaKey = TAB_TO_AREA[ui.tab] || "today";
     areaLastTab[areaKey] = ui.tab;
@@ -3919,7 +3917,6 @@
     const now = new Date();
     const allSessions = generateSessions(now);
     if (!fromClock) saveNavState();
-    applyCompactMode();
     syncTabs();
     renderTopBanner(now);
     renderKPIs(allSessions);
@@ -4097,7 +4094,6 @@
         }
       });
     };
-    bindPopover("btn-quick-add", "menu-quick-add");
     bindPopover("btn-tools-menu", "menu-tools");
     bindPopover("btn-filters-popover", "filter-popover-panel");
     bindPopover("btn-vault-filters", "vault-filter-popover");
@@ -4148,7 +4144,6 @@
           { icon: "sync", label: "Re-sincronizar carpetas DAW2", action: () => document.getElementById("btn-resync-vault")?.click() },
           { icon: "file", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
           { icon: "file", label: "Copiar script Máster (copiaMASTER.js)", action: () => document.getElementById("btn-copy-master")?.click() },
-          { icon: "compact", label: "Alternar modo compacto", action: () => document.getElementById("btn-compact")?.click() },
           { icon: "theme", label: "Cambiar tema claro / oscuro", action: () => document.getElementById("btn-theme-toggle")?.click() },
           { icon: "file", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
         ]);
@@ -4517,16 +4512,6 @@
       renderAll();
     });
 
-    // Compact Mode toggle
-    const toggleCompact = () => {
-      closePopovers();
-      state.prefs = { ...(state.prefs || {}), compact: !state.prefs?.compact };
-      saveState();
-      applyCompactMode();
-      showToast(state.prefs.compact ? "Modo compacto activado" : "Modo normal activado");
-    };
-    document.getElementById("btn-compact").addEventListener("click", toggleCompact);
-
     const themeBtn = document.getElementById("btn-theme-toggle");
     if (themeBtn) {
       themeBtn.addEventListener("click", () => {
@@ -4573,8 +4558,6 @@
         ui.tab = areaLastTab[areaKey] || AREAS[areaKey].tabs[0].id;
         syncTabs();
         renderAll();
-      } else if (e.key.toLowerCase() === "c") {
-        toggleCompact();
       } else if (e.key.toLowerCase() === "f") {
         copyScript(DATA.copyScripts.fp, "FP (copiaFP.js)");
       } else if (e.key.toLowerCase() === "m") {

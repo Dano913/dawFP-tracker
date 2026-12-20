@@ -20,23 +20,23 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="src/css/base.css?v=75" />
-  <link rel="stylesheet" href="src/css/views.css?v=75" />
-  <link rel="stylesheet" href="src/css/quiz.css?v=75" />
-  <link rel="stylesheet" href="src/css/activities.css?v=75" />
-  <link rel="stylesheet" href="src/css/auto.css?v=75" />
-  <link rel="stylesheet" href="src/css/layout.css?v=75" />
-  <link rel="stylesheet" href="src/css/components.css?v=75" />
-  <link rel="stylesheet" href="src/css/design-system.css?v=75" />
+  <link rel="stylesheet" href="src/css/base.css?v=76" />
+  <link rel="stylesheet" href="src/css/views.css?v=76" />
+  <link rel="stylesheet" href="src/css/quiz.css?v=76" />
+  <link rel="stylesheet" href="src/css/activities.css?v=76" />
+  <link rel="stylesheet" href="src/css/auto.css?v=76" />
+  <link rel="stylesheet" href="src/css/layout.css?v=76" />
+  <link rel="stylesheet" href="src/css/components.css?v=76" />
+  <link rel="stylesheet" href="src/css/design-system.css?v=76" />
   <script src="data.js?v=63" defer></script>
   <script src="src/js/files_index.js?v=59" defer></script>
   <script src="src/js/auto_status.js?v=59" defer></script>
   <script src="src/js/sync.js?v=59" defer></script>
-  <script src="src/js/auto_ui.js?v=75" defer></script>
+  <script src="src/js/auto_ui.js?v=76" defer></script>
   <script src="src/js/sync_reader.js?v=59" defer></script>
-  <script src="src/js/quiz.js?v=75" defer></script>
-  <script src="src/js/activities.js?v=75" defer></script>
-  <script src="src/js/app.js?v=75" defer></script>
+  <script src="src/js/quiz.js?v=76" defer></script>
+  <script src="src/js/activities.js?v=76" defer></script>
+  <script src="src/js/app.js?v=76" defer></script>
 </head>
 <body>
   <div class="app-layout">
@@ -52,19 +52,11 @@
             <div class="brand-sub">Espacio de estudio</div>
           </div>
 
-          <div class="quick-add-wrap">
-            <button type="button" class="sidebar-plus" id="btn-quick-add" aria-haspopup="true" aria-expanded="false" aria-label="Nuevo" title="Nuevo (N)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-            <div class="popover-menu hidden" id="menu-quick-add" role="menu">
-              <button type="button" class="popover-item" id="btn-add-extra" role="menuitem">
-                <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg></span><span>Clase extra / tutoría</span>
-              </button>
-              <button type="button" class="popover-item" id="btn-catchup" role="menuitem">
-                <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span>Ponerse al día (rango)</span>
-              </button>
-            </div>
-          </div>
+          <button type="button" class="sidebar-theme-btn" id="btn-theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">
+            <span class="theme-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.42-1.42M4.92 19.08l1.42-1.42m11.32 0 1.42 1.42M4.92 4.92l1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+            </span>
+          </button>
         </div>
 
         <nav class="sidebar-nav" id="sidebar-nav" aria-label="Áreas">
@@ -110,6 +102,13 @@
             <span class="nav-lbl">Herramientas</span>
           </button>
           <div class="popover-menu popover-up hidden" id="menu-tools" role="menu">
+            <button type="button" class="popover-item" id="btn-add-extra" role="menuitem">
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg></span><span>Clase extra / tutoría</span>
+            </button>
+            <button type="button" class="popover-item" id="btn-catchup" role="menuitem">
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span>Ponerse al día (rango)</span>
+            </button>
+            <div class="popover-sep"></div>
             <button type="button" class="popover-item" id="btn-resync-vault" role="menuitem">
               <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><span>Re-sincronizar carpetas DAW2</span>
             </button>
@@ -124,16 +123,11 @@
             <button type="button" class="popover-item" id="btn-shortcuts" role="menuitem">
               <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h2m4 0h2m-8 4h8"/></svg></span><span>Atajos de teclado</span>
             </button>
-            <button type="button" class="popover-item" id="btn-theme-toggle" role="menuitem">
-              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-1-.2-2-.5-3A7 7 0 0 1 12 3Z"/></svg></span><span class="theme-label">Tema claro</span>
-            </button>
           </div>
         </div>
 
-        <button type="button" class="nav-util" id="btn-compact" title="Modo compacto (C)">
-          <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h16M4 20h16"/></svg></span>
-          <span class="nav-lbl">Modo compacto</span>
-        </button>
+        <!-- Nodo heredado oculto: compatibilidad con JS cacheado -->
+        <button type="button" id="btn-compact" hidden aria-hidden="true"></button>
       </div>
     </aside>
 
@@ -840,7 +834,6 @@
         <div><kbd>1</kbd> – <kbd>4</kbd><span>Cambiar de área (Hoy, Estudio, Agenda, Entrenar)</span></div>
         <div><kbd>A</kbd><span>Abrir configuración de Prometeo Auto</span></div>
         <div><kbd>F</kbd> / <kbd>M</kbd><span>Copiar script Transcribir FP / Máster</span></div>
-        <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
         <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>
         <div><kbd>Esc</kbd><span>Cerrar ventana o menú abierto</span></div>
       </div>

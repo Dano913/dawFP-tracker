@@ -62,8 +62,9 @@
     document.documentElement.dataset.theme = next;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", next === "light" ? "#f4f6f9" : "#0b0e14");
-    const btn = document.getElementById("btn-theme-toggle");
-    if (btn) {
+    for (const id of ["btn-theme-toggle", "btn-mobile-theme"]) {
+      const btn = document.getElementById(id);
+      if (!btn) continue;
       const label = next === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
       btn.title = label;
       btn.setAttribute("aria-label", label);
@@ -4144,7 +4145,6 @@
           { icon: "sync", label: "Re-sincronizar carpetas DAW2", action: () => document.getElementById("btn-resync-vault")?.click() },
           { icon: "file", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
           { icon: "file", label: "Copiar script Máster (copiaMASTER.js)", action: () => document.getElementById("btn-copy-master")?.click() },
-          { icon: "theme", label: "Cambiar tema claro / oscuro", action: () => document.getElementById("btn-theme-toggle")?.click() },
           { icon: "file", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
         ]);
       });
@@ -4512,12 +4512,14 @@
       renderAll();
     });
 
-    const themeBtn = document.getElementById("btn-theme-toggle");
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        closePopovers();
-        toggleTheme();
-      });
+    for (const id of ["btn-theme-toggle", "btn-mobile-theme"]) {
+      const themeBtn = document.getElementById(id);
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          closePopovers();
+          toggleTheme();
+        });
+      }
     }
 
     // Shortcuts Help Modal

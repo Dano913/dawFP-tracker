@@ -388,7 +388,8 @@ input[type="radio"] {
   color: var(--text);
 }
 
-.sidebar-theme-btn .theme-icon {
+.sidebar-theme-btn .theme-icon,
+.icon-pill .theme-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;

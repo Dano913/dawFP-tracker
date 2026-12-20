@@ -26,14 +26,14 @@
 }
 
 .btn-primary {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.38);
-  color: #bae6fd;
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 38%, transparent);
+  color: var(--cyan);
 }
 
 .btn-primary:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: color-mix(in srgb, var(--cyan) 22%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
 }
 
 .btn-emerald {
@@ -48,23 +48,23 @@
 }
 
 .btn-violet {
-  background: rgba(167, 139, 250, 0.13);
-  border-color: rgba(167, 139, 250, 0.36);
-  color: #ddd6fe;
+  background: color-mix(in srgb, var(--violet) 13%, transparent);
+  border-color: color-mix(in srgb, var(--violet) 36%, transparent);
+  color: var(--text);
 }
 
 .btn-violet:hover {
-  background: rgba(167, 139, 250, 0.22);
+  background: color-mix(in srgb, var(--violet) 22%, transparent);
 }
 
 .btn-cyan {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.34);
-  color: #7dd3fc;
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 34%, transparent);
+  color: var(--text);
 }
 
 .btn-cyan:hover {
-  background: rgba(56, 189, 248, 0.2);
+  background: color-mix(in srgb, var(--cyan) 20%, transparent);
 }
 
 .btn-ghost {
@@ -80,9 +80,9 @@
 }
 
 .btn-ghost.is-active-filter {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #bae6fd;
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+  color: var(--cyan);
 }
 
 .btn-sm {
@@ -129,9 +129,9 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.22));
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #e0f2fe;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cyan) 22%, transparent), color-mix(in srgb, var(--violet) 22%, transparent));
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+  color: var(--cyan);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -254,9 +254,9 @@
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.18);
-  color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -439,8 +439,8 @@
   flex-wrap: wrap;
   padding: 12px 16px;
   margin-bottom: 16px;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
   border-radius: 12px;
 }
 
@@ -614,8 +614,8 @@
   font-weight: 700;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.22);
-  color: #7dd3fc;
+  background: color-mix(in srgb, var(--cyan) 22%, transparent);
+  color: var(--text);
 }
 
 .controls-right {
@@ -654,7 +654,7 @@
 
 .search-input:focus {
   outline: none;
-  border-color: rgba(56, 189, 248, 0.5);
+  border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
   background: var(--surface-2);
 }
 
@@ -697,7 +697,7 @@
   padding: 0 4px;
   border-radius: 999px;
   background: var(--cyan);
-  color: #082f49;
+  color: var(--on-accent);
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -757,9 +757,9 @@
 }
 
 .fp-pill.active {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #bae6fd;
+  background: color-mix(in srgb, var(--cyan) 16%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  color: var(--cyan);
   font-weight: 600;
 }
 
@@ -841,16 +841,16 @@
   gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.1);
-  color: #bae6fd;
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  color: var(--cyan);
   font-size: 0.73rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .active-ftag:hover {
-  background: rgba(56, 189, 248, 0.18);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
 }
 
 .ftag-x {
@@ -1272,7 +1272,7 @@ select option {
     padding: 0 4px;
     border-radius: 999px;
     background: var(--cyan);
-    color: #082f49;
+    color: var(--on-accent);
     font-size: 0.62rem;
     font-weight: 800;
     display: inline-flex;

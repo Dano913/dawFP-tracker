@@ -128,10 +128,10 @@
 }
 
 .badge-ok { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
-.badge-new { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.5); }
+.badge-new { background: color-mix(in srgb, var(--cyan) 18%, transparent); color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 50%, transparent); }
 .badge-warn { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
 .badge-err { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.4); }
-.badge-unit { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.4); }
+.badge-unit { background: color-mix(in srgb, var(--violet) 16%, transparent); color: var(--violet); border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent); }
 .badge-dim { background: var(--surface-3); color: var(--text-muted); border: 1px solid var(--border); }
 
 .auto-up-row {
@@ -164,9 +164,9 @@
 }
 
 .auto-inline-pill.is-apply {
-  background: rgba(167, 139, 250, 0.18);
-  color: #ddd6fe;
-  border-color: rgba(167, 139, 250, 0.55);
+  background: color-mix(in srgb, var(--violet) 18%, transparent);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--violet) 55%, transparent);
 }
 
 .auto-inline-pill.is-synced {
@@ -176,9 +176,9 @@
 }
 
 .auto-inline-pill.is-new {
-  background: rgba(56, 189, 248, 0.18);
-  color: #7dd3fc;
-  border-color: rgba(56, 189, 248, 0.55);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
   font-weight: 700;
 }
 
@@ -212,8 +212,8 @@
 }
 
 .auto-queue-banner {
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -263,12 +263,12 @@
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
-  background: rgba(56, 189, 248, 0.22);
-  color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: color-mix(in srgb, var(--cyan) 22%, transparent);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--cyan) 50%, transparent);
 }
 
 .auto-queue-group + .auto-queue-group {
   padding-top: 10px;
-  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  border-top: 1px solid color-mix(in srgb, var(--cyan) 20%, transparent);
 }

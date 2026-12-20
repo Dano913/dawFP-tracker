@@ -31,9 +31,9 @@
 }
 
 .btn-primary {
-  background: #0c4a6e;
+  background: var(--surface-2);
   border-color: var(--cyan);
-  color: #e0f2fe;
+  color: var(--cyan);
 }
 
 .btn-primary:hover {
@@ -51,9 +51,9 @@
 }
 
 .btn-violet {
-  background: #231842;
+  background: var(--surface-2);
   border-color: var(--violet);
-  color: #ede9fe;
+  color: var(--text);
 }
 
 .btn-violet:hover {
@@ -215,7 +215,7 @@
 
 .kpi-card.active {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 35%, transparent);
 }
 
 .kpi-title {
@@ -403,7 +403,7 @@
   border-radius: 999px;
   background: #1e293b;
   color: var(--cyan);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
 }
 
 .week-stats {
@@ -685,9 +685,9 @@
 }
 
 .phase-btn.done-r {
-  background: #231842;
+  background: var(--surface-2);
   border-color: var(--violet);
-  color: #e9d5ff;
+  color: var(--text);
 }
 
 .phase-btn.done-p {
@@ -987,7 +987,7 @@
   position: fixed;
   bottom: 22px;
   right: 22px;
-  background: #0c4a6e;
+  background: var(--surface-2);
   border: 1px solid var(--cyan);
   color: #f0f9ff;
   padding: 10px 16px;
@@ -1076,7 +1076,7 @@
 }
 
 .wbar-fill-r {
-  background: rgba(167, 139, 250, 0.45);
+  background: color-mix(in srgb, var(--violet) 45%, transparent);
   width: 100%;
 }
 
@@ -1154,9 +1154,9 @@
 }
 
 .cal-mchip.active {
-  background: #0c4a6e;
+  background: var(--surface-2);
   border-color: var(--cyan);
-  color: #e0f2fe;
+  color: var(--cyan);
 }
 
 .cal-legend {
@@ -1216,7 +1216,7 @@
 
 .cal-day.is-today {
   border-color: var(--cyan);
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 50%, transparent);
 }
 
 .cal-day.is-selected {
@@ -1395,9 +1395,9 @@ body.compact .phase-btn {
 }
 
 .btn.is-active-toggle {
-  background: #0c4a6e;
+  background: var(--surface-2);
   border-color: var(--cyan);
-  color: #e0f2fe;
+  color: var(--cyan);
 }
 
 @media (max-width: 1080px) {
@@ -1406,26 +1406,26 @@ body.compact .phase-btn {
 
 /* Obsidian Links (Session rows, Calendar & Unit cards) */
 .icon-btn.obsidian {
-  background: #231842;
-  border-color: #a78bfa;
-  color: #ede9fe;
+  background: var(--surface-2);
+  border-color: var(--violet);
+  color: var(--text);
 }
 
 .icon-btn.obsidian:hover {
   background: #332063;
-  border-color: #c4b5fd;
+  border-color: var(--text);
   color: #ffffff;
 }
 
 .icon-btn.obsidian-new {
   background: rgba(35, 24, 66, 0.45);
   border: 1px dashed #8b5cf6;
-  color: #c4b5fd;
+  color: var(--text);
   font-size: 0.78rem;
 }
 
 .icon-btn.obsidian-new:hover {
-  background: #231842;
+  background: var(--surface-2);
   border-style: solid;
   color: #ffffff;
 }
@@ -1437,8 +1437,8 @@ body.compact .phase-btn {
 
 .icon-btn.obsidian-unset:hover {
   opacity: 1;
-  border-color: #a78bfa;
-  color: #ede9fe;
+  border-color: var(--violet);
+  color: var(--text);
 }
 
 .unit-docs-row {
@@ -1458,26 +1458,26 @@ body.compact .phase-btn {
   font-weight: 700;
   border: 1px solid #6d28d9;
   background: #1f163b;
-  color: #ddd6fe;
+  color: var(--text);
   text-decoration: none;
   transition: background 0.12s, border-color 0.12s;
 }
 
 .unit-doc-link:hover {
   background: #2e1f59;
-  border-color: #a78bfa;
+  border-color: var(--violet);
   color: #ffffff;
 }
 
 .unit-doc-link.is-pdf {
   border-color: #0369a1;
   background: #0c263b;
-  color: #bae6fd;
+  color: var(--cyan);
 }
 
 .unit-doc-link.is-pdf:hover {
-  background: #0c4a6e;
-  border-color: #38bdf8;
+  background: var(--surface-2);
+  border-color: var(--cyan);
   color: #ffffff;
 }
 
@@ -1552,9 +1552,9 @@ body.compact .phase-btn {
 
 .pass-btn.lvl-2 {
   border-style: solid;
-  border-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.16);
-  color: #bae6fd;
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 16%, transparent);
+  color: var(--cyan);
 }
 
 .pass-btn.lvl-3 {

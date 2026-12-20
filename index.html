@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#0a0a0a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/images/daw-w3d-192.png" type="image/png" sizes="192x192" />
@@ -16,30 +16,30 @@
         var light = saved === "light";
         document.documentElement.dataset.theme = light ? "light" : "dark";
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", light ? "#f4f6f9" : "#0b0e14");
+        if (meta) meta.setAttribute("content", light ? "#f5f0e6" : "#0a0a0a");
       } catch (e) {}
     })();
     document.documentElement.classList.add("fx");
   </script>
-  <link rel="stylesheet" href="src/css/base.css?v=79" />
-  <link rel="stylesheet" href="src/css/views.css?v=79" />
-  <link rel="stylesheet" href="src/css/quiz.css?v=79" />
-  <link rel="stylesheet" href="src/css/activities.css?v=79" />
-  <link rel="stylesheet" href="src/css/auto.css?v=79" />
-  <link rel="stylesheet" href="src/css/layout.css?v=79" />
-  <link rel="stylesheet" href="src/css/components.css?v=79" />
-  <link rel="stylesheet" href="src/css/design-system.css?v=79" />
-  <link rel="stylesheet" href="src/css/effects.css?v=80" />
+  <link rel="stylesheet" href="src/css/base.css?v=81" />
+  <link rel="stylesheet" href="src/css/views.css?v=81" />
+  <link rel="stylesheet" href="src/css/quiz.css?v=81" />
+  <link rel="stylesheet" href="src/css/activities.css?v=81" />
+  <link rel="stylesheet" href="src/css/auto.css?v=81" />
+  <link rel="stylesheet" href="src/css/layout.css?v=81" />
+  <link rel="stylesheet" href="src/css/components.css?v=81" />
+  <link rel="stylesheet" href="src/css/design-system.css?v=81" />
+  <link rel="stylesheet" href="src/css/effects.css?v=81" />
   <script src="data.js?v=63" defer></script>
   <script src="src/js/files_index.js?v=59" defer></script>
   <script src="src/js/auto_status.js?v=59" defer></script>
   <script src="src/js/sync.js?v=59" defer></script>
-  <script src="src/js/auto_ui.js?v=79" defer></script>
+  <script src="src/js/auto_ui.js?v=81" defer></script>
   <script src="src/js/sync_reader.js?v=59" defer></script>
-  <script src="src/js/quiz.js?v=79" defer></script>
-  <script src="src/js/activities.js?v=79" defer></script>
-  <script src="src/js/app.js?v=79" defer></script>
-  <script src="src/js/effects.js?v=80" defer></script>
+  <script src="src/js/quiz.js?v=81" defer></script>
+  <script src="src/js/activities.js?v=81" defer></script>
+  <script src="src/js/app.js?v=81" defer></script>
+  <script src="src/js/effects.js?v=81" defer></script>
 </head>
 <body>
   <div class="app-layout">
@@ -742,7 +742,7 @@
       <p id="sync-status-info" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;"></p>
 
       <div class="sync-pair-box">
-        <label for="sync-pair-input" style="font-size:0.8rem;font-weight:700;color:#bae6fd;">📱 ¿Configurando en el móvil Android? Pega tu clave de enlace:</label>
+        <label for="sync-pair-input" style="font-size:0.8rem;font-weight:700;color:var(--cyan);">📱 ¿Configurando en el móvil Android? Pega tu clave de enlace:</label>
         <div style="display:flex;gap:8px;margin-top:6px;">
           <input type="text" id="sync-pair-input" class="filter-input" placeholder="DAW2SYNC:..." />
           <button type="button" class="btn btn-sm btn-cyan" id="btn-sync-apply-pair">Conectar</button>

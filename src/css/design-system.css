@@ -304,7 +304,7 @@ input[type="radio"] {
 
 .sidebar {
   padding: 23px 15px 16px;
-  background: #0e121a;
+  background: #0a0a0a;
   background: color-mix(in srgb, var(--surface) 62%, var(--bg));
   border-right: 1px solid var(--border);
 }
@@ -2254,7 +2254,7 @@ input[type="radio"] {
    ========================================================================== */
 
 [data-theme="light"] .sidebar {
-  background: #f7f9fc;
+  background: #f5f0e6;
   background: color-mix(in srgb, var(--surface) 62%, var(--bg));
 }
 

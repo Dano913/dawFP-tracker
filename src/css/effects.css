@@ -1,109 +1,22 @@
 /* dawFP-tracker · effects
-   Capa incremental de "glassmorphism + scroll suave" sobre el design-system.
-   Se carga en último lugar. No añade dependencias y respeta prefers-reduced-motion.
+   Capa incremental de motion (scroll suave + micro-interacciones) sobre el design-system.
+   Acabado plano/minimalista: sin glassmorphism. Se carga en último lugar.
+   No añade dependencias y respeta prefers-reduced-motion.
 
-   1. Ambient: blobs de gradiente fijos detrás del contenido (para que el cristal tenga qué refractar).
-   2. Glass: superficies translúcidas con backdrop-filter.
-   3. Motion: revelados al hacer scroll, entrada de vistas, barra de progreso y micro-interacciones.
+   1. Revelados al hacer scroll.
+   2. Entrada suave al cambiar de vista.
+   3. Barra de progreso de scroll.
+   4. Micro-interacciones (elevación de tarjetas, anillo activo).
 */
 
 :root {
   --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --fx-blur: 14px;
 }
 
 /* ==========================================================================
-   1. Ambient (fondo fijo tras el contenido)
+   1. Revelado al hacer scroll (activado por effects.js con la clase .fx en <html>)
    ========================================================================== */
 
-body {
-  background: var(--bg);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(1100px 620px at 10% -8%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 62%),
-    radial-gradient(950px 600px at 96% 6%, color-mix(in srgb, var(--violet) 13%, transparent), transparent 60%),
-    radial-gradient(880px 640px at 55% 112%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 64%);
-}
-
-[data-theme="light"] body::before {
-  background:
-    radial-gradient(1100px 620px at 10% -8%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 62%),
-    radial-gradient(950px 600px at 96% 6%, color-mix(in srgb, var(--violet) 10%, transparent), transparent 60%),
-    radial-gradient(880px 640px at 55% 112%, color-mix(in srgb, var(--cyan) 7%, transparent), transparent 64%);
-}
-
-.app-layout {
-  position: relative;
-  z-index: 1;
-  background: transparent;
-}
-
-/* ==========================================================================
-   2. Glass surfaces
-   ========================================================================== */
-
-/* Barras persistentes: translúcidos medios */
-.sidebar,
-.mobile-topbar,
-.mobile-bottomnav {
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--fx-blur)) saturate(1.4);
-  border-color: color-mix(in srgb, var(--border-strong) 40%, transparent);
-}
-
-/* Tarjetas del dashboard: translúcidos ligeros */
-.today-hero,
-.today-panel,
-.today-stat,
-.quick-tile {
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-  -webkit-backdrop-filter: blur(calc(var(--fx-blur) - 2px)) saturate(1.35);
-  backdrop-filter: blur(calc(var(--fx-blur) - 2px)) saturate(1.35);
-  border-color: color-mix(in srgb, var(--border-strong) 36%, transparent);
-}
-
-/* Modales y popovers: más opacos por legibilidad */
-.modal,
-.popover-menu,
-.filter-popover {
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(1.5);
-  backdrop-filter: blur(var(--fx-blur)) saturate(1.5);
-  border-color: color-mix(in srgb, var(--border-strong) 55%, transparent);
-}
-
-[data-theme="light"] .sidebar,
-[data-theme="light"] .mobile-topbar,
-[data-theme="light"] .mobile-bottomnav {
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
-}
-
-[data-theme="light"] .today-hero,
-[data-theme="light"] .today-panel,
-[data-theme="light"] .today-stat,
-[data-theme="light"] .quick-tile {
-  background: color-mix(in srgb, var(--surface) 66%, transparent);
-}
-
-[data-theme="light"] .modal,
-[data-theme="light"] .popover-menu,
-[data-theme="light"] .filter-popover {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-}
-
-/* ==========================================================================
-   3. Motion: revelado, entrada de vistas, progreso y micro-interacciones
-   ========================================================================== */
-
-/* Revelado al hacer scroll (activado por effects.js con la clase .fx en <html>) */
 html.fx .reveal {
   opacity: 0;
   transform: translateY(18px);
@@ -117,7 +30,10 @@ html.fx .reveal.in {
   transform: none;
 }
 
-/* Entrada suave al cambiar de vista */
+/* ==========================================================================
+   2. Entrada suave al cambiar de vista
+   ========================================================================== */
+
 .view-section {
   animation: fx-view-in 0.4s var(--fx-ease);
 }
@@ -133,7 +49,10 @@ html.fx .reveal.in {
   }
 }
 
-/* Barra de progreso de scroll (firma de sitios "smooth"; CSS scroll-driven, sin JS) */
+/* ==========================================================================
+   3. Barra de progreso de scroll (CSS scroll-driven, sin JS)
+   ========================================================================== */
+
 body::after {
   content: "";
   position: fixed;
@@ -156,7 +75,10 @@ body::after {
   }
 }
 
-/* Micro-interacciones: elevación suave de tarjetas interactivas */
+/* ==========================================================================
+   4. Micro-interacciones
+   ========================================================================== */
+
 .quick-tile,
 .today-stat {
   transition:
@@ -169,7 +91,7 @@ body::after {
 .quick-tile:hover,
 .today-stat:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow);
 }
 
@@ -179,7 +101,6 @@ body::after {
   transition-duration: 0.08s;
 }
 
-/* Resplandor suave tras el elemento activo de navegación */
 .nav-item.active {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 14%, transparent);
 }

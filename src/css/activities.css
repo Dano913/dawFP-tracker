@@ -154,13 +154,13 @@
 
 .act-match-item:hover:not(:disabled) {
   border-color: var(--cyan);
-  background: #0f1e2e;
+  background: var(--surface-2);
 }
 
 .act-match-item.is-sel {
   border-color: var(--cyan);
-  background: #0c2d42;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 30%, transparent);
 }
 
 .act-match-item.is-matched {
@@ -250,8 +250,8 @@
   margin: 0 3px;
   border-radius: 7px;
   border: 2px dashed var(--cyan);
-  background: rgba(56, 189, 248, 0.1);
-  color: #7dd3fc;
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  color: var(--text);
   font-family: 'DejaVu Sans Mono', monospace;
   font-size: 0.88rem;
   font-weight: 800;
@@ -260,8 +260,8 @@
 
 .act-blank-slot.is-filled {
   border-style: solid;
-  background: #0c2d42;
-  color: #e0f2fe;
+  background: var(--surface-2);
+  color: var(--cyan);
 }
 
 .act-blank-slot.is-correct {
@@ -301,7 +301,7 @@
 
 .act-bank-chip:hover:not(:disabled) {
   border-color: var(--cyan);
-  background: #0c2d42;
+  background: var(--surface-2);
 }
 
 .act-bank-chip.is-used {
@@ -334,8 +334,8 @@
   padding: 5px 10px;
   border-radius: 7px;
   border: 1px solid var(--cyan);
-  background: #0c2d42;
-  color: #e0f2fe;
+  background: var(--surface-2);
+  color: var(--cyan);
   font-family: 'DejaVu Sans Mono', monospace;
   font-size: 0.84rem;
   font-weight: 800;
@@ -427,7 +427,7 @@
 }
 
 .act-bug-line:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.14);
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
 }
 
 .act-bug-line.is-bug {

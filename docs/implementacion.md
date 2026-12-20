@@ -1,4 +1,4 @@
-# DAW Tracker — Guía de implementación
+# Prometeo — Guía de implementación
 
 Guía paso a paso para dejar el tracker funcionando desde cero en un equipo nuevo:
 clonar, configurar, preparar el pipeline local de transcripción/audio, desplegar en

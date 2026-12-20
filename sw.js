@@ -2,7 +2,7 @@
 // - Navegaciones (HTML): network-first con fallback a caché.
 // - Estáticos propios: stale-while-revalidate (arranque rápido + actualización en segundo plano).
 // - La caché se normaliza sin query string (?v=NN) para que el precache y el runtime coincidan.
-const CACHE_NAME = "daw2-tracker-v81";
+const CACHE_NAME = "daw2-tracker-v82";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -27,10 +27,10 @@ const SHELL_ASSETS = [
   "./src/js/app.js",
   "./src/js/effects.js",
   "./manifest.webmanifest",
-  "./assets/images/daw-w3d-192.png",
-  "./assets/images/daw-w3d-512.png",
-  "./assets/images/daw-w3d-maskable-512.png",
-  "./assets/images/daw-w3d-apple.png",
+  "./assets/images/prometeo-192.png",
+  "./assets/images/prometeo-512.png",
+  "./assets/images/prometeo-maskable-512.png",
+  "./assets/images/prometeo-apple.png",
 ];
 const OFFLINE_BODY = "Sin conexión";
 const OFFLINE_HEADERS = { "Content-Type": "text/plain; charset=utf-8" };

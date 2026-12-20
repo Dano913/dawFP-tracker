@@ -1,4 +1,4 @@
-# DAW — 2º DAW + Máster · Tracker
+# Prometeo — 2º DAW + Máster · Tracker
 
 Seguimiento de clases, unidades, Obsidian y tests del curso **2º DAW Online + Máster Data Analytics** (Prometeo 2026/27).
 

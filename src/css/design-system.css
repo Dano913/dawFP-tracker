@@ -326,15 +326,24 @@ input[type="radio"] {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--cyan) 26%, var(--border));
-  background: var(--active);
-  color: var(--cyan);
+  border: none;
+  background: transparent;
+  color: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
+  padding: 0;
+  overflow: hidden;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+.brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .brand-logo-sm {

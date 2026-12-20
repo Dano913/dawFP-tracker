@@ -10,6 +10,71 @@
   const CLASS_NOTE_BY_SUBJ_DATE = new Map();
   let DISK_UNIT_KEYS = new Set();
 
+  const ICON_PATHS = {
+    logo: "M4 8l8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M4 16l8 4 8-4",
+    home: "M3 10l9-7 9 7v10H3zM9 20v-6h6v6",
+    book: "M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14",
+    cal: "M4 6h16v15H4zM8 3v6m8-6v6M4 11h16",
+    bolt: "m13 2-9 12h7l-1 8 10-12h-7z",
+    sync: "M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5",
+    box: "M4 8h16v12H4zM9 8V4h6v4M4 13h16m-9 0v2h2v-2",
+    compact: "M4 5h16M4 10h16M4 15h16M4 20h16",
+    flag: "M5 22V3m0 1h13l-3 4 3 4H5",
+    plus: "M12 5v14M5 12h14",
+    file: "M6 3h8l4 4v14H6zM9 12h6m-6 4h6",
+    video: "M3 6h13v12H3zM16 10l5-3v10l-5-3",
+    target: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-5 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",
+    headphones: "M3 14v-2a9 9 0 0 1 18 0v2M3 13h5v7H5l-2-2zm18 0h-5v7h3l2-2z",
+    right: "m9 5 7 7-7 7",
+    left: "m15 5-7 7 7 7",
+    arrow: "M4 12h15m-6-6 6 6-6 6",
+    diagonal: "M6 18 18 6M8 6h10v10",
+    check: "m5 12 4 4L19 6",
+    close: "m6 6 12 12M18 6 6 18",
+    theme: "M12 3a9 9 0 1 0 9 9c0-1-.2-2-.5-3A7 7 0 0 1 12 3Z",
+    more: "M5 12h.01M12 12h.01M19 12h.01",
+  };
+
+  function iconSvg(name, size = 18) {
+    const d = ICON_PATHS[name] || ICON_PATHS.file;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
+
+  function escHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[ch]));
+  }
+
+  const THEME_STORAGE_KEY = "daw2_tracker_theme";
+
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  }
+
+  function applyTheme(theme) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next === "light" ? "#f4f6f9" : "#0b0e14");
+    const label = document.querySelector("#btn-theme-toggle .theme-label");
+    if (label) label.textContent = next === "light" ? "Tema oscuro" : "Tema claro";
+    const icon = document.querySelector("#btn-theme-toggle .popover-ico");
+    if (icon) icon.innerHTML = iconSvg(next === "light" ? "theme" : "theme", 16);
+  }
+
+  function toggleTheme() {
+    const next = getSavedTheme() === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {}
+    applyTheme(next);
+  }
+
   function resolveSyncAudioPath(docRelPath) {
     if (!docRelPath || !/\.md$/i.test(docRelPath)) return "";
     const lastSlash = docRelPath.lastIndexOf("/");
@@ -176,7 +241,7 @@
   try {
     savedNav = JSON.parse(sessionStorage.getItem(NAV_STORAGE_KEY) || "{}") || {};
   } catch {}
-  const VALID_TABS = new Set(["today", "sessions", "units", "subjects", "vault", "schedule", "milestones", "quizzes", "activities"]);
+  const VALID_TABS = new Set(["today", "sessions", "units", "vault", "schedule", "milestones", "quizzes", "activities"]);
 
   let ui = {
     tab: VALID_TABS.has(savedNav.tab) ? savedNav.tab : "today",
@@ -232,8 +297,7 @@
       tabs: [
         { id: "sessions", label: "Clases" },
         { id: "units", label: "Unidades" },
-        { id: "subjects", label: "Progreso" },
-        { id: "vault", label: "📂 Directorio" },
+        { id: "vault", label: "Directorio" },
       ],
     },
     agenda: {
@@ -557,18 +621,44 @@
     return `${subject}__${unitId}`;
   }
 
-  const MASTERY_LEVELS = [
-    { count: 0, pct: 0,   label: "Sin repasar",   short: "0/3",     color: "#94a3b8" },
-    { count: 1, pct: 33,  label: "1ª vuelta · Vista",      short: "1/3 · 33%",  color: "#fbbf24" },
-    { count: 2, pct: 67,  label: "2ª vuelta · Afianzada",  short: "2/3 · 67%",  color: "#38bdf8" },
-    { count: 3, pct: 100, label: "3ª vuelta · ¡Dominada!", short: "★ 100%",     color: "#34d399" },
-  ];
+  const MASTERY_MAX = 10;
+  const MASTERY_LEVELS = Array.from({ length: MASTERY_MAX + 1 }, (_, count) => {
+    const pct = count * 10;
+    let label = "Sin repasar";
+    let color = "#9aa7b9";
+    if (count > 0 && count <= 4) {
+      label = `Repaso inicial · ${count}/10`;
+      color = "#f6c95b";
+    } else if (count >= 5 && count <= 7) {
+      label = `En progreso · ${count}/10`;
+      color = "#38bdf8";
+    } else if (count >= 8 && count < 10) {
+      label = `Buen dominio · ${count}/10`;
+      color = "#57dfb1";
+    } else if (count === 10) {
+      label = "¡Dominada!";
+      color = "#57dfb1";
+    }
+    return { count, pct, label, short: `${count}/10`, color };
+  });
+
+  function migrateMasteryScale() {
+    if (state.prefs?.masteryScale10) return;
+    const legacyMap = { 1: 3, 2: 7, 3: 10 };
+    for (const u of Object.values(state.units || {})) {
+      if (!u) continue;
+      const rc = Number.isInteger(u.reviewCount) ? u.reviewCount : (u.repasada ? 1 : 0);
+      if (rc >= 1 && rc <= 3) u.reviewCount = legacyMap[rc];
+    }
+    state.prefs = { ...(state.prefs || {}), masteryScale10: true };
+    saveState();
+  }
 
   function getUnitMeta(subject, unitId) {
     const u = state.units[unitKey(subject, unitId)];
     if (!u) return { title: "", temario: false, svg: false, quiz: false, practica: false, reviewCount: 0, repasadaAt: "" };
     const rc = Number.isInteger(u.reviewCount)
-      ? Math.max(0, Math.min(3, u.reviewCount))
+      ? Math.max(0, Math.min(MASTERY_MAX, u.reviewCount))
       : (u.repasada ? 1 : 0);
     return {
       title: typeof u.title === "string" ? u.title : "",
@@ -765,7 +855,284 @@
     return list;
   }
 
-  // Render Today & Milestones Banner
+  // Render Hoy: hero, próximas clases, entregas y métricas
+  const TODAY_HERO_ART = `<svg class="hero-art" viewBox="0 0 520 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><pattern id="hero-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="currentColor" opacity=".18"/></pattern><linearGradient id="grid-fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".64" stop-color="white"/></linearGradient><mask id="fade"><rect width="520" height="200" fill="url(#grid-fade)"/></mask></defs>
+    <rect width="520" height="200" fill="url(#hero-grid)" mask="url(#fade)" opacity=".46"/>
+    <g transform="translate(336 100)" stroke="currentColor" fill="none">
+      <ellipse rx="150" ry="48" transform="rotate(-15)" opacity=".2" stroke-dasharray="3 5"/><ellipse rx="165" ry="62" transform="rotate(13)" opacity=".16"/>
+      <path d="M-124 51 0 107 124 51 0-5Z M-100 47 0 91l100-44L0 1Z" opacity=".13"/>
+      <path d="M-94 24 0 67l94-43L0-19Z" fill="currentColor" fill-opacity=".05" opacity=".38"/>
+      <path d="M-94 9 0 52l94-43L0-34Z" fill="currentColor" fill-opacity=".06" opacity=".55"/>
+      <path d="M-94-9 0 34l94-43L0-52Z" fill="currentColor" fill-opacity=".11" opacity=".83"/>
+      <path d="m-23-20-13 10 13 10m46-20 13 10L23 0M9-27-9 7" opacity=".86" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-132-36h12m-6-6v12M119 44h12m-6-6v12M99-50h8m-4-4v8" opacity=".51"/>
+      <circle cx="-153" cy="19" r="2.5" fill="currentColor" opacity=".65"/><circle cx="148" cy="-26" r="2" fill="currentColor" opacity=".6"/>
+    </g></svg>`;
+
+  function getUpcomingClasses(now = new Date(), limit = 4) {
+    const todayYMD = toYMD(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const out = [];
+    const cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (let offset = 0; offset < 28 && out.length < limit; offset++) {
+      const ymd = toYMD(cur);
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5 && !DATA.holidays[ymd] && isLectivoDate(ymd)) {
+        const slots = DATA.schedule
+          .filter((sl) => sl.day === dow)
+          .sort((a, b) => a.start.localeCompare(b.start));
+        for (const slot of slots) {
+          if (out.length >= limit) break;
+          const subjStart = DATA.subjects[slot.subject]?.startDate;
+          if (subjStart && ymd < subjStart) continue;
+          const startMin = timeToMinutes(slot.start);
+          const endMin = timeToMinutes(slot.end);
+          const isToday = ymd === todayYMD;
+          if (isToday && endMin <= nowMin) continue;
+          const id = `${ymd}_${slot.start}_${slot.subject}`;
+          const rec = getRecord(id);
+          if (rec && rec.skipped) continue;
+          out.push({
+            id,
+            date: ymd,
+            start: slot.start,
+            end: slot.end,
+            subject: slot.subject,
+            meet: slot.meet || "",
+            isToday,
+            isLive: isToday && nowMin >= startMin && nowMin < endMin,
+          });
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
+  function getUpcomingEvents(now = new Date(), limit = 4) {
+    const todayYMD = toYMD(now);
+    const todayD = parseYMD(todayYMD);
+    const events = [];
+
+    for (const m of DATA.milestones || []) {
+      const end = m.endDate || m.date;
+      if (end < todayYMD) continue;
+      const ongoing = m.date < todayYMD;
+      events.push({
+        date: m.date,
+        endDate: m.endDate || "",
+        sortDate: ongoing ? todayYMD : m.date,
+        label: m.label,
+        type: m.type || "milestone",
+        ongoing,
+        isCustom: false,
+      });
+    }
+
+    for (const r of state.reminders || []) {
+      if (r.done || r.date < todayYMD) continue;
+      const prefix = r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].short}: ` : "";
+      events.push({
+        date: r.date,
+        sortDate: r.date,
+        label: prefix + r.title,
+        type: r.type || "delivery",
+        isCustom: true,
+      });
+    }
+
+    const oe = DATA.officialExams;
+    if (oe) {
+      for (const ex of [...(oe.ordinaria || []), ...(oe.extraordinaria || [])]) {
+        if (ex.date < todayYMD) continue;
+        const subj = DATA.subjects[ex.subject];
+        const call = ex.call || ((oe.extraordinaria || []).includes(ex) ? "extraordinaria" : "ordinaria");
+        events.push({
+          date: ex.date,
+          sortDate: ex.date,
+          label: `${subj?.short || subj?.name || ex.module || "Examen"} · Examen ${call}${ex.start ? ` · ${ex.start}` : ""}`,
+          type: "exam",
+          official: true,
+        });
+      }
+      for (const df of oe.defenses || []) {
+        if (df.date < todayYMD) continue;
+        events.push({
+          date: df.date,
+          sortDate: df.date,
+          label: df.label,
+          type: "exam",
+          official: true,
+        });
+      }
+    }
+
+    events.sort((a, b) => a.sortDate.localeCompare(b.sortDate) || a.date.localeCompare(b.date));
+    if (limit <= 0) return events;
+    return events.slice(0, limit);
+  }
+
+  function eventBadgeInfo(type) {
+    switch (type) {
+      case "delivery": return { text: "Entrega", cls: "warning" };
+      case "exam": return { text: "Examen", cls: "danger" };
+      case "holiday": return { text: "Festivo", cls: "success" };
+      case "grades": return { text: "Notas", cls: "info" };
+      case "webinar": return { text: "Webinar", cls: "info" };
+      case "workshop": return { text: "Taller", cls: "info" };
+      case "term": return { text: "Hito", cls: "info" };
+      default: return { text: "Hito", cls: "info" };
+    }
+  }
+
+  function dayMonthShort(ymd) {
+    const d = parseYMD(ymd);
+    return { day: pad2(d.getDate()), month: (MONTHS_ES[d.getMonth()] || "").toUpperCase() };
+  }
+
+  function renderTodayHero(upcoming) {
+    const root = document.getElementById("today-hero");
+    if (!root) return;
+    const next = upcoming[0];
+    const subj = next ? DATA.subjects[next.subject] : null;
+
+    if (!next || !subj) {
+      root.innerHTML = `${TODAY_HERO_ART}<div class="hero-content">
+        <span class="eyebrow"><span class="dot"></span>Clases al día</span>
+        <h2>Buen trabajo</h2>
+        <p class="muted">No hay clases próximas pendientes en el calendario.</p>
+        <button type="button" class="btn primary" data-hero-action="classes">Ver clases ${iconSvg("book", 16)}</button>
+      </div>`;
+      root.querySelector("[data-hero-action]")?.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.subject = "ALL";
+        ui.unit = "ALL";
+        ui.status = "ALL";
+        ui.term = "ALL";
+        syncTabs();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      return;
+    }
+
+    const when = next.isToday
+      ? `${next.start}–${next.end}`
+      : `${formatShortDate(next.date)} · ${next.start}–${next.end}`;
+    const eyebrow = next.isLive ? "Clase en directo ahora" : next.isToday ? "Clase de hoy" : "Próxima clase";
+
+    root.innerHTML = `${TODAY_HERO_ART}<div class="hero-content">
+      <span class="eyebrow"><span class="dot"></span>${eyebrow}</span>
+      <h2>${escHtml(subj.name)}</h2>
+      <p class="muted">${escHtml(subj.full || subj.name)} <span aria-hidden="true">·</span> ${escHtml(when)}</p>
+      <button type="button" class="btn primary" data-hero-action="open">Abrir clase ${iconSvg("arrow", 16)}</button>
+    </div>`;
+
+    root.querySelector("[data-hero-action]")?.addEventListener("click", () => {
+      ui.tab = "sessions";
+      ui.subject = next.subject;
+      ui.unit = "ALL";
+      ui.status = "ALL";
+      ui.term = "ALL";
+      syncTabs();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+
+  function renderTodayUpcoming(upcoming) {
+    const root = document.getElementById("today-upcoming-list");
+    if (!root) return;
+    root.replaceChildren();
+
+    if (upcoming.length === 0) {
+      const p = document.createElement("p");
+      p.className = "today-empty";
+      p.textContent = "No hay clases próximas pendientes.";
+      root.appendChild(p);
+      return;
+    }
+
+    for (const c of upcoming) {
+      const subj = DATA.subjects[c.subject];
+      if (!subj) continue;
+      const rec = getRecord(c.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "today-event";
+      btn.title = `Ver clases de ${subj.name}`;
+
+      const dateObj = parseYMD(c.date);
+      const when = c.isLive ? "En directo" : c.isToday ? "Hoy" : `${DAYS_ES[dateObj.getDay()]} ${dayMonthShort(c.date).day}`;
+      const subParts = [subj.short];
+      if (rec?.unit) subParts.push(rec.unit);
+
+      btn.innerHTML = `
+        <span class="today-event-icon" style="color:${subj.bar}">${iconSvg("video", 16)}</span>
+        <span class="today-event-main">
+          <strong>${escHtml(subj.name)}</strong>
+          <span class="today-event-sub">${escHtml(subParts.join(" · "))}</span>
+        </span>
+        <span class="today-event-when">${escHtml(when)} · ${escHtml(c.start)}</span>
+        <span class="today-event-arrow">${iconSvg("right", 15)}</span>`;
+
+      btn.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.subject = c.subject;
+        ui.unit = "ALL";
+        ui.status = "ALL";
+        ui.term = "ALL";
+        syncTabs();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      root.appendChild(btn);
+    }
+  }
+
+  function renderTodayDeliveries(events) {
+    const root = document.getElementById("today-deliveries-list");
+    if (!root) return;
+    root.replaceChildren();
+
+    if (events.length === 0) {
+      const p = document.createElement("p");
+      p.className = "today-empty";
+      p.textContent = "Sin entregas ni hitos próximos.";
+      root.appendChild(p);
+      return;
+    }
+
+    for (const ev of events) {
+      const badgeInfo = eventBadgeInfo(ev.type);
+      const dm = dayMonthShort(ev.date);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "today-delivery";
+      btn.title = "Ver en Agenda";
+      btn.innerHTML = `
+        <span class="datebox"><strong>${dm.day}</strong><span>${dm.month}</span></span>
+        <span class="today-delivery-main">
+          <strong>${escHtml(ev.label)}</strong>
+          <span>${ev.isCustom ? "Recordatorio propio" : ev.ongoing ? "En curso" : ""}</span>
+        </span>
+        <span class="badge ${badgeInfo.cls}">${badgeInfo.text}</span>`;
+
+      btn.addEventListener("click", () => {
+        const d = parseYMD(ev.date);
+        ui.tab = "milestones";
+        ui.calYear = d.getFullYear();
+        ui.calMonth = d.getMonth();
+        ui.calSelected = ev.date;
+        syncTabs();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      root.appendChild(btn);
+    }
+  }
+
   function updateClockLabels(now) {
     const dow = now.getDay();
     const clockSub = document.getElementById("clock-subtitle");
@@ -777,242 +1144,133 @@
   }
 
   function renderTopBanner(now) {
-    const todayYMD = toYMD(now);
-    const dow = now.getDay();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-
     updateClockLabels(now);
     const wsSub = document.getElementById("workspace-subtitle");
     if (wsSub && ui.tab !== "today") wsSub.textContent = "";
 
-    const todayCard = document.getElementById("today-card");
-    todayCard.replaceChildren();
-    todayCard.classList.remove("is-live");
-
-    const holidayName = DATA.holidays[todayYMD];
-    const todaySlots = !holidayName && isLectivoDate(todayYMD)
-      ? DATA.schedule.filter((s) => {
-          if (s.day !== dow) return false;
-          const st = DATA.subjects[s.subject]?.startDate;
-          return !st || todayYMD >= st;
-        })
-      : [];
-
-    let hasLiveNow = false;
-    for (const sl of todaySlots) {
-      if (nowMin >= timeToMinutes(sl.start) && nowMin < timeToMinutes(sl.end)) hasLiveNow = true;
-    }
-    if (hasLiveNow) todayCard.classList.add("is-live");
+    const upcoming = getUpcomingClasses(now, 4);
     const liveDotNav = document.getElementById("nav-live-dot");
-    if (liveDotNav) liveDotNav.classList.toggle("hidden", !hasLiveNow);
+    if (liveDotNav) liveDotNav.classList.toggle("hidden", !upcoming.some((c) => c.isLive));
 
-    const lbl = document.createElement("div");
-    lbl.className = "mini-label";
-    if (hasLiveNow) {
-      const dot = document.createElement("span");
-      dot.className = "live-dot";
-      lbl.appendChild(dot);
-      lbl.appendChild(document.createTextNode("Clase en directo ahora mismo · Clases de hoy"));
-    } else {
-      lbl.textContent = `Hoy (${DAYS_FULL[dow]} ${formatFullDate(todayYMD)})`;
-    }
-    todayCard.appendChild(lbl);
+    renderTodayHero(upcoming);
+    renderTodayUpcoming(upcoming);
+    renderTodayDeliveries(getUpcomingEvents(now, 4));
+  }
 
-    const list = document.createElement("div");
-    list.className = "today-list";
-
-    if (holidayName) {
-      const p = document.createElement("span");
-      p.style.color = "#4ade80";
-      p.style.fontWeight = "700";
-      p.textContent = `🎉 Hoy es festivo / vacaciones: ${holidayName}`;
-      list.appendChild(p);
-    } else if (todaySlots.length === 0) {
-      const p = document.createElement("span");
-      p.style.color = "#94a3b8";
-      p.textContent = "No hay clases programadas hoy. Buen momento para transcribir, redactar o repasar.";
-      list.appendChild(p);
-    } else {
-      for (const sl of todaySlots) {
-        const subj = DATA.subjects[sl.subject];
-        const isLive = nowMin >= timeToMinutes(sl.start) && nowMin < timeToMinutes(sl.end);
-        const isFinished = nowMin >= timeToMinutes(sl.end);
-
-        const pill = document.createElement("div");
-        pill.className = "today-pill";
-        pill.style.background = subj.bg;
-        pill.style.borderColor = isLive ? "#34d399" : subj.bar;
-        pill.style.color = subj.fg;
-        if (isFinished) pill.style.opacity = "0.68";
-
-        const timeSpan = document.createElement("span");
-        timeSpan.className = "time";
-        timeSpan.textContent = `${sl.start}–${sl.end}`;
-        pill.appendChild(timeSpan);
-
-        const nameSpan = document.createElement("span");
-        nameSpan.textContent = isLive ? `● ${subj.name}` : subj.name;
-        pill.appendChild(nameSpan);
-
-        if (sl.meet) {
-          const link = document.createElement("a");
-          link.className = "meet-chip";
-          link.href = sl.meet;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Meet ↗";
-          pill.appendChild(link);
-        }
-        list.appendChild(pill);
-      }
-    }
-    todayCard.appendChild(list);
-
-    const msCard = document.getElementById("milestone-mini");
-    msCard.replaceChildren();
-    const mlbl = document.createElement("div");
-    mlbl.className = "mini-label";
-    mlbl.textContent = "Próximos hitos y entregas";
-    msCard.appendChild(mlbl);
-
-    const combined = [
-      ...DATA.milestones.map((m) => ({ ...m, isCustom: false })),
-      ...state.reminders.filter((r) => !r.done).map((r) => ({
-        date: r.date,
-        label: r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].short}: ${r.title}` : r.title,
-        type: r.type,
-        isCustom: true,
-      })),
-    ]
-      .filter((m) => (m.endDate || m.date) >= todayYMD)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 2);
-
-    if (combined.length === 0) {
-      const sp = document.createElement("span");
-      sp.style.color = "#94a3b8";
-      sp.textContent = "Sin entregas ni hitos próximos.";
-      msCard.appendChild(sp);
-    } else {
-      const todayD = parseYMD(todayYMD);
-      for (const m of combined) {
-        const diffDays = Math.round((parseYMD(m.date) - todayD) / 86400000);
-        const row = document.createElement("div");
-        row.className = "milestone-mini-row";
-
-        const left = document.createElement("span");
-        left.textContent = `${m.isCustom ? "📌 " : ""}${formatShortDate(m.date)} · ${m.label}`;
-        row.appendChild(left);
-
-        const badge = document.createElement("span");
-        badge.className = "days-badge";
-        badge.textContent = diffDays <= 0 ? (diffDays === 0 ? "Hoy" : "En curso") : `en ${diffDays}d`;
-        if (diffDays <= 3) badge.style.color = "#fb7185";
-        row.appendChild(badge);
-
-        msCard.appendChild(row);
-      }
+  function countQuizHistory() {
+    try {
+      const raw = localStorage.getItem("daw2_tracker_quiz_v1");
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed?.history) ? parsed.history.length : 0;
+    } catch {
+      return 0;
     }
   }
 
-  // Render KPI cards (3 metrics: Impartidas / Curso, Redactadas / Impartidas, Repasadas / Redactadas)
   function renderKPIs(allSessions) {
+    const grid = document.getElementById("kpi-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+
     const active = allSessions.filter((s) => !s.rec.skipped);
-    const imparted = active.length;
+    const totalClasses = active.length;
+    const doneClasses = active.filter((s) => s.rec.r && s.rec.p).length;
 
-    let totalPlanned = 0;
-    for (const key of Object.keys(DATA.subjects)) {
-      const nSubj = active.filter((s) => s.subject === key).length;
-      totalPlanned += getSubjectPlannedTotal(key, nSubj);
+    const seenUnits = new Set();
+    for (const s of active) {
+      if (s.rec.unit) seenUnits.add(unitKey(s.subject, s.rec.unit));
     }
-    const remaining = Math.max(0, totalPlanned - imparted);
-    const impPct = totalPlanned ? Math.round((imparted / totalPlanned) * 100) : 0;
+    for (const [k, u] of Object.entries(state.units || {})) {
+      if ((u?.reviewCount || 0) > 0) seenUnits.add(k);
+    }
+    const totalUnits = seenUnits.size;
+    const reviewedUnits = [...seenUnits].filter((k) => (state.units?.[k]?.reviewCount || 0) > 0).length;
 
-    const redacted = active.filter((s) => s.rec.r).length;
-    const noR = imparted - redacted;
-    const redPct = imparted ? Math.round((redacted / imparted) * 100) : 0;
+    const testsDone = countQuizHistory();
+    const upcomingEvents = getUpcomingEvents(new Date(), 0).length;
 
-    const reviewedOfRed = active.filter((s) => s.rec.r && s.rec.p).length;
-    const pendingRev = redacted - reviewedOfRed;
-    const revPct = redacted ? Math.round((reviewedOfRed / redacted) * 100) : 0;
+    const go = (tab, cfg = {}) => {
+      ui.tab = tab;
+      Object.assign(ui, cfg);
+      syncTabs();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
 
-    const kpis = [
+    const stats = [
       {
-        id: "ALL",
-        title: "Impartidas del curso",
-        pct: `${impPct}%`,
-        frac: `${imparted}/${totalPlanned}`,
-        sub: remaining === 0 ? "Curso lectivo completado" : `Quedan ${remaining} clases previstas`,
-        color: "#38bdf8",
-        bar: impPct,
+        label: "Clases vistas",
+        value: `${doneClasses} <small>/ ${totalClasses}</small>`,
+        sub: "En el plan de estudio",
+        icon: "video",
+        tone: "accent",
+        onClick: () => go("sessions", { subject: "ALL", unit: "ALL", term: "ALL", status: "ALL" }),
       },
       {
-        id: "NO_R",
-        title: "Redactadas (s/ impartidas)",
-        pct: `${redPct}%`,
-        frac: `${redacted}/${imparted}`,
-        sub: noR === 0 ? "¡Todas redactadas!" : `${noR} ${noR === 1 ? "clase" : "clases"} por redactar`,
-        color: "#a78bfa",
-        bar: redPct,
+        label: "Unidades repasadas",
+        value: `${reviewedUnits} <small>/ ${totalUnits}</small>`,
+        sub: "Al menos un repaso",
+        icon: "book",
+        tone: "info",
+        onClick: () => go("units", { unitsSubject: "ALL", unitsReviewFilter: "ALL" }),
       },
       {
-        id: "R_NO_P",
-        title: "Repasadas (s/ redactadas)",
-        pct: `${revPct}%`,
-        frac: `${reviewedOfRed}/${redacted}`,
-        sub: redacted === 0
-          ? "Aún sin clases redactadas"
-          : (pendingRev === 0 ? "¡Todas las redactadas repasadas!" : `${pendingRev} redactadas por repasar`),
-        color: "#34d399",
-        bar: revPct,
+        label: "Tests completados",
+        value: String(testsDone),
+        sub: "En el historial",
+        icon: "target",
+        tone: "success",
+        onClick: () => go("quizzes"),
+      },
+      {
+        label: "Próximas fechas",
+        value: String(upcomingEvents),
+        sub: "Entregas y exámenes",
+        icon: "flag",
+        tone: "warning",
+        onClick: () => go("milestones"),
       },
     ];
 
-    const grid = document.getElementById("kpi-grid");
-    grid.replaceChildren();
-    for (const k of kpis) {
-      const card = document.createElement("div");
-      card.className = "kpi-card" + (ui.tab === "sessions" && ui.status === k.id ? " active" : "");
-      card.addEventListener("click", () => {
-        ui.tab = "sessions";
-        ui.status = k.id;
-        syncTabs();
-        renderAll();
-      });
-
-      const t = document.createElement("div");
-      t.className = "kpi-title";
-      t.textContent = k.title;
-      card.appendChild(t);
-
-      const v = document.createElement("div");
-      v.className = "kpi-value";
-      v.style.color = k.color;
-      const pctSpan = document.createElement("span");
-      pctSpan.textContent = k.pct;
-      const fracSpan = document.createElement("span");
-      fracSpan.className = "kpi-frac";
-      fracSpan.textContent = k.frac;
-      v.appendChild(pctSpan);
-      v.appendChild(fracSpan);
-      card.appendChild(v);
-
-      const s = document.createElement("div");
-      s.className = "kpi-sub";
-      s.textContent = k.sub;
-      card.appendChild(s);
-
-      if (k.bar !== null) {
-        const prog = document.createElement("div");
-        prog.className = "kpi-progress";
-        const fill = document.createElement("span");
-        fill.style.width = `${Math.round(k.bar)}%`;
-        fill.style.background = k.color;
-        prog.appendChild(fill);
-        card.appendChild(prog);
-      }
+    for (const item of stats) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "today-stat";
+      card.innerHTML = `
+        <span class="today-stat-label"><span class="glyph ${item.tone}">${iconSvg(item.icon, 16)}</span><span>${item.label}</span></span>
+        <span class="today-stat-value">${item.value}</span>
+        <span class="today-stat-sub">${item.sub}</span>`;
+      card.addEventListener("click", item.onClick);
       grid.appendChild(card);
     }
+  }
+
+  function renderSubjectSelect(activeKey) {
+    const sel = document.getElementById("subject-select");
+    if (!sel) return;
+
+    const newBySubj = {};
+    for (const it of AUTO_DATA.items || []) {
+      if (it.status === "detected" || it.status === "pending_redaction") {
+        newBySubj[it.subject] = (newBySubj[it.subject] || 0) + 1;
+      }
+    }
+    const totalNew = Object.values(newBySubj).reduce((a, b) => a + b, 0);
+
+    sel.replaceChildren();
+    const mkOpt = (key, label) => {
+      const o = document.createElement("option");
+      o.value = key;
+      o.textContent = label;
+      sel.appendChild(o);
+    };
+    mkOpt("ALL", `Todas las asignaturas${totalNew > 0 ? ` · ${totalNew} nuevos` : ""}`);
+    for (const [key, subj] of Object.entries(DATA.subjects)) {
+      const extra = newBySubj[key] ? ` · ${newBySubj[key]} nuevos` : "";
+      mkOpt(key, `${subj.short} · ${subj.name}${extra}`);
+    }
+    sel.value = Object.hasOwn(DATA.subjects, activeKey) || activeKey === "ALL" ? activeKey : "ALL";
   }
 
   function renderChipStrip(containerId, activeKey, onPick) {
@@ -1062,6 +1320,8 @@
     const { r, p, skipped, skipReason, unit } = s.rec;
     const isDone = r && p;
 
+    const wrap = document.createElement("div");
+    wrap.className = "session-row-wrap";
     const row = document.createElement("div");
     row.className = "session-row" + (isDone ? " is-done" : "") + (skipped ? " is-skipped" : "");
     row.style.borderLeftColor = subj.bar;
@@ -1187,7 +1447,6 @@
       updateRecord(s.id, { unit: uSel.value });
       renderAll();
     });
-    row.appendChild(uSel);
 
     // Col 4: Reason dropdown (replaces quick note + skip button; stays visible & disables class when chosen)
     const reasonSel = document.createElement("select");
@@ -1208,7 +1467,6 @@
       showToast(val ? `Clase desactivada · ${skipReasonLabel(val)}` : "Clase reactivada");
       renderAll();
     });
-    row.appendChild(reasonSel);
 
     // Col 5: 3 Phase Buttons
     const phases = document.createElement("div");
@@ -1325,8 +1583,58 @@
       tools.appendChild(delBtn);
     }
 
-    row.appendChild(tools);
-    return row;
+    // Menú desplegable de opciones secundarias (unidad, motivo y herramientas)
+    const extraId = `session-extra-${String(s.id).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "icon-btn row-more-btn";
+    moreBtn.title = "Más opciones";
+    moreBtn.setAttribute("aria-label", "Más opciones");
+    moreBtn.setAttribute("aria-expanded", "false");
+    moreBtn.setAttribute("aria-controls", extraId);
+    moreBtn.innerHTML = iconSvg("more", 16);
+    row.appendChild(moreBtn);
+
+    const extra = document.createElement("div");
+    extra.id = extraId;
+    extra.className = "session-row-extra hidden";
+
+    const unitBox = document.createElement("label");
+    unitBox.className = "session-extra-field";
+    const unitLbl = document.createElement("span");
+    unitLbl.textContent = "Unidad";
+    unitBox.appendChild(unitLbl);
+    unitBox.appendChild(uSel);
+    extra.appendChild(unitBox);
+
+    const reasonBox = document.createElement("label");
+    reasonBox.className = "session-extra-field";
+    const reasonLbl = document.createElement("span");
+    reasonLbl.textContent = "Motivo";
+    reasonBox.appendChild(reasonLbl);
+    reasonBox.appendChild(reasonSel);
+    extra.appendChild(reasonBox);
+
+    if (tools.children.length > 0) {
+      const toolsBox = document.createElement("div");
+      toolsBox.className = "session-extra-field session-extra-tools";
+      const toolsLbl = document.createElement("span");
+      toolsLbl.textContent = "Acciones";
+      toolsBox.appendChild(toolsLbl);
+      toolsBox.appendChild(tools);
+      extra.appendChild(toolsBox);
+    }
+
+    moreBtn.addEventListener("click", () => {
+      const isOpen = !extra.classList.contains("hidden");
+      extra.classList.toggle("hidden", isOpen);
+      moreBtn.setAttribute("aria-expanded", String(!isOpen));
+      moreBtn.classList.toggle("is-open", !isOpen);
+    });
+
+    wrap.appendChild(row);
+    wrap.appendChild(extra);
+    return wrap;
   }
 
   function countUnappliedAutoSessions(allSessions) {
@@ -1521,9 +1829,12 @@
       const grp = document.createElement("div");
       grp.className = "week-group";
 
+      if (!ui.completedExpanded) ui.completedExpanded = new Set();
+      const allCompleted = g.items.length > 0 && g.items.every((x) => x.rec.r && x.rec.p);
+      const isCollapsed = ui.collapsedGroups.has(g.key) || (allCompleted && !ui.completedExpanded.has(g.key));
+
       const head = document.createElement("div");
       head.className = "week-header";
-      const isCollapsed = ui.collapsedGroups.has(g.key);
 
       const leftWrap = document.createElement("div");
       const title = document.createElement("div");
@@ -1547,8 +1858,19 @@
       head.appendChild(stats);
 
       head.addEventListener("click", () => {
-        if (ui.collapsedGroups.has(g.key)) ui.collapsedGroups.delete(g.key);
-        else ui.collapsedGroups.add(g.key);
+        if (allCompleted) {
+          if (ui.completedExpanded.has(g.key)) {
+            ui.completedExpanded.delete(g.key);
+            ui.collapsedGroups.add(g.key);
+          } else {
+            ui.completedExpanded.add(g.key);
+            ui.collapsedGroups.delete(g.key);
+          }
+        } else if (ui.collapsedGroups.has(g.key)) {
+          ui.collapsedGroups.delete(g.key);
+        } else {
+          ui.collapsedGroups.add(g.key);
+        }
         renderSessions(allSessions);
       });
       grp.appendChild(head);
@@ -1566,11 +1888,24 @@
   }
 
   // Render TAB 2: Units & Closure Checklist
+  function renderUnitsSubjectSelect(activeKey) {
+    const sel = document.getElementById("units-subject-select");
+    if (!sel) return;
+    if (sel.options.length === 0) {
+      const add = (val, label) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        sel.appendChild(o);
+      };
+      add("ALL", "Todas las asignaturas");
+      for (const [key, subj] of Object.entries(DATA.subjects)) add(key, subj.name);
+    }
+    sel.value = activeKey === "ALL" || DATA.subjects[activeKey] ? activeKey : "ALL";
+  }
+
   function renderUnits(allSessions) {
-    renderChipStrip("units-subject-chips", ui.unitsSubject, (key) => {
-      ui.unitsSubject = key;
-      renderAll();
-    });
+    renderUnitsSubjectSelect(ui.unitsSubject);
 
     document.querySelectorAll("#units-review-filter [data-ufilter]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.ufilter === ui.unitsReviewFilter);
@@ -1603,8 +1938,8 @@
     // Update mastery stats before applying review filter
     const totalUnits = entries.length;
     const counts = entries.map((e) => getUnitMeta(e.subject, e.unitId).reviewCount);
-    const masteredUnits = counts.filter((c) => c === 3).length;
-    const inProgUnits = counts.filter((c) => c === 1 || c === 2).length;
+    const masteredUnits = counts.filter((c) => c === MASTERY_MAX).length;
+    const inProgUnits = counts.filter((c) => c > 0 && c < MASTERY_MAX).length;
     const avgMastery = totalUnits
       ? Math.round(counts.reduce((acc, c) => acc + MASTERY_LEVELS[c].pct, 0) / totalUnits)
       : 0;
@@ -1616,10 +1951,10 @@
     } else if (ui.unitsReviewFilter === "IN_PROGRESS") {
       entries = entries.filter((e) => {
         const c = getUnitMeta(e.subject, e.unitId).reviewCount;
-        return c === 1 || c === 2;
+        return c > 0 && c < MASTERY_MAX;
       });
     } else if (ui.unitsReviewFilter === "MASTERED") {
-      entries = entries.filter((e) => getUnitMeta(e.subject, e.unitId).reviewCount === 3);
+      entries = entries.filter((e) => getUnitMeta(e.subject, e.unitId).reviewCount === MASTERY_MAX);
     }
 
     // Sort by subject order, then unit order (U1..U10, PROY, REP)
@@ -1641,6 +1976,35 @@
       return;
     }
 
+    if (!ui.unitExpanded) ui.unitExpanded = new Set();
+    if (!ui.unitsOpenGroups) ui.unitsOpenGroups = new Set();
+    const unitGroups = new Map();
+    const forceGroupsOpen = ui.unitsSubject !== "ALL" || ui.unitsReviewFilter !== "ALL";
+    for (const entry of entries) {
+      if (unitGroups.has(entry.subject)) continue;
+      const sObj = DATA.subjects[entry.subject];
+      const groupItems = entries.filter((e) => e.subject === entry.subject);
+      const groupDetails = document.createElement("details");
+      groupDetails.className = "units-group";
+      groupDetails.open = forceGroupsOpen || ui.unitsOpenGroups.has(entry.subject);
+      groupDetails.addEventListener("toggle", () => {
+        if (groupDetails.open) ui.unitsOpenGroups.add(entry.subject);
+        else ui.unitsOpenGroups.delete(entry.subject);
+      });
+      const summary = document.createElement("summary");
+      summary.className = "units-group-head";
+      const avgGroup = Math.round(
+        groupItems.reduce((acc, e) => acc + MASTERY_LEVELS[getUnitMeta(e.subject, e.unitId).reviewCount].pct, 0) / groupItems.length
+      );
+      summary.innerHTML = `<span class="units-group-title"><span class="progress-subject-dot" style="background:${sObj.bar}"></span><strong>${escHtml(sObj.name)}</strong></span><span class="units-group-meta">${groupItems.length} ${groupItems.length === 1 ? "unidad" : "unidades"} · ${avgGroup}% dominio</span>`;
+      groupDetails.appendChild(summary);
+      const innerGrid = document.createElement("div");
+      innerGrid.className = "units-grid";
+      groupDetails.appendChild(innerGrid);
+      grid.appendChild(groupDetails);
+      unitGroups.set(entry.subject, innerGrid);
+    }
+
     for (const item of entries) {
       const subj = DATA.subjects[item.subject];
       const meta = getUnitMeta(item.subject, item.unitId);
@@ -1651,8 +2015,10 @@
       const rDone = item.sessions.filter((s) => s.rec.r).length;
       const pDone = item.sessions.filter((s) => s.rec.p).length;
 
+      const unitUiKey = unitKey(item.subject, item.unitId);
+      const isUnitExpanded = ui.unitExpanded.has(unitUiKey);
       const card = document.createElement("div");
-      card.className = "unit-card" + (rc === 3 ? " is-closed is-mastered" : "");
+      card.className = "unit-card" + (rc === MASTERY_MAX ? " is-closed is-mastered" : "") + (isUnitExpanded ? " is-expanded" : "");
       card.style.borderLeftColor = subj.bar;
 
       // Top row: badges + mastery badge
@@ -1678,17 +2044,39 @@
       top.appendChild(badges);
 
       const stBadge = document.createElement("span");
-      stBadge.className = "unit-status-badge" + (rc === 3 ? " closed" : "");
+      stBadge.className = "unit-status-badge" + (rc === MASTERY_MAX ? " closed" : "");
       if (isPresUnit && rc === 0) {
-        stBadge.textContent = "👋 Presentación · Sin docs";
+        stBadge.textContent = "Presentación · Sin docs";
       } else {
-        if (rc > 0 && rc < 3) {
+        if (rc > 0 && rc < MASTERY_MAX) {
           stBadge.style.color = mInfo.color;
           stBadge.style.borderColor = `${mInfo.color}66`;
         }
-        stBadge.textContent = rc === 0 ? "0/3 vueltas" : mInfo.short;
+        stBadge.textContent = rc === 0 ? "0/10" : mInfo.short;
       }
-      top.appendChild(stBadge);
+      const topRight = document.createElement("div");
+      topRight.className = "unit-card-top-right";
+      topRight.appendChild(stBadge);
+
+      const expandBtn = document.createElement("button");
+      expandBtn.type = "button";
+      expandBtn.className = "unit-expand-btn";
+      expandBtn.setAttribute("aria-expanded", String(isUnitExpanded));
+      expandBtn.title = isUnitExpanded ? "Ocultar detalle" : "Ver detalle";
+      expandBtn.setAttribute("aria-label", expandBtn.title);
+      expandBtn.textContent = isUnitExpanded ? "▾" : "▸";
+      expandBtn.addEventListener("click", () => {
+        const open = !card.classList.contains("is-expanded");
+        card.classList.toggle("is-expanded", open);
+        if (open) ui.unitExpanded.add(unitUiKey);
+        else ui.unitExpanded.delete(unitUiKey);
+        expandBtn.setAttribute("aria-expanded", String(open));
+        expandBtn.title = open ? "Ocultar detalle" : "Ver detalle";
+        expandBtn.setAttribute("aria-label", expandBtn.title);
+        expandBtn.textContent = open ? "▾" : "▸";
+      });
+      topRight.appendChild(expandBtn);
+      top.appendChild(topRight);
       card.appendChild(top);
 
       // Editable unit title
@@ -1704,7 +2092,7 @@
       });
       card.appendChild(titleInput);
 
-      // 3-Pass Mastery Selector (1ª → 33%, 2ª → 67%, 3ª → 100%)
+      // Nivel de repaso 0–10 con botones − / +
       const mBox = document.createElement("div");
       mBox.className = "unit-mastery-box";
 
@@ -1712,39 +2100,53 @@
       mHead.className = "unit-mastery-head";
       const mLbl = document.createElement("span");
       mLbl.style.color = mInfo.color;
-      mLbl.textContent = `${mInfo.label} (${mInfo.pct}%)`;
+      mLbl.textContent = mInfo.label;
       const mDate = document.createElement("span");
       mDate.className = "unit-review-date";
-      mDate.textContent = rc > 0 && meta.repasadaAt ? `Últ. ${formatShortDate(meta.repasadaAt)}` : "3 pasadas = 100%";
+      mDate.textContent = rc > 0 && meta.repasadaAt ? `Últ. ${formatShortDate(meta.repasadaAt)}` : "Nivel 0–10";
       mHead.appendChild(mLbl);
       mHead.appendChild(mDate);
       mBox.appendChild(mHead);
 
-      const passes = document.createElement("div");
-      passes.className = "unit-passes";
-      for (const lvl of [1, 2, 3]) {
-        const pb = document.createElement("button");
-        pb.type = "button";
-        const activeLvl = rc >= lvl;
-        pb.className = "pass-btn" + (activeLvl ? ` lvl-${rc}` : "");
-        pb.textContent = activeLvl ? `✓ ${lvl}ª vuelta` : `${lvl}ª vuelta`;
-        pb.title = rc === lvl
-          ? `Pulsa de nuevo para bajar a ${lvl - 1} vueltas`
-          : `Marcar ${lvl} ${lvl === 1 ? "vuelta" : "vueltas"} (${MASTERY_LEVELS[lvl].pct}% seguridad)`;
-        pb.addEventListener("click", () => {
-          const next = rc === lvl ? lvl - 1 : lvl;
-          updateUnitMeta(item.subject, item.unitId, {
-            reviewCount: next,
-            repasadaAt: next > 0 ? toYMD(new Date()) : "",
-          });
-          showToast(next === 0
-            ? `${subj.short} · ${unitLabel(item.unitId)}: sin repasar (0%)`
-            : `${subj.short} · ${unitLabel(item.unitId)}: ${MASTERY_LEVELS[next].label} (${MASTERY_LEVELS[next].pct}%)`);
-          renderAll();
+      const stepper = document.createElement("div");
+      stepper.className = "unit-mastery-stepper";
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "mastery-step-btn";
+      minusBtn.textContent = "−";
+      minusBtn.title = "Bajar nivel de repaso";
+      minusBtn.setAttribute("aria-label", "Bajar nivel de repaso");
+      minusBtn.disabled = rc <= 0;
+
+      const valueEl = document.createElement("span");
+      valueEl.className = "mastery-step-value";
+      valueEl.textContent = `${rc}/10`;
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "mastery-step-btn";
+      plusBtn.textContent = "+";
+      plusBtn.title = "Subir nivel de repaso";
+      plusBtn.setAttribute("aria-label", "Subir nivel de repaso");
+      plusBtn.disabled = rc >= MASTERY_MAX;
+
+      const setReviewCount = (next) => {
+        const clamped = Math.max(0, Math.min(MASTERY_MAX, next));
+        updateUnitMeta(item.subject, item.unitId, {
+          reviewCount: clamped,
+          repasadaAt: clamped > 0 ? toYMD(new Date()) : "",
         });
-        passes.appendChild(pb);
-      }
-      mBox.appendChild(passes);
+        showToast(`${subj.short} · ${unitLabel(item.unitId)}: ${MASTERY_LEVELS[clamped].label} (${MASTERY_LEVELS[clamped].pct}%)`);
+        renderAll();
+      };
+      minusBtn.addEventListener("click", () => setReviewCount(rc - 1));
+      plusBtn.addEventListener("click", () => setReviewCount(rc + 1));
+
+      stepper.appendChild(minusBtn);
+      stepper.appendChild(valueEl);
+      stepper.appendChild(plusBtn);
+      mBox.appendChild(stepper);
 
       // Mastery progress bar
       const mTrack = document.createElement("div");
@@ -1784,8 +2186,9 @@
       const canGenUnitQuiz = Boolean(!isPresUnit && /^U\d+$/i.test(item.unitId) && item.subject !== "master" && (n > 0 || uDocs.temario));
 
       if (uDocs.temario || uDocs.pdf || qCounts.total > 0 || actCount > 0 || canGenUnitQuiz || (unitCons && unitCons.indexK !== null)) {
-        const docsRow = document.createElement("div");
-        docsRow.className = "unit-docs-row";
+        const docActions = [];
+        const addDocAction = (el, primary = false) => docActions.push({ el, primary });
+
         if (unitCons && unitCons.indexK !== null) {
           const kBtn = document.createElement("button");
           kBtn.type = "button";
@@ -1793,17 +2196,17 @@
           kBtn.style.color = unitCons.level.color;
           kBtn.style.borderColor = `${unitCons.level.color}55`;
           kBtn.title = `Índice K: ${unitCons.indexK}/100 · Nivel: ${unitCons.level.label} · Confianza: ${unitCons.confidence.label}\nClic para ver evolución y recomendaciones`;
-          kBtn.textContent = `📊 K ${unitCons.indexK} · ${unitCons.level.label}`;
+          kBtn.textContent = `K ${unitCons.indexK} · ${unitCons.level.label}`;
           kBtn.addEventListener("click", () => window.TRACKER_QUIZ.openConsolidationView(item.subject));
-          docsRow.appendChild(kBtn);
+          addDocAction(kBtn, false);
         }
         if (uDocs.temario) {
           const tLink = document.createElement("a");
           tLink.className = "unit-doc-link";
           tLink.href = obsidianOpenUrl(uDocs.temario);
           tLink.title = `Abrir temario en Obsidian: ${uDocs.temario}`;
-          tLink.textContent = "📖 Abrir Temario";
-          docsRow.appendChild(tLink);
+          tLink.textContent = "Abrir Temario";
+          addDocAction(tLink, true);
 
           if (window.TRACKER_SYNC_READER) {
             const hasUnitSync = Boolean(uDocs.unitAudioSync || resolveSyncAudioPath(uDocs.temario));
@@ -1813,11 +2216,11 @@
             srUnitBtn.title = hasUnitSync
               ? `Audio redacción de unidad listo (lectura sincronizada palabra por palabra): ${uDocs.temario}`
               : `Generar y abrir audio redacción de unidad (lectura sincronizada): ${uDocs.temario}`;
-            srUnitBtn.textContent = hasUnitSync ? "📖🎧 Audio redacción ✓" : "📖🎧 Audio redacción";
+            srUnitBtn.textContent = hasUnitSync ? "Audio redacción ✓" : "Audio redacción";
             srUnitBtn.addEventListener("click", () => {
               window.TRACKER_SYNC_READER.open(uDocs.temario, `${subj.name} · ${item.unitId} (Temario)`);
             });
-            docsRow.appendChild(srUnitBtn);
+            addDocAction(srUnitBtn, false);
           }
 
           if (window.TRACKER_AUTO_UI) {
@@ -1826,21 +2229,21 @@
               resUnitBtn.type = "button";
               resUnitBtn.className = "unit-doc-link is-temario";
               resUnitBtn.title = `Escuchar audio resumen de unidad: ${uDocs.unitAudioResumen}`;
-              resUnitBtn.textContent = "🎧 Audio resumen";
+              resUnitBtn.textContent = "Audio resumen";
               resUnitBtn.addEventListener("click", () => {
                 window.TRACKER_AUTO_UI.openAudioPlayer(uDocs.unitAudioResumen, `${subj.name} · ${item.unitId} (Audio resumen)`);
               });
-              docsRow.appendChild(resUnitBtn);
+              addDocAction(resUnitBtn, false);
             } else if (window.TRACKER_AUTO_UI.isLocalBridge()) {
               const genResBtn = document.createElement("button");
               genResBtn.type = "button";
               genResBtn.className = "unit-doc-link";
               genResBtn.title = `Generar audio resumen (podcast explicativo) para la unidad ${item.unitId}`;
-              genResBtn.textContent = "🎙️ Generar resumen";
+              genResBtn.textContent = "Generar resumen";
               genResBtn.addEventListener("click", () => {
                 window.TRACKER_AUTO_UI.generateAudioForDoc(uDocs.temario, `${subj.name} · ${item.unitId} (Audio resumen)`);
               });
-              docsRow.appendChild(genResBtn);
+              addDocAction(genResBtn, false);
             }
           }
         }
@@ -1849,8 +2252,8 @@
           pLink.className = "unit-doc-link is-pdf";
           pLink.href = obsidianOpenUrl(uDocs.pdf);
           pLink.title = `Abrir PDF en Obsidian: ${uDocs.pdf}`;
-          pLink.textContent = "📄 PDF Prometeo";
-          docsRow.appendChild(pLink);
+          pLink.textContent = "PDF Prometeo";
+          addDocAction(pLink, false);
         }
         if (qCounts.total > 0) {
           const qBtn = document.createElement("button");
@@ -1858,9 +2261,9 @@
           qBtn.className = "unit-doc-link is-quiz";
           const prefN = qCounts.daw2 > 0 ? qCounts.daw2 : qCounts.total;
           qBtn.title = `Lanzar test de ${subj.short} ${item.unitId} (${qCounts.daw2} tuyas · ${qCounts.exalumno} exalumno)`;
-          qBtn.textContent = `🧪 Test (${prefN})`;
+          qBtn.textContent = `Test (${prefN})`;
           qBtn.addEventListener("click", () => window.TRACKER_QUIZ.launchUnitTest(item.subject, item.unitId));
-          docsRow.appendChild(qBtn);
+          addDocAction(qBtn, true);
         }
         if (canGenUnitQuiz && window.TRACKER_QUIZ?.generateAndLaunchQuiz) {
           const aiBtn = document.createElement("button");
@@ -1875,21 +2278,61 @@
             unit: item.unitId,
             mode: "exam",
           }));
-          docsRow.appendChild(aiBtn);
+          addDocAction(aiBtn, false);
         }
         if (actCount > 0) {
           const aBtn = document.createElement("button");
           aBtn.type = "button";
           aBtn.className = "unit-doc-link is-act";
           aBtn.title = `Abrir workbook interactivo de ${subj.short} ${item.unitId} (${actCount} actividades)`;
-          aBtn.textContent = `🎮 Práctica (${actCount})`;
+          aBtn.textContent = `Práctica (${actCount})`;
           aBtn.addEventListener("click", () => window.TRACKER_ACTIVITIES_APP.launchUnitPack(item.subject, item.unitId));
-          docsRow.appendChild(aBtn);
+          addDocAction(aBtn, true);
         }
-        card.appendChild(docsRow);
+
+        if (docActions.length > 0) {
+          let primaryActions = docActions.filter((a) => a.primary).slice(0, 3);
+          if (primaryActions.length === 0) primaryActions = docActions.slice(0, Math.min(2, docActions.length));
+          const restActions = docActions.filter((a) => !primaryActions.includes(a));
+
+          const docsWrap = document.createElement("div");
+          docsWrap.className = "unit-docs-wrap";
+          const docsRow = document.createElement("div");
+          docsRow.className = "unit-docs-row";
+          primaryActions.forEach((a) => docsRow.appendChild(a.el));
+          docsWrap.appendChild(docsRow);
+
+          if (restActions.length > 0) {
+            const more = document.createElement("details");
+            more.className = "unit-more";
+            const sum = document.createElement("summary");
+            sum.textContent = `Más acciones (${restActions.length})`;
+            more.appendChild(sum);
+            const moreRow = document.createElement("div");
+            moreRow.className = "unit-docs-row unit-more-row";
+            restActions.forEach((a) => moreRow.appendChild(a.el));
+            more.appendChild(moreRow);
+            docsWrap.appendChild(more);
+          }
+          card.appendChild(docsWrap);
+        }
       }
 
-      // 4 Closure Checklist buttons
+      // 4 Closure Checklist buttons (visible en escritorio, plegable en móvil)
+      const closureKey = `${item.subject}__${item.unitId}`;
+      if (!ui.unitClosureOpen) ui.unitClosureOpen = new Set();
+      const doneClosure = CLOSURE_ITEMS.filter((ci) => meta[ci.key]).length;
+      const closureDetails = document.createElement("details");
+      closureDetails.className = "unit-closure";
+      closureDetails.open = !window.matchMedia("(max-width: 680px)").matches || ui.unitClosureOpen.has(closureKey);
+      closureDetails.addEventListener("toggle", () => {
+        if (closureDetails.open) ui.unitClosureOpen.add(closureKey);
+        else ui.unitClosureOpen.delete(closureKey);
+      });
+      const closureSummary = document.createElement("summary");
+      closureSummary.textContent = `Checklist de cierre (${doneClosure}/${CLOSURE_ITEMS.length})`;
+      closureDetails.appendChild(closureSummary);
+
       const clGrid = document.createElement("div");
       clGrid.className = "closure-grid";
       for (const ci of CLOSURE_ITEMS) {
@@ -1908,7 +2351,8 @@
         });
         clGrid.appendChild(cb);
       }
-      card.appendChild(clGrid);
+      closureDetails.appendChild(clGrid);
+      card.appendChild(closureDetails);
 
       // Footer actions
       const foot = document.createElement("div");
@@ -1953,7 +2397,7 @@
       foot.appendChild(jumpBtn);
       card.appendChild(foot);
 
-      grid.appendChild(card);
+      unitGroups.get(item.subject)?.appendChild(card);
     }
   }
 
@@ -2033,114 +2477,97 @@
     card.appendChild(bars);
   }
 
-  // Render TAB 3: Subjects Progress
+  // Render TAB 3: Progreso simplificado (3 métricas + resumen por asignatura)
   function renderSubjects(allSessions) {
-    renderWeeklyStats(allSessions);
+    const statsRoot = document.getElementById("weekly-stats-card");
     const grid = document.getElementById("subjects-grid");
-    grid.replaceChildren();
 
     const active = allSessions.filter((s) => !s.rec.skipped);
+    const totalClasses = active.length;
+    const doneClasses = active.filter((s) => s.rec.r && s.rec.p).length;
+
+    const seenUnits = new Set();
+    for (const s of active) {
+      if (s.rec.unit) seenUnits.add(unitKey(s.subject, s.rec.unit));
+    }
+    for (const [k, u] of Object.entries(state.units || {})) {
+      if ((u?.reviewCount || 0) > 0) seenUnits.add(k);
+    }
+    const totalUnits = seenUnits.size;
+    const reviewedUnits = [...seenUnits].filter((k) => (state.units?.[k]?.reviewCount || 0) > 0).length;
+    const testsDone = countQuizHistory();
+
+    if (statsRoot) {
+      statsRoot.className = "progress-stats-grid";
+      statsRoot.replaceChildren();
+      const stats = [
+        { label: "Clases vistas", value: `${doneClasses} <small>/ ${totalClasses}</small>`, sub: "En el plan de estudio", icon: "video", tone: "accent" },
+        { label: "Unidades repasadas", value: `${reviewedUnits} <small>/ ${totalUnits}</small>`, sub: "Al menos un repaso", icon: "book", tone: "info" },
+        { label: "Tests completados", value: String(testsDone), sub: "En el historial", icon: "target", tone: "success" },
+      ];
+      for (const item of stats) {
+        const card = document.createElement("div");
+        card.className = "today-stat is-static";
+        card.innerHTML = `
+          <span class="today-stat-label"><span class="glyph ${item.tone}">${iconSvg(item.icon, 16)}</span><span>${item.label}</span></span>
+          <span class="today-stat-value">${item.value}</span>
+          <span class="today-stat-sub">${item.sub}</span>`;
+        statsRoot.appendChild(card);
+      }
+    }
+
+    grid.className = "progress-summary-panel";
+    grid.replaceChildren();
+    const head = document.createElement("div");
+    head.className = "progress-summary-head";
+    head.innerHTML = "<h2>Resumen por asignatura</h2>";
+    grid.appendChild(head);
+
+    const listWrap = document.createElement("div");
+    listWrap.className = "progress-subject-list";
+
     for (const [key, subj] of Object.entries(DATA.subjects)) {
       const list = active.filter((s) => s.subject === key);
-      const n = list.length;
-      const planned = getSubjectPlannedTotal(key, n);
-      const rem = Math.max(0, planned - n);
-      const rDone = list.filter((s) => s.rec.r).length;
-      const pOfR = list.filter((s) => s.rec.r && s.rec.p).length;
-      const unitSet = new Set(list.map((s) => s.rec.unit).filter(Boolean));
+      const total = list.length;
+      const done = list.filter((s) => s.rec.r && s.rec.p).length;
 
-      const card = document.createElement("div");
-      card.className = "subject-card";
-      card.style.borderTopColor = subj.bar;
-      card.addEventListener("click", () => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "progress-subject-row";
+      row.innerHTML = `
+        <span class="progress-subject-dot" style="background:${subj.bar}"></span>
+        <span class="progress-subject-name">${escHtml(subj.name)}</span>
+        <span class="progress-subject-meta">${done} de ${total} clases vistas</span>`;
+      row.addEventListener("click", () => {
         ui.tab = "sessions";
         ui.subject = key;
         ui.unit = "ALL";
         ui.status = "ALL";
+        ui.term = "ALL";
         syncTabs();
         renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
       });
-
-      const head = document.createElement("div");
-      head.className = "subject-card-head";
-      const h3 = document.createElement("h3");
-      h3.textContent = subj.name;
-      h3.style.color = subj.fg;
-
-      const headRight = document.createElement("div");
-      headRight.className = "subj-head-right";
-      const pill = document.createElement("span");
-      pill.className = "count-pill";
-      pill.textContent = unitSet.size > 0 ? `${n}/${planned} cl · ${unitSet.size} u.` : `${n}/${planned} clases`;
-      headRight.appendChild(pill);
-
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "edit-total-btn";
-      editBtn.title = "Ajustar total oficial de clases en la plataforma";
-      editBtn.textContent = "✎";
-      editBtn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const defTotal = CALENDAR_TOTALS[key] || planned;
-        const ans = prompt(
-          `${subj.name}\nTotal oficial de clases del curso en plataforma (impartidas hoy: ${n}, calendario: ${defTotal}).\nDeja vacío para usar el calendario automático:`,
-          String(planned)
-        );
-        if (ans === null) return;
-        const trimmed = ans.trim();
-        const nextMap = { ...(state.prefs?.plannedTotals || {}) };
-        if (trimmed === "") {
-          delete nextMap[key];
-          showToast(`${subj.short}: restaurado al calendario (${defTotal} clases)`);
-        } else {
-          const parsed = parseInt(trimmed, 10);
-          if (!Number.isFinite(parsed) || parsed < 1) {
-            showToast("Introduce un número válido mayor que 0");
-            return;
-          }
-          nextMap[key] = parsed;
-          showToast(`${subj.short}: total fijado en ${parsed} clases`);
-        }
-        state.prefs = { ...(state.prefs || {}), plannedTotals: nextMap };
-        saveState();
-        renderAll();
-      });
-      headRight.appendChild(editBtn);
-
-      head.appendChild(h3);
-      head.appendChild(headRight);
-      card.appendChild(head);
-
-      const mkBar = (label, num, den, color, extraTxt = "") => {
-        const pct = den ? Math.round((num / den) * 100) : 0;
-        const row = document.createElement("div");
-        row.className = "bar-row";
-        const bl = document.createElement("div");
-        bl.className = "bar-label";
-        const s1 = document.createElement("span");
-        s1.textContent = label;
-        const s2 = document.createElement("span");
-        s2.textContent = `${num}/${den} (${pct}%)${extraTxt}`;
-        bl.appendChild(s1);
-        bl.appendChild(s2);
-        const tr = document.createElement("div");
-        tr.className = "bar-track";
-        const fl = document.createElement("div");
-        fl.className = "bar-fill";
-        fl.style.width = `${pct}%`;
-        fl.style.background = color;
-        tr.appendChild(fl);
-        row.appendChild(bl);
-        row.appendChild(tr);
-        return row;
-      };
-
-      card.appendChild(mkBar("Impartidas (curso)", n, planned, "#38bdf8", rem > 0 ? ` · quedan ${rem}` : ""));
-      card.appendChild(mkBar("Redactadas (s/ imp.)", rDone, n, "#a78bfa"));
-      card.appendChild(mkBar("Repasadas (s/ red.)", pOfR, rDone, "#34d399"));
-
-      grid.appendChild(card);
+      listWrap.appendChild(row);
     }
+
+    grid.appendChild(listWrap);
+  }
+
+  function renderVaultSubjectSelect(activeKey) {
+    const sel = document.getElementById("vault-subject-select");
+    if (!sel) return;
+    if (sel.options.length === 0) {
+      const add = (val, label) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        sel.appendChild(o);
+      };
+      add("ALL", "Todas las asignaturas");
+      for (const [key, subj] of Object.entries(DATA.subjects)) add(key, subj.name);
+    }
+    sel.value = activeKey === "ALL" || DATA.subjects[activeKey] ? activeKey : "ALL";
   }
 
   // Render AREA 2 · SUBTAB 4: Directorio DAW2 (Vault Explorer & Missing Files Audit)
@@ -2149,13 +2576,16 @@
     const treeRoot = document.getElementById("vault-tree");
     if (!kpiRoot || !treeRoot) return;
 
-    renderChipStrip("vault-subject-chips", ui.vaultSubject, (key) => {
-      ui.vaultSubject = key;
-      renderVaultDirectory();
-    });
+    renderVaultSubjectSelect(ui.vaultSubject);
     document.querySelectorAll("#vault-filter-pills [data-vfilter]").forEach((b) => {
       b.classList.toggle("active", b.dataset.vfilter === ui.vaultFilter);
     });
+    const vaultFilterCount = document.getElementById("vault-filters-active-count");
+    if (vaultFilterCount) {
+      vaultFilterCount.textContent = ui.vaultFilter !== "ALL" ? "1" : "";
+      vaultFilterCount.classList.toggle("hidden", ui.vaultFilter === "ALL");
+    }
+    document.getElementById("btn-vault-filters")?.classList.toggle("is-active-filter", ui.vaultFilter !== "ALL");
 
     const allFiles = FILES_INDEX.files || [];
     const isBridge = Boolean(window.TRACKER_AUTO_UI && window.TRACKER_AUTO_UI.isLocalBridge());
@@ -2381,28 +2811,7 @@
       });
     }
 
-    // Top summary KPIs
-    const kpiCards = [
-      { lbl: "Apuntes .md", val: `${gClasses}`, sub: `${gUnits} carpetas U*`, color: "#a78bfa", filter: "ALL" },
-      { lbl: "Audios clases", val: `Res. ${gAudios}/${gClassesForAudio}`, sub: `Redacción ${gClsSyncAudios}/${gClassesForAudio}`, color: gAudios === gClassesForAudio && gClsSyncAudios === gClassesForAudio ? "#34d399" : "#fbbf24", filter: "NO_AUDIO" },
-      { lbl: "Audios unidad", val: `Red. ${gUnitAudioSync}/${gTemariosExpected}`, sub: `Resumen ${gUnitAudioResumen}/${gTemariosExpected}`, color: gUnitAudioSync === gTemariosExpected && gUnitAudioResumen === gTemariosExpected ? "#34d399" : "#38bdf8", filter: "NO_UNIT_AUDIO" },
-      { lbl: "Temarios", val: `${gTemarios}/${gTemariosExpected}`, sub: gMissingTemarios > 0 ? `Faltan ${gMissingTemarios} cerradas` : "Todas las cerradas al día", color: gMissingTemarios === 0 ? "#34d399" : "#38bdf8", filter: "NO_TEMARIO" },
-      { lbl: "Cuestionarios", val: `${gQuizUnits}/${gQuizExpected}`, sub: gMissingQuiz > 0 ? `Faltan ${gMissingQuiz} cerradas` : "Todas las cerradas al día", color: gMissingQuiz === 0 ? "#34d399" : "#2dd4bf", filter: "NO_QUIZ" },
-      { lbl: "SVGs", val: `${gSvgUnits}/${gSvgExpected}`, sub: gMissingSvg > 0 ? `${gSvgFiles} diag. · Faltan ${gMissingSvg} cerradas` : `${gSvgFiles} diagramas · Al día`, color: gMissingSvg === 0 ? "#34d399" : "#f472b6", filter: "NO_SVG" },
-      { lbl: "PDFs Prometeo", val: `${gPdfs}/${gUnitsForPdf}`, sub: gUnitsForPdf - gPdfs > 0 ? `Faltan ${gUnitsForPdf - gPdfs} unidades` : "Todos cubiertos", color: gPdfs === gUnitsForPdf ? "#34d399" : "#fb7185", filter: "NO_PDF" },
-    ];
     kpiRoot.replaceChildren();
-    for (const k of kpiCards) {
-      const c = document.createElement("button");
-      c.type = "button";
-      c.className = "vault-kpi-card" + (ui.vaultFilter === k.filter && k.filter !== "ALL" ? " is-active" : "");
-      c.innerHTML = `<span class="vk-lbl">${k.lbl}</span><strong class="vk-val" style="color:${k.color}">${k.val}</strong><span class="vk-sub">${k.sub}</span>`;
-      c.addEventListener("click", () => {
-        ui.vaultFilter = ui.vaultFilter === k.filter ? "ALL" : k.filter;
-        renderVaultDirectory();
-      });
-      kpiRoot.appendChild(c);
-    }
 
     // Filter & render subject directory cards
     treeRoot.replaceChildren();
@@ -2443,48 +2852,47 @@
       if (!showSubject) continue;
       renderedCount++;
 
-      const card = document.createElement("div");
+      if (!ui.vaultSubjectOpen) ui.vaultSubjectOpen = new Set();
+      const subjectKey = entry.key;
+      const forceSubjectOpen = Boolean(q) || ui.vaultFilter !== "ALL" || ui.vaultSubject !== "ALL";
+      const card = document.createElement("details");
       card.className = "vault-subj-card";
       card.style.borderLeftColor = entry.subj.bar;
+      card.open = forceSubjectOpen || ui.vaultSubjectOpen.has(subjectKey);
+      card.addEventListener("toggle", () => {
+        if (card.open) ui.vaultSubjectOpen.add(subjectKey);
+        else ui.vaultSubjectOpen.delete(subjectKey);
+      });
 
-      // Subject header
-      const head = document.createElement("div");
+      // Cabecera desplegable de asignatura
+      const head = document.createElement("summary");
       head.className = "vault-subj-head";
 
       const titleSide = document.createElement("div");
       titleSide.className = "vault-subj-title";
-      titleSide.innerHTML = `<span class="vault-folder-ico">📁</span><strong style="color:${entry.subj.fg}">${entry.subj.folder}/</strong><span class="vault-subj-sub">${entry.subj.name}</span>`;
+      titleSide.innerHTML = `<strong>${escHtml(entry.subj.folder)}/</strong><span class="vault-subj-sub">${escHtml(entry.subj.name)}</span>`;
       head.appendChild(titleSide);
 
       const badgesSide = document.createElement("div");
       badgesSide.className = "vault-subj-badges";
+      const summaryPill = document.createElement("span");
+      summaryPill.className = "vault-pill is-dim";
+      summaryPill.textContent = `${filteredUnits.length} ${filteredUnits.length === 1 ? "unidad" : "unidades"} · ${entry.sClasses} .md`;
+      badgesSide.appendChild(summaryPill);
+      head.appendChild(badgesSide);
+      card.appendChild(head);
 
-      if (entry.pizarra.length > 0) {
-        const pp = document.createElement("span");
-        pp.className = "vault-pill is-dim";
-        pp.textContent = `🖼️ Pizarra (${entry.pizarra.length})`;
-        badgesSide.appendChild(pp);
-      }
-
-      const tDen = entry.sTemariosExpected;
-      const qDen = entry.sQuizExpected;
-      const sumPill = document.createElement("span");
-      sumPill.className = "vault-pill is-dim";
-      sumPill.textContent = `${entry.sClasses} .md · 🎙️ ${entry.sAudios}/${entry.sClassesForAudio} · 📖🎧 ${entry.sClsSyncAudios}/${entry.sClassesForAudio} · ${entry.sTemarios}/${tDen} 📖 · ${entry.sQuizUnits}/${qDen} 🧪 · ${entry.sSvgFiles} 🎨 · ${entry.sPdfs}/${entry.sUnitsForPdf} 📕`;
-      badgesSide.appendChild(sumPill);
-
+      const body = document.createElement("div");
+      body.className = "vault-subj-body";
       if (isBridge && entry.sPdfs < entry.sUnitsForPdf) {
         const pdfBtn = document.createElement("button");
         pdfBtn.type = "button";
         pdfBtn.className = "btn btn-sm btn-ghost";
         pdfBtn.title = `Descargar PDFs oficiales de ${entry.subj.name}`;
-        pdfBtn.textContent = "📥 PDFs";
+        pdfBtn.textContent = "Descargar PDFs";
         pdfBtn.addEventListener("click", () => window.TRACKER_AUTO_UI.triggerPdfs(entry.key));
-        badgesSide.appendChild(pdfBtn);
+        body.appendChild(pdfBtn);
       }
-
-      head.appendChild(badgesSide);
-      card.appendChild(head);
 
       // Units list
       const uList = document.createElement("div");
@@ -2876,7 +3284,8 @@
         uList.appendChild(extrasDet);
       }
 
-      card.appendChild(uList);
+      body.appendChild(uList);
+      card.appendChild(body);
       treeRoot.appendChild(card);
     }
 
@@ -2953,7 +3362,59 @@
       }
     }
 
+    // Vista compacta de la semana completa para móvil (5 días de un vistazo)
+    const mobileWeek = document.createElement("div");
+    mobileWeek.className = "sched-mobile-week";
+    mobileWeek.setAttribute("aria-label", "Horario semanal compacto");
+
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const mondayOffset = (dow + 6) % 7;
+    monday.setDate(monday.getDate() - mondayOffset);
+
+    for (let d = 1; d <= 5; d++) {
+      const dDate = new Date(monday);
+      dDate.setDate(monday.getDate() + d - 1);
+      const dayCard = document.createElement("section");
+      dayCard.className = "sched-mweek-day" + (dow === d ? " is-today" : "");
+
+      const head = document.createElement("div");
+      head.className = "sched-mweek-head";
+      head.innerHTML = `<strong>${DAYS_FULL[d]}</strong><span>${pad2(dDate.getDate())} ${MONTHS_ES[dDate.getMonth()]}</span>${dow === d ? '<span class="badge info">Hoy</span>' : ""}`;
+      dayCard.appendChild(head);
+
+      const list = document.createElement("div");
+      list.className = "sched-mweek-list";
+      const slots = DATA.schedule
+        .filter((s) => s.day === d)
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      if (slots.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "sched-mweek-empty";
+        empty.textContent = "Sin clases";
+        list.appendChild(empty);
+      } else {
+        for (const slot of slots) {
+          const subj = DATA.subjects[slot.subject];
+          if (!subj) continue;
+          const isNow = dow === d && nowMin >= timeToMinutes(slot.start) && nowMin < timeToMinutes(slot.end);
+          const row = document.createElement("div");
+          row.className = "sched-mweek-row" + (isNow ? " is-now" : "");
+          row.innerHTML = `
+            <span class="sched-mweek-time">${slot.start}–${slot.end}</span>
+            <span class="sched-mweek-dot" style="background:${subj.bar}"></span>
+            <span class="sched-mweek-subj">${escHtml(subj.name)}</span>
+            ${isNow ? '<span class="badge info">Ahora</span>' : ""}
+            ${slot.meet ? `<a class="sched-mweek-meet" href="${escHtml(slot.meet)}" target="_blank" rel="noopener noreferrer">Meet ↗</a>` : ""}`;
+          list.appendChild(row);
+        }
+      }
+      dayCard.appendChild(list);
+      mobileWeek.appendChild(dayCard);
+    }
+
     wrap.appendChild(grid);
+    wrap.appendChild(mobileWeek);
   }
 
   // Helper: get events (official milestones + custom reminders) falling on a given YMD date
@@ -2983,6 +3444,71 @@
     setTimeout(() => document.getElementById("rem-title").focus(), 20);
   }
 
+  function getDayDeliveryItems(ymd) {
+    const out = [];
+    const doneDelivMap = (state.prefs && state.prefs.doneDeliveries && typeof state.prefs.doneDeliveries === "object")
+      ? state.prefs.doneDeliveries
+      : {};
+
+    for (const m of DATA.milestones || []) {
+      const end = m.endDate || m.date;
+      if (ymd < m.date || ymd > end || m.type === "holiday") continue;
+      const delivKey = `${m.date}__${m.subject || m.label}`;
+      out.push({
+        kind: "milestone",
+        label: m.label,
+        type: m.type || "milestone",
+        isCustom: false,
+        delivKey,
+        done: m.type === "delivery" ? Boolean(doneDelivMap[delivKey]) : false,
+        ongoing: m.date < ymd && end > m.date,
+      });
+    }
+
+    for (const r of state.reminders || []) {
+      if (r.date !== ymd) continue;
+      const prefix = r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].short}: ` : "";
+      out.push({
+        kind: "reminder",
+        id: r.id,
+        label: prefix + r.title,
+        type: r.type || "delivery",
+        isCustom: true,
+        done: Boolean(r.done),
+      });
+    }
+
+    const oe = DATA.officialExams;
+    if (oe) {
+      for (const df of oe.defenses || []) {
+        if (df.date !== ymd) continue;
+        out.push({
+          kind: "defense",
+          label: df.label,
+          sublabel: `${df.time || ""}${oe.sede ? ` · Sede ${oe.sede}` : ""}`,
+          type: "exam",
+          official: true,
+        });
+      }
+      for (const [callKey, callLbl] of [["ordinaria", "Ordinaria"], ["extraordinaria", "Extraordinaria"]]) {
+        for (const ex of oe[callKey] || []) {
+          if (ex.date !== ymd) continue;
+          const subj = DATA.subjects[ex.subject];
+          out.push({
+            kind: "exam",
+            label: subj?.name || ex.module || "Examen",
+            sublabel: `Examen ${callLbl}${ex.start ? ` · ${ex.start}${ex.end ? `–${ex.end}` : ""}` : ""}`,
+            type: "exam",
+            subjectColor: subj?.bar || "#fb7185",
+            official: true,
+          });
+        }
+      }
+    }
+
+    return out;
+  }
+
   // Render Monthly Calendar + Day Detail Panel (inside Tab 5)
   function renderCalendar(allSessions, now) {
     const todayYMD = toYMD(now);
@@ -2991,28 +3517,9 @@
 
     document.getElementById("cal-month-title").textContent = `${MONTHS_FULL[m]} ${y}`;
 
-    // Quick course months strip
+    // Compatibilidad: el JS cacheado antiguo rellena la tira de meses; el nuevo diseño no la muestra.
     const strip = document.getElementById("cal-months-strip");
-    strip.replaceChildren();
-    for (const cm of COURSE_MONTHS) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "cal-mchip" + (cm.y === y && cm.m === m ? " active" : "");
-      b.textContent = cm.lbl;
-      b.addEventListener("click", () => {
-        ui.calYear = cm.y;
-        ui.calMonth = cm.m;
-        renderAll();
-      });
-      strip.appendChild(b);
-    }
-
-    // Index generated sessions by date
-    const sessByDate = new Map();
-    for (const s of allSessions) {
-      if (!sessByDate.has(s.date)) sessByDate.set(s.date, []);
-      sessByDate.get(s.date).push(s);
-    }
+    if (strip) strip.replaceChildren();
 
     const grid = document.getElementById("cal-grid");
     grid.replaceChildren();
@@ -3033,17 +3540,17 @@
       const cellDate = new Date(y, m, dayNum);
       const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
       const ymd = toYMD(cellDate);
-      const dow = cellDate.getDay();
 
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cal-day" +
         (!inMonth ? " is-out" : "") +
         (ymd === todayYMD ? " is-today" : "") +
-        (ymd === ui.calSelected ? " is-selected" : "") +
-        (DATA.holidays[ymd] ? " is-holiday" : "");
+        (ymd === ui.calSelected ? " is-selected" : "");
 
       if (inMonth) {
+        const hasEvents = getDayDeliveryItems(ymd).length > 0;
+        cell.setAttribute("aria-label", `${formatFullDate(ymd)}${hasEvents ? " · con entregas o exámenes" : ""}`);
         cell.addEventListener("click", () => {
           ui.calSelected = ymd;
           renderAll();
@@ -3052,230 +3559,121 @@
         cell.disabled = true;
       }
 
-      const top = document.createElement("div");
-      top.className = "cal-day-top";
       const numEl = document.createElement("span");
       numEl.className = "cal-day-num";
       numEl.textContent = String(cellDate.getDate());
-      top.appendChild(numEl);
+      cell.appendChild(numEl);
 
-      // Determine classes on this day (past/imparted vs planned future)
-      const daySessions = (sessByDate.get(ymd) || []).filter((s) => !s.rec.skipped);
-      const plannedFuture = inMonth && ymd > todayYMD && dow >= 1 && dow <= 5 && isLectivoDate(ymd)
-        ? DATA.schedule.filter((sl) => {
-            if (sl.day !== dow) return false;
-            const st = DATA.subjects[sl.subject]?.startDate;
-            return !st || ymd >= st;
-          })
-        : [];
-
-      if (daySessions.length > 0) {
-        const allDone = daySessions.every((s) => s.rec.r && s.rec.p);
-        const mk = document.createElement("span");
-        mk.className = "cal-status-mark";
-        mk.style.color = allDone ? "#34d399" : "#fbbf24";
-        mk.textContent = allDone ? "✓" : "•";
-        top.appendChild(mk);
-      }
-      cell.appendChild(top);
-
-      // Subject color dots
-      const dotsSrc = daySessions.length > 0 ? daySessions : plannedFuture;
-      if (dotsSrc.length > 0) {
-        const dots = document.createElement("div");
-        dots.className = "cal-dots";
-        for (const item of dotsSrc) {
-          const d = document.createElement("span");
-          d.className = "cal-dot";
-          d.style.background = DATA.subjects[item.subject].bar;
-          if (daySessions.length === 0) d.style.opacity = "0.45";
-          dots.appendChild(d);
-        }
-        cell.appendChild(dots);
-      }
-
-      // First non-holiday event or holiday tag
-      const evs = inMonth ? getEventsForDate(ymd) : [];
-      const nonHol = evs.find((e) => e.type !== "holiday");
-      if (nonHol) {
-        const tag = document.createElement("div");
-        tag.className = "cal-tag";
-        const col = MILESTONE_COLORS[nonHol.type] || "#38bdf8";
-        tag.style.background = `${col}22`;
-        tag.style.color = col;
-        tag.textContent = nonHol.label;
-        cell.appendChild(tag);
-      } else if (DATA.holidays[ymd]) {
-        const tag = document.createElement("div");
-        tag.className = "cal-tag";
-        tag.style.background = "rgba(74, 222, 128, 0.16)";
-        tag.style.color = "#4ade80";
-        tag.textContent = DATA.holidays[ymd];
-        cell.appendChild(tag);
+      if (inMonth && getDayDeliveryItems(ymd).length > 0) {
+        const dot = document.createElement("span");
+        dot.className = "cal-event-dot";
+        dot.setAttribute("aria-hidden", "true");
+        cell.appendChild(dot);
       }
 
       grid.appendChild(cell);
     }
 
-    // Right Detail Panel for ui.calSelected
+    // Right Detail Panel: solo entregas, exámenes y festivos del día seleccionado
     const detail = document.getElementById("cal-detail");
     detail.replaceChildren();
     const selDate = ui.calSelected;
     const selD = parseYMD(selDate);
 
-    const h3 = document.createElement("h3");
-    h3.textContent = `${DAYS_FULL[selD.getDay()]} · ${formatFullDate(selDate)}`;
-    detail.appendChild(h3);
-
-    const addBtn = document.createElement("button");
-    addBtn.type = "button";
-    addBtn.className = "btn btn-sm btn-primary";
-    addBtn.style.marginBottom = "12px";
-    addBtn.textContent = "+ Añadir entrega / examen este día";
-    addBtn.addEventListener("click", () => openReminderModal(selDate));
-    detail.appendChild(addBtn);
+    const head = document.createElement("div");
+    head.className = "cal-detail-head";
+    head.innerHTML = `<div class="section-label">Entregas y exámenes</div><h3>${formatFullDate(selDate)}</h3><div class="cal-detail-weekday">${DAYS_FULL[selD.getDay()]}</div>`;
+    detail.appendChild(head);
 
     const dlist = document.createElement("div");
     dlist.className = "cal-detail-list";
 
     if (DATA.holidays[selDate]) {
       const hc = document.createElement("div");
-      hc.className = "cal-detail-card";
-      hc.style.borderLeftColor = "#4ade80";
-      hc.textContent = `🎉 Festivo / Vacaciones: ${DATA.holidays[selDate]}`;
+      hc.className = "cal-detail-card is-holiday";
+      hc.innerHTML = `<div class="cal-detail-main"><div class="cal-detail-title"><span class="badge success">Festivo</span><strong>${escHtml(DATA.holidays[selDate])}</strong></div></div>`;
       dlist.appendChild(hc);
     }
 
-    const dayEvs = getEventsForDate(selDate).filter((e) => e.type !== "holiday");
-    for (const ev of dayEvs) {
-      const ec = document.createElement("div");
-      ec.className = "cal-detail-card";
-      ec.style.borderLeftColor = MILESTONE_COLORS[ev.type] || "#38bdf8";
-      const row = document.createElement("div");
-      row.style.display = "flex";
-      row.style.justifyContent = "space-between";
-      row.style.alignItems = "center";
-      row.style.gap = "8px";
-      const txt = document.createElement("span");
-      txt.style.fontWeight = "700";
-      txt.style.fontSize = "0.86rem";
-      if (ev.done) txt.style.textDecoration = "line-through";
-      txt.textContent = (ev.isCustom ? "📌 " : "🎯 ") + ev.label;
-      row.appendChild(txt);
+    const items = getDayDeliveryItems(selDate);
+    for (const item of items) {
+      const badge = item.kind === "defense"
+        ? { text: "Defensa", cls: "info" }
+        : eventBadgeInfo(item.type);
+      const card = document.createElement("div");
+      card.className = "cal-detail-card" + (item.done ? " is-done" : "");
+      const borderCol = item.subjectColor || MILESTONE_COLORS[item.type] || "#38bdf8";
+      card.style.borderLeftColor = borderCol;
 
-      if (ev.isCustom) {
-        const tb = document.createElement("button");
-        tb.type = "button";
-        tb.className = "btn btn-sm " + (ev.done ? "btn-emerald" : "btn-ghost");
-        tb.textContent = ev.done ? "✓" : "○";
-        tb.addEventListener("click", () => {
-          const target = state.reminders.find((r) => r.id === ev.id);
+      const main = document.createElement("div");
+      main.className = "cal-detail-main";
+      const title = document.createElement("div");
+      title.className = "cal-detail-title";
+      title.innerHTML = `<span class="badge ${badge.cls}">${badge.text}</span><strong>${escHtml(item.label)}</strong>`;
+      main.appendChild(title);
+      if (item.sublabel || item.ongoing) {
+        const sub = document.createElement("div");
+        sub.className = "cal-detail-sub";
+        sub.textContent = [item.sublabel, item.ongoing ? "En curso" : ""].filter(Boolean).join(" · ");
+        main.appendChild(sub);
+      }
+      card.appendChild(main);
+
+      const actions = document.createElement("div");
+      actions.className = "cal-detail-actions";
+
+      if (item.kind === "reminder") {
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "icon-btn";
+        doneBtn.title = item.done ? "Marcar pendiente" : "Marcar hecha";
+        doneBtn.setAttribute("aria-label", doneBtn.title);
+        doneBtn.innerHTML = iconSvg(item.done ? "close" : "check", 15);
+        doneBtn.addEventListener("click", () => {
+          const target = state.reminders.find((r) => r.id === item.id);
           if (target) { target.done = !target.done; saveState(); renderAll(); }
         });
-        row.appendChild(tb);
-      }
-      ec.appendChild(row);
-      dlist.appendChild(ec);
-    }
+        actions.appendChild(doneBtn);
 
-    // Official DAW 2º Caja Mágica exams & defenses falling on the selected date
-    const oe = DATA.officialExams;
-    if (oe) {
-      const dayDefs = (oe.defenses || []).filter((d) => d.date === selDate);
-      for (const df of dayDefs) {
-        const dc = document.createElement("div");
-        dc.className = "cal-detail-card cal-exam-card";
-        dc.style.borderLeftColor = "#a78bfa";
-        dc.innerHTML = `<div class="cal-exam-row"><strong>🎓 ${df.label}</strong><span class="cal-exam-time">${df.time}</span></div><div class="cal-exam-sub">Sede ${oe.sede} · ${oe.cycle}</div>`;
-        dlist.appendChild(dc);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn danger";
+        delBtn.title = "Eliminar recordatorio";
+        delBtn.setAttribute("aria-label", "Eliminar recordatorio");
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          state.reminders = state.reminders.filter((r) => r.id !== item.id);
+          saveState();
+          showToast("Recordatorio eliminado");
+          renderAll();
+        });
+        actions.appendChild(delBtn);
+      } else if (item.kind === "milestone" && item.type === "delivery") {
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "icon-btn";
+        doneBtn.title = item.done ? "Marcar como pendiente" : "Marcar como entregada";
+        doneBtn.setAttribute("aria-label", doneBtn.title);
+        doneBtn.innerHTML = iconSvg(item.done ? "close" : "check", 15);
+        doneBtn.addEventListener("click", () => {
+          if (!state.prefs) state.prefs = {};
+          if (!state.prefs.doneDeliveries || typeof state.prefs.doneDeliveries !== "object") state.prefs.doneDeliveries = {};
+          state.prefs.doneDeliveries[item.delivKey] = !item.done;
+          saveState();
+          showToast(!item.done ? "Entrega marcada como hecha" : "Entrega marcada como pendiente");
+          renderAll();
+        });
+        actions.appendChild(doneBtn);
       }
-      const allOffExams = [
-        ...(oe.ordinaria || []).map((x) => ({ ...x, callLabel: "Ordinaria" })),
-        ...(oe.extraordinaria || []).map((x) => ({ ...x, callLabel: "Extraordinaria" })),
-      ].filter((x) => x.date === selDate);
-      for (const ex of allOffExams) {
-        const subj = DATA.subjects[ex.subject];
-        const xc = document.createElement("div");
-        xc.className = "cal-detail-card cal-exam-card";
-        xc.style.borderLeftColor = subj?.bar || "#fb7185";
-        xc.innerHTML = `<div class="cal-exam-row"><strong style="color:${subj?.fg || "#f8fafc"}">📝 ${subj?.name || ex.module}</strong><span class="cal-exam-time">${ex.start}–${ex.end}</span></div><div class="cal-exam-sub">Examen ${ex.callLabel} · Sede ${oe.sede}</div>`;
-        dlist.appendChild(xc);
-      }
-    }
 
-    const selSessions = (sessByDate.get(selDate) || []).filter((s) => !s.rec.skipped);
-    if (selSessions.length > 0) {
-      for (const s of selSessions) {
-        const subj = DATA.subjects[s.subject];
-        const sc = document.createElement("div");
-        sc.className = "cal-detail-card";
-        sc.style.borderLeftColor = subj.bar;
-
-        const topR = document.createElement("div");
-        topR.style.display = "flex";
-        topR.style.justifyContent = "space-between";
-        topR.style.alignItems = "center";
-        const nm = document.createElement("strong");
-        nm.style.fontSize = "0.88rem";
-        nm.style.color = subj.fg;
-        nm.textContent = `${s.start} · ${subj.name}${s.rec.unit ? ` (${unitShort(s.rec.unit)})` : ""}`;
-        topR.appendChild(nm);
-        const btnWrap = document.createElement("div");
-        btnWrap.style.display = "flex";
-        btnWrap.style.gap = "5px";
-        btnWrap.appendChild(buildObsidianButton(s, true));
-        if (s.meet) {
-          const ml = document.createElement("a");
-          ml.href = s.meet; ml.target = "_blank"; ml.rel = "noopener noreferrer";
-          ml.className = "btn btn-sm btn-ghost";
-          ml.textContent = "Meet ↗";
-          btnWrap.appendChild(ml);
-        }
-        topR.appendChild(btnWrap);
-        sc.appendChild(topR);
-
-        const ph = document.createElement("div");
-        ph.className = "phases";
-        const mkMiniP = (field, lbl, cls, act) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "phase-btn" + (act ? ` ${cls}` : "");
-          b.style.padding = "4px 8px";
-          b.style.fontSize = "0.74rem";
-          b.textContent = (act ? "✓ " : "○ ") + lbl;
-          b.addEventListener("click", () => {
-            updateRecord(s.id, { [field]: !act });
-            renderAll();
-          });
-          return b;
-        };
-        ph.appendChild(mkMiniP("r", "Redactar", "done-r", s.rec.r));
-        ph.appendChild(mkMiniP("p", "Repasar", "done-p", s.rec.p));
-        sc.appendChild(ph);
-        dlist.appendChild(sc);
-      }
-    } else if (selDate > todayYMD && selD.getDay() >= 1 && selD.getDay() <= 5 && isLectivoDate(selDate)) {
-      const futureSlots = DATA.schedule.filter((sl) => {
-        if (sl.day !== selD.getDay()) return false;
-        const st = DATA.subjects[sl.subject]?.startDate;
-        return !st || selDate >= st;
-      });
-      for (const sl of futureSlots) {
-        const subj = DATA.subjects[sl.subject];
-        const sc = document.createElement("div");
-        sc.className = "cal-detail-card";
-        sc.style.borderLeftColor = subj.bar;
-        sc.style.opacity = "0.8";
-        sc.textContent = `${sl.start}–${sl.end} · ${subj.name} (prevista)`;
-        dlist.appendChild(sc);
-      }
+      if (actions.children.length > 0) card.appendChild(actions);
+      dlist.appendChild(card);
     }
 
     if (dlist.children.length === 0) {
       const empty = document.createElement("p");
-      empty.style.color = "#94a3b8";
-      empty.style.fontSize = "0.86rem";
-      empty.textContent = "Sin clases ni entregas este día.";
+      empty.className = "cal-detail-empty";
+      empty.textContent = "Sin entregas ni hitos este día.";
       dlist.appendChild(empty);
     }
 
@@ -3308,7 +3706,7 @@
     head.className = "exams-board-head";
 
     const titleWrap = document.createElement("div");
-    titleWrap.innerHTML = `<div class="exams-board-title">🎓 Exámenes y Defensas Oficiales · ${oe.cycle} <span class="exams-sede-pill">Sede ${oe.sede}</span></div><div class="exams-board-sub">Calendario oficial Prometeo 2026/27 · Pulsa cualquier fecha para verla en el calendario</div>`;
+    titleWrap.innerHTML = `<div class="exams-board-title">Exámenes y defensas oficiales · ${oe.cycle} <span class="exams-sede-pill">Sede ${oe.sede}</span></div><div class="exams-board-sub">Calendario oficial Prometeo · Pulsa cualquier fecha para verla en el calendario</div>`;
     head.appendChild(titleWrap);
 
     const toggle = document.createElement("div");
@@ -3397,211 +3795,10 @@
     root.appendChild(daysGrid);
   }
 
-  // Render TAB 5: Monthly Calendar + Milestones & Custom Reminders
+  // Render TAB 5: Monthly Calendar + Official Exams (entregas en el panel del día)
   function renderMilestones(allSessions, now) {
     renderCalendar(allSessions, now);
     renderOfficialExams(now);
-
-    document.querySelectorAll("#milestones-filter [data-mfilter]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.mfilter === ui.milestoneFilter);
-    });
-
-    const grid = document.getElementById("milestones-grid");
-    grid.replaceChildren();
-    const todayYMD = toYMD(now);
-    const todayD = parseYMD(todayYMD);
-
-    const doneDelivMap = (state.prefs && state.prefs.doneDeliveries && typeof state.prefs.doneDeliveries === "object")
-      ? state.prefs.doneDeliveries
-      : {};
-
-    const allItems = [
-      ...DATA.milestones.map((m) => {
-        const delivKey = `${m.date}__${m.subject || m.label}`;
-        return {
-          ...m,
-          delivKey,
-          isCustom: false,
-          done: m.type === "delivery" ? Boolean(doneDelivMap[delivKey]) : false,
-        };
-      }),
-      ...state.reminders.map((r) => ({
-        id: r.id,
-        date: r.date,
-        label: r.subject && DATA.subjects[r.subject] ? `${DATA.subjects[r.subject].name} · ${r.title}` : r.title,
-        type: r.type,
-        isCustom: true,
-        done: Boolean(r.done),
-      })),
-    ].sort((a, b) => a.date.localeCompare(b.date));
-
-    const filtered = allItems.filter((m) => {
-      const end = m.endDate || m.date;
-      if (ui.milestoneFilter === "CUSTOM") return m.type === "delivery" || m.isCustom;
-      if (ui.milestoneFilter === "OFFICIAL") return !m.isCustom;
-      if (ui.milestoneFilter === "EXAMS") return m.type === "exam";
-      if (ui.milestoneFilter === "UPCOMING") return end >= todayYMD && !m.done;
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      const emp = document.createElement("div");
-      emp.className = "empty-state";
-      emp.style.gridColumn = "1 / -1";
-      emp.textContent = "No hay entregas o hitos en este filtro. Pulsa «+ Nueva entrega / examen» para añadir uno.";
-      grid.appendChild(emp);
-      return;
-    }
-
-    for (const m of filtered) {
-      const end = m.endDate || m.date;
-      const isPast = end < todayYMD;
-      const diff = Math.round((parseYMD(m.date) - todayD) / 86400000);
-
-      const item = document.createElement("div");
-      item.className = "milestone-item" + (isPast ? " is-past" : "") + (m.done ? " is-done-rem" : "");
-      item.style.borderLeftColor = MILESTONE_COLORS[m.type] || "#64748b";
-
-      const left = document.createElement("div");
-      left.style.flex = "1";
-      left.style.minWidth = "0";
-      const dt = document.createElement("div");
-      dt.className = "milestone-date";
-      dt.textContent = (m.isCustom ? "📌 Propio · " : "") + (m.endDate ? `${formatFullDate(m.date)} – ${formatFullDate(m.endDate)}` : formatFullDate(m.date));
-      if (m.subject && DATA.subjects[m.subject]) {
-        const sObj = DATA.subjects[m.subject];
-        const sPill = document.createElement("span");
-        sPill.className = "subj-tag";
-        sPill.style.marginLeft = "8px";
-        sPill.style.background = sObj.bg;
-        sPill.style.color = sObj.fg;
-        sPill.style.border = `1px solid ${sObj.bar}55`;
-        sPill.textContent = sObj.short;
-        dt.appendChild(sPill);
-      }
-      const lb = document.createElement("div");
-      lb.className = "milestone-label";
-      lb.textContent = m.label;
-      left.appendChild(dt);
-      left.appendChild(lb);
-
-      if (m.format || m.weight || (Array.isArray(m.details) && m.details.length) || m.classDoc) {
-        const det = document.createElement("details");
-        det.className = "milestone-doc-details";
-        const sum = document.createElement("summary");
-        sum.textContent = "📋 Ver requisitos, formato y documentación";
-        det.appendChild(sum);
-
-        const body = document.createElement("div");
-        body.className = "milestone-doc-body";
-        if (m.format) {
-          const fp = document.createElement("div");
-          fp.innerHTML = `<strong>📦 Formato:</strong> `;
-          fp.appendChild(document.createTextNode(m.format));
-          body.appendChild(fp);
-        }
-        if (m.weight) {
-          const wp = document.createElement("div");
-          wp.innerHTML = `<strong>⚖️ Peso / Rúbrica:</strong> `;
-          wp.appendChild(document.createTextNode(m.weight));
-          body.appendChild(wp);
-        }
-        if (Array.isArray(m.details) && m.details.length) {
-          const ul = document.createElement("ul");
-          ul.className = "milestone-doc-list";
-          for (const line of m.details) {
-            const li = document.createElement("li");
-            li.textContent = line;
-            ul.appendChild(li);
-          }
-          body.appendChild(ul);
-        }
-        if (m.classDoc) {
-          const acts = document.createElement("div");
-          acts.style.display = "flex";
-          acts.style.gap = "6px";
-          acts.style.flexWrap = "wrap";
-          acts.style.marginTop = "8px";
-          const vault = encodeURIComponent(DATA.obsidianVault || "DAW2");
-          const obsA = document.createElement("a");
-          obsA.className = "btn btn-sm btn-ghost";
-          obsA.href = `obsidian://open?vault=${vault}&file=${encodeURIComponent(m.classDoc)}`;
-          obsA.textContent = "🟣 Ver clase donde se explicó (Obsidian)";
-          acts.appendChild(obsA);
-          body.appendChild(acts);
-        }
-        det.appendChild(body);
-        left.appendChild(det);
-      }
-
-      item.appendChild(left);
-
-      const right = document.createElement("div");
-      right.className = "milestone-actions";
-
-      const badge = document.createElement("span");
-      badge.className = "days-badge";
-      if (m.done) {
-        badge.textContent = "Hecho";
-        badge.style.color = "#34d399";
-      } else if (isPast) {
-        badge.textContent = "Pasado";
-        badge.style.color = "#64748b";
-      } else if (diff <= 0) {
-        badge.textContent = diff === 0 ? "Hoy" : "En curso";
-        badge.style.color = "#34d399";
-      } else {
-        badge.textContent = `en ${diff}d`;
-        if (diff <= 3) badge.style.color = "#fb7185";
-      }
-      right.appendChild(badge);
-
-      if (m.isCustom) {
-        const doneBtn = document.createElement("button");
-        doneBtn.type = "button";
-        doneBtn.className = "icon-btn";
-        doneBtn.title = m.done ? "Marcar pendiente" : "Marcar hecha";
-        doneBtn.textContent = m.done ? "↺" : "✓";
-        doneBtn.addEventListener("click", () => {
-          const target = state.reminders.find((r) => r.id === m.id);
-          if (target) { target.done = !target.done; saveState(); renderAll(); }
-        });
-        right.appendChild(doneBtn);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "icon-btn danger";
-        delBtn.title = "Eliminar recordatorio";
-        delBtn.textContent = "🗑";
-        delBtn.addEventListener("click", () => {
-          state.reminders = state.reminders.filter((r) => r.id !== m.id);
-          saveState();
-          showToast("Recordatorio eliminado");
-          renderAll();
-        });
-        right.appendChild(delBtn);
-      } else if (m.type === "delivery" && m.delivKey) {
-        const doneBtn = document.createElement("button");
-        doneBtn.type = "button";
-        doneBtn.className = "icon-btn";
-        doneBtn.title = m.done ? "Marcar como pendiente" : "Marcar como entregada";
-        doneBtn.textContent = m.done ? "↺" : "✓";
-        doneBtn.addEventListener("click", () => {
-          if (!state.prefs) state.prefs = {};
-          if (!state.prefs.doneDeliveries || typeof state.prefs.doneDeliveries !== "object") {
-            state.prefs.doneDeliveries = {};
-          }
-          state.prefs.doneDeliveries[m.delivKey] = !m.done;
-          saveState();
-          showToast(!m.done ? "✓ Entrega marcada como hecha" : "Entrega marcada como pendiente");
-          renderAll();
-        });
-        right.appendChild(doneBtn);
-      }
-
-      item.appendChild(right);
-      grid.appendChild(item);
-    }
   }
 
   function applyCompactMode() {
@@ -3673,17 +3870,15 @@
     document.querySelectorAll("#term-pills .fp-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.term === ui.term);
     });
-    document.querySelectorAll("#unit-pills .fp-pill").forEach((b) => {
-      b.classList.toggle("active", b.dataset.unit === ui.unit);
-    });
+    const unitFilterSel = document.getElementById("unit-filter-select");
+    if (unitFilterSel) unitFilterSel.value = ui.unit;
     const chkSkip = document.getElementById("chk-show-skipped");
     if (chkSkip) chkSkip.checked = ui.status === "SKIPPED";
 
-    // Count active secondary filters
+    // Contador de filtros del popover (estado/unidad están visibles en la barra)
     let activeCount = 0;
-    if (ui.status !== "ALL") activeCount++;
     if (ui.term !== "ALL") activeCount++;
-    if (ui.unit !== "ALL") activeCount++;
+    if (ui.status === "SKIPPED") activeCount++;
     const countBadge = document.getElementById("filters-active-count");
     if (countBadge) {
       countBadge.textContent = `${activeCount}`;
@@ -3692,7 +3887,7 @@
     const fBtn = document.getElementById("btn-filters-popover");
     if (fBtn) fBtn.classList.toggle("is-active-filter", activeCount > 0);
 
-    // Removable active filter tags
+    // Etiquetas solo para filtros que no se ven en la barra principal
     const tagsWrap = document.getElementById("active-filter-tags");
     if (tagsWrap) {
       tagsWrap.replaceChildren();
@@ -3704,23 +3899,12 @@
         span.addEventListener("click", onRemove);
         tagsWrap.appendChild(span);
       };
-      if (ui.status !== "ALL") {
-        const sMap = {
-          PENDING: "Pendientes",
-          AUTO_NEW: "🆕 Vídeos",
-          NO_R: "Sin redactar",
-          R_NO_P: "Sin repasar",
-          DONE: "Completas",
-          SKIPPED: "Solo descartadas",
-        };
-        mkTag(sMap[ui.status] || ui.status, () => { ui.status = "ALL"; renderAll(); });
-      }
       if (ui.term !== "ALL") {
         const tMap = { T1: "1º Trim", T2: "2º Trim", REP: "Repaso" };
         mkTag(`Trim: ${tMap[ui.term] || ui.term}`, () => { ui.term = "ALL"; renderAll(); });
       }
-      if (ui.unit !== "ALL") {
-        mkTag(`Unidad: ${ui.unit === "NONE" ? "Sin unidad" : ui.unit}`, () => { ui.unit = "ALL"; renderAll(); });
+      if (ui.status === "SKIPPED") {
+        mkTag("Solo desactivadas", () => { ui.status = "ALL"; renderAll(); });
       }
     }
 
@@ -3739,10 +3923,7 @@
     syncTabs();
     renderTopBanner(now);
     renderKPIs(allSessions);
-    renderChipStrip("subject-chips", ui.subject, (key) => {
-      ui.subject = key;
-      renderAll();
-    });
+    renderSubjectSelect(ui.subject);
     const requiredBanks = TAB_BANKS[ui.tab] || [];
     if (requiredBanks.length && !banksReady(requiredBanks)) {
       showTabBankLoading(ui.tab);
@@ -3754,7 +3935,6 @@
       renderSessions(allSessions);
     }
     if (ui.tab === "units") renderUnits(allSessions);
-    if (ui.tab === "subjects") renderSubjects(allSessions);
     if (ui.tab === "vault") renderVaultDirectory();
     if (ui.tab === "schedule") renderSchedule(now);
     if (ui.tab === "milestones") renderMilestones(allSessions, now);
@@ -3824,21 +4004,20 @@
       addOpt(muUnit, uo.id, uo.label);
     }
 
-    // Zero-select Unit Pills (for Filter Popover & Batch Drawer)
-    const unitPills = document.getElementById("unit-pills");
-    if (unitPills) {
-      unitPills.replaceChildren();
-      const mkPill = (val, label) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "fp-pill" + (ui.unit === val ? " active" : "");
-        b.dataset.unit = val;
-        b.textContent = label;
-        unitPills.appendChild(b);
+    // Inline unit filter select (inside Clases)
+    const unitFilterSelect = document.getElementById("unit-filter-select");
+    if (unitFilterSelect) {
+      unitFilterSelect.replaceChildren();
+      const addUnitOpt = (val, label) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        unitFilterSelect.appendChild(o);
       };
-      mkPill("ALL", "Todas");
-      mkPill("NONE", "Sin unidad");
-      for (const uo of DATA.unitOptions) mkPill(uo.id, uo.short);
+      addUnitOpt("ALL", "Todas las unidades");
+      addUnitOpt("NONE", "Sin unidad");
+      for (const uo of DATA.unitOptions) addUnitOpt(uo.id, uo.label);
+      unitFilterSelect.value = ui.unit;
     }
 
     const bulkPills = document.getElementById("bulk-unit-pills");
@@ -3921,6 +4100,7 @@
     bindPopover("btn-quick-add", "menu-quick-add");
     bindPopover("btn-tools-menu", "menu-tools");
     bindPopover("btn-filters-popover", "filter-popover-panel");
+    bindPopover("btn-vault-filters", "vault-filter-popover");
 
     // Prometeo Modal trigger (Desktop + Mobile)
     const openPrometeo = () => {
@@ -3947,7 +4127,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "sheet-item";
-        b.innerHTML = `<span>${it.ico}</span><span>${it.label}</span>`;
+        b.innerHTML = `<span class="sheet-ico">${iconSvg(it.icon || "file", 16)}</span><span>${escHtml(it.label)}</span>`;
         b.addEventListener("click", () => {
           sheet.classList.add("hidden");
           it.action();
@@ -3957,27 +4137,20 @@
       sheet.classList.remove("hidden");
     };
 
-    const btnMobAdd = document.getElementById("btn-mobile-add");
-    if (btnMobAdd) {
-      btnMobAdd.addEventListener("click", () => {
-        openMobileSheet("Nuevo registro", [
-          { ico: "📌", label: "Añadir entrega o examen", action: () => openReminderModal() },
-          { ico: "📚", label: "Añadir clase extra / tutoría", action: () => document.getElementById("btn-add-extra")?.click() },
-          { ico: "⚡", label: "Ponerse al día (rango de fechas)", action: () => document.getElementById("btn-catchup")?.click() },
-        ]);
-      });
-    }
     const btnMobTools = document.getElementById("btn-mobile-tools");
     if (btnMobTools) {
       btnMobTools.addEventListener("click", () => {
         openMobileSheet("Herramientas", [
-          { ico: "📂", label: "Re-sincronizar carpetas DAW2", action: () => document.getElementById("btn-resync-vault")?.click() },
-          { ico: "🤖", label: "Configurar Prometeo Auto", action: openPrometeo },
-          { ico: "☁️", label: "Sincronización PC ↔ Android", action: () => document.getElementById("btn-sync")?.click() },
-          { ico: "📋", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
-          { ico: "📋", label: "Copiar script Máster", action: () => document.getElementById("btn-copy-master")?.click() },
-          { ico: "⊟", label: "Alternar modo compacto", action: () => document.getElementById("btn-compact")?.click() },
-          { ico: "⌨", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
+          { icon: "book", label: "Añadir clase extra / tutoría", action: () => document.getElementById("btn-add-extra")?.click() },
+          { icon: "bolt", label: "Ponerse al día (rango de fechas)", action: () => document.getElementById("btn-catchup")?.click() },
+          { icon: "bolt", label: "Configurar Prometeo Auto", action: openPrometeo },
+          { icon: "sync", label: "Sincronización PC ↔ Android", action: () => document.getElementById("btn-sync")?.click() },
+          { icon: "sync", label: "Re-sincronizar carpetas DAW2", action: () => document.getElementById("btn-resync-vault")?.click() },
+          { icon: "file", label: "Copiar script FP (copiaFP.js)", action: () => document.getElementById("btn-copy-fp")?.click() },
+          { icon: "file", label: "Copiar script Máster (copiaMASTER.js)", action: () => document.getElementById("btn-copy-master")?.click() },
+          { icon: "compact", label: "Alternar modo compacto", action: () => document.getElementById("btn-compact")?.click() },
+          { icon: "theme", label: "Cambiar tema claro / oscuro", action: () => document.getElementById("btn-theme-toggle")?.click() },
+          { icon: "file", label: "Atajos de teclado", action: () => document.getElementById("btn-shortcuts")?.click() },
         ]);
       });
     }
@@ -4018,12 +4191,21 @@
       renderAll();
     });
 
-    document.getElementById("unit-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-unit]");
-      if (!btn) return;
-      ui.unit = btn.dataset.unit;
-      renderAll();
-    });
+    const unitFilterSelect = document.getElementById("unit-filter-select");
+    if (unitFilterSelect) {
+      unitFilterSelect.addEventListener("change", (e) => {
+        ui.unit = e.target.value;
+        renderAll();
+      });
+    }
+
+    const subjectSelect = document.getElementById("subject-select");
+    if (subjectSelect) {
+      subjectSelect.addEventListener("change", (e) => {
+        ui.subject = e.target.value;
+        renderAll();
+      });
+    }
 
     document.getElementById("chk-show-skipped").addEventListener("change", (e) => {
       ui.status = e.target.checked ? "SKIPPED" : "ALL";
@@ -4261,12 +4443,29 @@
       renderAll();
     });
 
+    const unitsSubjectSelect = document.getElementById("units-subject-select");
+    if (unitsSubjectSelect) {
+      unitsSubjectSelect.addEventListener("change", (e) => {
+        ui.unitsSubject = e.target.value;
+        renderAll();
+      });
+    }
+
     document.getElementById("vault-filter-pills")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-vfilter]");
       if (!btn) return;
       ui.vaultFilter = btn.dataset.vfilter;
+      closePopovers();
       renderVaultDirectory();
     });
+
+    const vaultSubjectSelect = document.getElementById("vault-subject-select");
+    if (vaultSubjectSelect) {
+      vaultSubjectSelect.addEventListener("change", (e) => {
+        ui.vaultSubject = e.target.value;
+        renderVaultDirectory();
+      });
+    }
 
     const runVaultSearch = debounce(() => renderVaultDirectory(), 150);
     document.getElementById("vault-search")?.addEventListener("input", (e) => {
@@ -4328,6 +4527,14 @@
     };
     document.getElementById("btn-compact").addEventListener("click", toggleCompact);
 
+    const themeBtn = document.getElementById("btn-theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        closePopovers();
+        toggleTheme();
+      });
+    }
+
     // Shortcuts Help Modal
     document.getElementById("btn-shortcuts").addEventListener("click", () => {
       closePopovers();
@@ -4374,9 +4581,6 @@
         copyScript(DATA.copyScripts.master, "Máster (copiaMASTER.js)");
       } else if (e.key.toLowerCase() === "a") {
         if (window.TRACKER_AUTO_UI) window.TRACKER_AUTO_UI.openModal();
-      } else if (e.key.toLowerCase() === "n") {
-        e.preventDefault();
-        openReminderModal();
       } else if (e.key === "?") {
         document.getElementById("modal-shortcuts").classList.toggle("hidden");
       }
@@ -4385,6 +4589,7 @@
 
   populateSelects();
   initEvents();
+  applyTheme(getSavedTheme());
   if (window.TRACKER_QUIZ) {
     window.TRACKER_QUIZ.init({
       getSubjects: () => DATA.subjects,
@@ -4392,9 +4597,9 @@
       getUnitMastery: (subj, unitId) => getUnitMeta(subj, unitId),
       bumpUnitMastery: (subj, unitId) => {
         const cur = getUnitMeta(subj, unitId).reviewCount || 0;
-        const next = Math.min(3, cur + 1);
+        const next = Math.min(MASTERY_MAX, cur + 1);
         updateUnitMeta(subj, unitId, { reviewCount: next, repasadaAt: toYMD(new Date()) });
-        showToast(`✓ ${DATA.subjects[subj]?.short || subj} · ${unitId} subida a ${MASTERY_LEVELS[next].label} (${MASTERY_LEVELS[next].pct}%)`);
+        showToast(`✓ ${DATA.subjects[subj]?.short || subj} · ${unitId}: ${MASTERY_LEVELS[next].label} (${MASTERY_LEVELS[next].pct}%)`);
       },
       switchToQuizTab: () => {
         ui.tab = "quizzes";
@@ -4518,6 +4723,7 @@
     if (crossedBoundary) renderAll(true);
   }
 
+  migrateMasteryScale();
   renderAll();
   setInterval(clockTick, 60000);
 })();

@@ -4,6 +4,8 @@ Seguimiento de clases, unidades, Obsidian y tests del curso **2º DAW Online + M
 
 PWA estática (HTML + CSS + JavaScript vanilla, sin framework ni build) desplegada en GitHub Pages, con scripts locales de apoyo para transcripción, redacción con IA y audio de repaso sincronizado.
 
+> Puesta en marcha desde cero: [docs/implementacion.md](docs/implementacion.md).
+
 ## Características
 
 - **Hoy** — dashboard con la clase del día, KPIs y acciones rápidas.

@@ -1,20 +1,105 @@
 /* dawFP-tracker · base (split from styles.css) */
 :root {
+  color-scheme: dark;
+
+  /* Superficies y bordes */
   --bg: #0b0e14;
   --surface: #11151d;
   --surface-2: #171c26;
   --surface-3: #1e2533;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border: #1e2632;
+  --border-strong: #3f4d62;
+
+  /* Texto */
   --text: #eef2f8;
-  --text-muted: #93a0b4;
-  --text-dim: #647187;
+  --text-muted: #9aa7b9;
+  --text-dim: #728196;
+
+  /* Acento y foco */
   --cyan: #38bdf8;
-  --emerald: #34d399;
-  --amber: #fbbf24;
-  --violet: #a78bfa;
-  --rose: #fb7185;
+  --on-accent: #07131d;
+  --active: #102b3a;
+  --focus: #67d3ff;
+
+  /* Estados semánticos */
+  --success: #57dfb1;
+  --warning: #f6c95b;
+  --danger: #ff91a2;
+  --info: #9fbaff;
+  --success-bg: #102a26;
+  --warning-bg: #2b2316;
+  --danger-bg: #321e27;
+  --info-bg: #1b263c;
+
+  /* Alias compatibles con el CSS existente */
+  --emerald: var(--success);
+  --amber: var(--warning);
+  --violet: #b6a5fa;
+  --rose: var(--danger);
+
+  /* Espaciado, radios, sombra y movimiento */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --radius-sm: 8px;
   --radius: 10px;
+  --radius-lg: 12px;
+  --shadow: 0 12px 36px #0005;
+
+  /* Tipografía */
+  --font: Inter, system-ui, 'Noto Sans', 'Segoe UI', sans-serif;
+  --size-badge: 0.75rem;
+  --size-ui: 0.875rem;
+  --size-body: 1rem;
+  --size-title: clamp(1.75rem, 4vw, 2.125rem);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --motion: 150ms ease;
+  --target: 44px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #edf1f6;
+  --surface-3: #e2e8f0;
+  --border: #ccd5e1;
+  --border-strong: #687990;
+
+  --text: #17212f;
+  --text-muted: #45556b;
+  --text-dim: #53647b;
+
+  --cyan: #00678d;
+  --on-accent: #ffffff;
+  --active: #d9f0fa;
+  --focus: #00678d;
+
+  --success: #116347;
+  --warning: #754800;
+  --danger: #9b2843;
+  --info: #335a9c;
+  --success-bg: #e2f5ec;
+  --warning-bg: #fff0cf;
+  --danger-bg: #fce4eb;
+  --info-bg: #e4edfc;
+
+  --emerald: var(--success);
+  --amber: var(--warning);
+  --violet: #6048a6;
+  --rose: var(--danger);
+
+  --shadow: 0 12px 36px #17212f24;
 }
 
 * {
@@ -24,7 +109,8 @@
 }
 
 body {
-  font-family: 'Inter', 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
+  font-size: 0.875rem;
   background: var(--bg);
   color: var(--text);
   line-height: 1.48;
@@ -38,7 +124,20 @@ a {
   text-decoration: none;
 }
 
-button, input, select {
+button, input, select, textarea {
   font: inherit;
   color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

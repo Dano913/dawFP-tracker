@@ -3,28 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#07050c" />
+  <meta name="theme-color" content="#0b0e14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/images/daw-w3d-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="assets/images/daw-w3d-apple.png" sizes="180x180" />
   <title>DAW · 2026/2027</title>
-  <link rel="stylesheet" href="src/css/base.css?v=68" />
-  <link rel="stylesheet" href="src/css/views.css?v=68" />
-  <link rel="stylesheet" href="src/css/quiz.css?v=68" />
-  <link rel="stylesheet" href="src/css/activities.css?v=68" />
-  <link rel="stylesheet" href="src/css/auto.css?v=68" />
-  <link rel="stylesheet" href="src/css/layout.css?v=68" />
-  <link rel="stylesheet" href="src/css/components.css?v=68" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("daw2_tracker_theme");
+        var light = saved === "light";
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", light ? "#f4f6f9" : "#0b0e14");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="src/css/base.css?v=75" />
+  <link rel="stylesheet" href="src/css/views.css?v=75" />
+  <link rel="stylesheet" href="src/css/quiz.css?v=75" />
+  <link rel="stylesheet" href="src/css/activities.css?v=75" />
+  <link rel="stylesheet" href="src/css/auto.css?v=75" />
+  <link rel="stylesheet" href="src/css/layout.css?v=75" />
+  <link rel="stylesheet" href="src/css/components.css?v=75" />
+  <link rel="stylesheet" href="src/css/design-system.css?v=75" />
   <script src="data.js?v=63" defer></script>
   <script src="src/js/files_index.js?v=59" defer></script>
   <script src="src/js/auto_status.js?v=59" defer></script>
   <script src="src/js/sync.js?v=59" defer></script>
-  <script src="src/js/auto_ui.js?v=59" defer></script>
+  <script src="src/js/auto_ui.js?v=75" defer></script>
   <script src="src/js/sync_reader.js?v=59" defer></script>
-  <script src="src/js/quiz.js?v=62" defer></script>
-  <script src="src/js/activities.js?v=59" defer></script>
-  <script src="src/js/app.js?v=67" defer></script>
+  <script src="src/js/quiz.js?v=75" defer></script>
+  <script src="src/js/activities.js?v=75" defer></script>
+  <script src="src/js/app.js?v=75" defer></script>
 </head>
 <body>
   <div class="app-layout">
@@ -32,107 +44,114 @@
     <aside class="sidebar" aria-label="Navegación principal">
       <div class="sidebar-top">
         <div class="sidebar-brand">
-          <img class="brand-logo" src="assets/images/daw-w3d-192.png" alt="DAW" style="object-fit:cover;padding:0;" />
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M4 16l8 4 8-4"/></svg>
+          </span>
           <div class="brand-meta">
-            <div class="brand-title">DAW</div>
-            <div class="brand-sub" id="clock-subtitle">Prometeo · 2026/27</div>
+            <div class="brand-title">DAW Tracker</div>
+            <div class="brand-sub">Espacio de estudio</div>
+          </div>
+
+          <div class="quick-add-wrap">
+            <button type="button" class="sidebar-plus" id="btn-quick-add" aria-haspopup="true" aria-expanded="false" aria-label="Nuevo" title="Nuevo (N)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div class="popover-menu hidden" id="menu-quick-add" role="menu">
+              <button type="button" class="popover-item" id="btn-add-extra" role="menuitem">
+                <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg></span><span>Clase extra / tutoría</span>
+              </button>
+              <button type="button" class="popover-item" id="btn-catchup" role="menuitem">
+                <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><span>Ponerse al día (rango)</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="quick-add-wrap">
-          <button type="button" class="sidebar-cta" id="btn-quick-add" aria-haspopup="true" aria-expanded="false">
-            <span class="cta-plus">+</span>
-            <span>Nuevo</span>
-          </button>
-          <div class="popover-menu hidden" id="menu-quick-add" role="menu">
-            <button type="button" class="popover-item" id="btn-add-reminder" role="menuitem">
-              <span>📌</span><span>Entrega o examen</span><kbd>N</kbd>
-            </button>
-            <button type="button" class="popover-item" id="btn-add-extra" role="menuitem">
-              <span>📚</span><span>Clase extra / tutoría</span>
-            </button>
-            <button type="button" class="popover-item" id="btn-catchup" role="menuitem">
-              <span>⚡</span><span>Ponerse al día (rango)</span>
-            </button>
-          </div>
-        </div>
-
-        <nav class="sidebar-nav" id="sidebar-nav">
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="Áreas">
+          <div class="section-label">Espacio de trabajo</div>
           <button type="button" class="nav-item active" data-area="today">
-            <span class="nav-ico">🏠</span>
+            <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3zM9 20v-6h6v6"/></svg></span>
             <span class="nav-lbl">Hoy</span>
             <span class="nav-live-dot hidden" id="nav-live-dot" title="Clase en directo ahora"></span>
           </button>
           <button type="button" class="nav-item" data-area="study">
-            <span class="nav-ico">📚</span>
+            <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg></span>
             <span class="nav-lbl">Estudio</span>
             <span class="nav-badge hidden" id="nav-study-badge"></span>
           </button>
           <button type="button" class="nav-item" data-area="agenda">
-            <span class="nav-ico">🗓️</span>
+            <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16"/></svg></span>
             <span class="nav-lbl">Agenda</span>
           </button>
           <button type="button" class="nav-item" data-area="train">
-            <span class="nav-ico">🎯</span>
+            <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>
             <span class="nav-lbl">Entrenar</span>
           </button>
         </nav>
       </div>
 
       <div class="sidebar-footer">
+        <div class="section-label">Utilidades</div>
         <button type="button" class="nav-util" id="btn-prometeo" title="Vigilante y configuración de Prometeo Auto (atajo: A)">
-          <span class="nav-ico">🤖</span>
+          <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>
           <span class="nav-lbl">Prometeo Auto</span>
           <span class="prometeo-dot" id="sidebar-prometeo-dot"></span>
           <span class="nav-badge hidden" id="prometeo-nav-badge"></span>
         </button>
 
         <button type="button" class="nav-util" id="btn-sync" title="Sincronización en la nube (PC ↔ Android)">
-          <span class="nav-ico">☁️</span>
+          <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span>
           <span class="nav-lbl">Sync</span>
         </button>
 
         <div class="tools-menu-wrap">
           <button type="button" class="nav-util" id="btn-tools-menu" aria-haspopup="true" aria-expanded="false">
-            <span class="nav-ico">⋯</span>
+            <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4h6v4M4 13h16m-9 0v2h2v-2"/></svg></span>
             <span class="nav-lbl">Herramientas</span>
           </button>
           <div class="popover-menu popover-up hidden" id="menu-tools" role="menu">
             <button type="button" class="popover-item" id="btn-resync-vault" role="menuitem">
-              <span>📂</span><span>Re-sincronizar carpetas DAW2</span>
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><span>Re-sincronizar carpetas DAW2</span>
             </button>
             <div class="popover-sep"></div>
             <button type="button" class="popover-item" id="btn-copy-fp" role="menuitem">
-              <span>📋</span><span>Copiar script FP</span><kbd>F</kbd>
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6m-6 4h6"/></svg></span><span>Copiar script FP</span>
             </button>
             <button type="button" class="popover-item" id="btn-copy-master" role="menuitem">
-              <span>📋</span><span>Copiar script Máster</span><kbd>M</kbd>
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6m-6 4h6"/></svg></span><span>Copiar script Máster</span>
             </button>
             <div class="popover-sep"></div>
-            <button type="button" class="popover-item" id="btn-compact" role="menuitem">
-              <span>⊟</span><span>Modo compacto</span><kbd>C</kbd>
-            </button>
             <button type="button" class="popover-item" id="btn-shortcuts" role="menuitem">
-              <span>⌨</span><span>Atajos de teclado</span><kbd>?</kbd>
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h2m4 0h2m-8 4h8"/></svg></span><span>Atajos de teclado</span>
+            </button>
+            <button type="button" class="popover-item" id="btn-theme-toggle" role="menuitem">
+              <span class="popover-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-1-.2-2-.5-3A7 7 0 0 1 12 3Z"/></svg></span><span class="theme-label">Tema claro</span>
             </button>
           </div>
         </div>
+
+        <button type="button" class="nav-util" id="btn-compact" title="Modo compacto (C)">
+          <span class="nav-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h16M4 20h16"/></svg></span>
+          <span class="nav-lbl">Modo compacto</span>
+        </button>
       </div>
     </aside>
 
     <!-- MOBILE STICKY TOP HEADER (≤ 900px) -->
     <header class="mobile-topbar">
-      <div class="mobile-topbar-left">
-        <img class="brand-logo brand-logo-sm" src="assets/images/daw-w3d-192.png" alt="DAW" style="object-fit:cover;padding:0;" />
-        <span class="mobile-title" id="mobile-title">Hoy</span>
+      <div class="mobile-brand">
+        <span class="brand-logo brand-logo-sm" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4Zm0 4 8 4 8-4M4 16l8 4 8-4"/></svg>
+        </span>
+        <div class="mobile-brand-text">
+          <strong>DAW Tracker</strong>
+          <span>Espacio de estudio</span>
+        </div>
       </div>
       <div class="mobile-topbar-actions">
-        <button type="button" class="icon-pill" id="btn-mobile-add" title="Añadir entrega o clase">＋</button>
-        <button type="button" class="icon-pill" id="btn-mobile-prometeo" title="Prometeo Auto">
-          🤖<span class="mobile-dot hidden" id="mobile-prometeo-badge"></span>
+        <button type="button" class="icon-pill" id="btn-mobile-tools" aria-label="Herramientas" title="Herramientas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4h6v4M4 13h16m-9 0v2h2v-2"/></svg>
         </button>
-        <button type="button" class="icon-pill" id="btn-mobile-sync" title="Sincronización">☁️</button>
-        <button type="button" class="icon-pill" id="btn-mobile-tools" title="Herramientas">⋯</button>
       </div>
     </header>
 
@@ -150,122 +169,158 @@
       <!-- AREA 1: HOY (Dashboard) -->
       <section id="view-today" class="view-section">
         <div id="today-auto-alert"></div>
+        <!-- Compatibilidad con JS cacheado por el service worker en actualizaciones -->
+        <div id="today-card" hidden></div>
+        <div id="milestone-mini" hidden></div>
 
-        <div class="today-banner">
-          <div class="today-card" id="today-card"></div>
-          <div class="milestone-mini" id="milestone-mini"></div>
+        <section class="today-hero" id="today-hero" aria-label="Próxima clase"></section>
+
+        <section class="kpi-grid" id="kpi-grid" aria-label="Resumen de actividad"></section>
+
+        <div class="today-split">
+          <section class="today-panel" aria-labelledby="today-upcoming-title">
+            <div class="today-panel-head">
+              <h2 id="today-upcoming-title">Próximas clases</h2>
+              <button type="button" class="today-link" data-jump="sessions">
+                Ver clases
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div id="today-upcoming-list" class="today-list"></div>
+          </section>
+
+          <section class="today-panel" aria-labelledby="today-deliveries-title">
+            <div class="today-panel-head">
+              <h2 id="today-deliveries-title">Entregas y exámenes</h2>
+              <button type="button" class="today-link" data-jump="milestones">
+                Ver agenda
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div id="today-deliveries-list" class="today-list"></div>
+          </section>
         </div>
 
-        <section class="kpi-grid" id="kpi-grid"></section>
-
+        <h2 class="quick-title">Accesos rápidos</h2>
         <div class="today-quick-grid">
           <button type="button" class="quick-tile" data-jump="sessions">
-            <span class="quick-tile-ico">📋</span>
+            <span class="quick-tile-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/></svg>
+            </span>
             <div>
               <strong>Clases y Pendientes</strong>
               <span>Revisar, redactar y repasar sesiones</span>
             </div>
-            <span class="quick-tile-arrow">→</span>
+            <span class="quick-tile-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </span>
           </button>
           <button type="button" class="quick-tile" data-jump="quizzes">
-            <span class="quick-tile-ico">🧪</span>
+            <span class="quick-tile-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-5 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z"/></svg>
+            </span>
             <div>
               <strong>Entrenador de Tests</strong>
               <span>Practicar preguntas tipo examen</span>
             </div>
-            <span class="quick-tile-arrow">→</span>
+            <span class="quick-tile-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </span>
           </button>
           <button type="button" class="quick-tile" id="btn-today-catchup">
-            <span class="quick-tile-ico">⚡</span>
+            <span class="quick-tile-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>
+            </span>
             <div>
               <strong>Ponerse al día</strong>
               <span>Etiquetar un rango de fechas de golpe</span>
             </div>
-            <span class="quick-tile-arrow">→</span>
+            <span class="quick-tile-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </span>
           </button>
         </div>
       </section>
 
-      <!-- AREA 2 · SUBTAB 1: CLASES (Zero-select minimalist filter bar) -->
+      <!-- AREA 2 · SUBTAB 1: CLASES -->
       <section id="view-sessions" class="view-section" style="display:none">
-        <div class="sessions-controls">
-          <!-- Tier 1: Search + compact controls (Todas is always the primary view) -->
-          <div class="controls-row">
+        <div class="sessions-controls study-controls">
+          <!-- Nodos heredados ocultos: compatibilidad con JS cacheado por el service worker -->
+          <div id="subject-chips" hidden></div>
+          <div id="unit-pills" hidden></div>
+
+          <div class="study-toolbar">
             <div class="search-box">
               <span class="search-ico" aria-hidden="true">⌕</span>
               <input type="search" id="filter-search" class="search-input" placeholder="Buscar clase o nota... (/)" />
             </div>
 
-            <div class="controls-right">
-              <button type="button" class="btn btn-sm btn-ghost" id="btn-sort-toggle" title="Cambiar orden cronológico">
-                ↓ Recientes
-              </button>
+            <label class="sr-only" for="subject-select">Asignatura</label>
+            <select id="subject-select" class="filter-select subject-select"></select>
 
-              <div class="filter-popover-wrap">
-                <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-popover" aria-haspopup="true" aria-expanded="false">
-                  🎛 Filtros<span class="filter-dot hidden" id="filters-active-count"></span>
-                </button>
-                <div class="filter-popover hidden" id="filter-popover-panel">
-                  <div class="fp-section">
-                    <div class="fp-label">Estado</div>
-                    <div class="fp-pills" id="status-pills">
-                      <button type="button" class="fp-pill active" data-status="ALL">Todas</button>
-                      <button type="button" class="fp-pill" data-status="PENDING">Pendientes</button>
-                      <button type="button" class="fp-pill" data-status="AUTO_NEW">
-                        🆕 Vídeos<span class="seg-count hidden" id="status-auto-count">0</span>
-                      </button>
-                      <button type="button" class="fp-pill" data-status="NO_R">Sin redactar</button>
-                      <button type="button" class="fp-pill" data-status="R_NO_P">Sin repasar</button>
-                      <button type="button" class="fp-pill" data-status="DONE">Completas</button>
-                    </div>
-                  </div>
-                  <div class="fp-section">
-                    <div class="fp-label">Trimestre</div>
-                    <div class="fp-pills" id="term-pills">
-                      <button type="button" class="fp-pill active" data-term="ALL">Todos</button>
-                      <button type="button" class="fp-pill" data-term="T1">1º Trim</button>
-                      <button type="button" class="fp-pill" data-term="T2">2º Trim</button>
-                      <button type="button" class="fp-pill" data-term="REP">Repaso</button>
-                    </div>
-                  </div>
-                  <div class="fp-section">
-                    <div class="fp-label">Unidad</div>
-                    <div class="fp-pills" id="unit-pills"></div>
-                  </div>
-                  <div class="fp-footer">
-                    <label class="fp-check">
-                      <input type="checkbox" id="chk-show-skipped" />
-                      <span>Ver solo con motivo / desactivadas</span>
-                    </label>
-                    <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-reset">Limpiar</button>
+            <label class="sr-only" for="unit-filter-select">Unidad</label>
+            <select id="unit-filter-select" class="filter-select unit-filter-select"></select>
+
+            <div class="filter-popover-wrap">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-popover" aria-haspopup="true" aria-expanded="false">
+                Filtros<span class="filter-dot hidden" id="filters-active-count"></span>
+              </button>
+              <div class="filter-popover hidden" id="filter-popover-panel">
+                <div class="fp-section">
+                  <div class="fp-label">Trimestre</div>
+                  <div class="fp-pills" id="term-pills">
+                    <button type="button" class="fp-pill active" data-term="ALL">Todos</button>
+                    <button type="button" class="fp-pill" data-term="T1">1º Trim</button>
+                    <button type="button" class="fp-pill" data-term="T2">2º Trim</button>
+                    <button type="button" class="fp-pill" data-term="REP">Repaso</button>
                   </div>
                 </div>
+                <div class="fp-section">
+                  <div class="fp-label">Orden</div>
+                  <button type="button" class="btn btn-sm btn-ghost" id="btn-sort-toggle" title="Cambiar orden cronológico">
+                    ↓ Recientes
+                  </button>
+                </div>
+                <div class="fp-section">
+                  <div class="fp-label">Prometeo</div>
+                  <button type="button" class="btn btn-sm btn-ghost" id="btn-quick-watch" title="Comprobar si hay vídeos nuevos en Prometeo">
+                    Comprobar vídeos nuevos
+                  </button>
+                </div>
+                <div class="fp-footer">
+                  <label class="fp-check">
+                    <input type="checkbox" id="chk-show-skipped" />
+                    <span>Ver solo con motivo / desactivadas</span>
+                  </label>
+                  <button type="button" class="btn btn-sm btn-ghost" id="btn-filters-reset">Limpiar</button>
+                </div>
               </div>
-
-              <button type="button" class="btn btn-sm btn-ghost" id="btn-quick-watch" title="Comprobar si hay vídeos nuevos en Prometeo">
-                🔍 Prometeo
-              </button>
             </div>
+
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-bulk" title="Mostrar acciones en lote sobre las clases visibles">
+              Lote
+            </button>
           </div>
 
-          <!-- Tier 2: Subject pills -->
-          <div class="subject-chips" id="subject-chips"></div>
-
-          <!-- Tier 3: Subtle count + active filter tags + collapsible batch actions -->
-          <div class="sessions-meta-bar">
-            <div class="sessions-meta-left">
+          <div class="sessions-status-row">
+            <div class="fp-pills status-pills" id="status-pills">
+              <button type="button" class="fp-pill active" data-status="ALL">Todas</button>
+              <button type="button" class="fp-pill" data-status="PENDING">Pendientes</button>
+              <button type="button" class="fp-pill" data-status="AUTO_NEW">
+                Vídeos<span class="seg-count hidden" id="status-auto-count">0</span>
+              </button>
+              <button type="button" class="fp-pill" data-status="NO_R">Sin redactar</button>
+              <button type="button" class="fp-pill" data-status="R_NO_P">Sin repasar</button>
+              <button type="button" class="fp-pill" data-status="DONE">Completas</button>
+            </div>
+            <div class="sessions-status-meta">
+              <button class="btn btn-sm btn-violet" id="btn-apply-auto-sessions" style="display:none">Aplicar auto</button>
               <span id="visible-count" class="visible-count">0 clases</span>
-              <div class="active-filter-tags" id="active-filter-tags"></div>
-            </div>
-            <div class="sessions-meta-right">
-              <button class="btn btn-sm btn-violet" id="btn-apply-auto-sessions" style="display:none">✨ Aplicar auto</button>
-              <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-bulk" title="Mostrar acciones en lote sobre las clases visibles">
-                ☑ Lote
-              </button>
             </div>
           </div>
 
-          <!-- Collapsible Batch Drawer (hidden by default) -->
+          <div class="active-filter-tags" id="active-filter-tags"></div>
+
           <div class="bulk-drawer hidden" id="bulk-drawer">
             <div class="bulk-drawer-row">
               <span class="bulk-label">Asignar unidad a visibles:</span>
@@ -280,62 +335,78 @@
           </div>
         </div>
 
-        <!-- Contextual Prometeo New-Video Queue (0px when no new videos!) -->
+        <!-- Resumen compacto de novedades de Prometeo -->
         <div id="sessions-auto-queue"></div>
 
-        <!-- Grouped Sessions List -->
+        <!-- Clases agrupadas por semana -->
         <div id="sessions-container"></div>
       </section>
 
       <!-- AREA 2 · SUBTAB 2: UNIDADES -->
       <section id="view-units" class="view-section" style="display:none">
-        <div class="section-toolbar">
-          <div class="section-toolbar-row">
-            <div class="subject-chips" id="units-subject-chips"></div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-add-unit">+ Unidad</button>
-          </div>
-          <div class="units-meta-row">
+        <div class="section-toolbar units-toolbar">
+          <div class="units-toolbar-row">
+            <label class="sr-only" for="units-subject-select">Asignatura</label>
+            <select id="units-subject-select" class="filter-select units-subject-select"></select>
             <div class="segmented" id="units-review-filter">
               <button type="button" class="seg-btn active" data-ufilter="ALL">Todas</button>
               <button type="button" class="seg-btn" data-ufilter="NONE">Sin repasar (0)</button>
-              <button type="button" class="seg-btn" data-ufilter="IN_PROGRESS">En repaso (1–2)</button>
-              <button type="button" class="seg-btn" data-ufilter="MASTERED">★ Dominadas (3/3)</button>
+              <button type="button" class="seg-btn" data-ufilter="IN_PROGRESS">En repaso (1–9)</button>
+              <button type="button" class="seg-btn" data-ufilter="MASTERED">★ Dominadas (10/10)</button>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-unit">+ Unidad</button>
+          </div>
+          <div class="units-toolbar-meta">
             <span id="units-review-stats" class="units-review-stats">Dominio medio: 0%</span>
           </div>
         </div>
-        <div class="units-grid" id="units-grid"></div>
+        <!-- Nodo heredado oculto: compatibilidad con JS cacheado -->
+        <div class="subject-chips" id="units-subject-chips" hidden></div>
+        <div class="units-groups" id="units-grid"></div>
       </section>
 
-      <!-- AREA 2 · SUBTAB 3: PROGRESO -->
-      <section id="view-subjects" class="view-section" style="display:none">
+      <!-- Antigua pestaña Progreso: se conserva oculta solo por compatibilidad de datos -->
+      <section id="view-subjects" class="view-section" style="display:none" hidden>
         <div class="weekly-stats-card" id="weekly-stats-card"></div>
         <div class="subjects-grid" id="subjects-grid"></div>
       </section>
 
-      <!-- AREA 2 · SUBTAB 4: DIRECTORIO VAULT (DAW2 Explorer & Missing Audit) -->
+      <!-- AREA 2 · SUBTAB 3: DIRECTORIO VAULT -->
       <section id="view-vault" class="view-section" style="display:none">
-        <div class="vault-kpis" id="vault-kpis"></div>
-        <div class="sessions-controls">
-          <div class="controls-row">
+        <div class="vault-kpis" id="vault-kpis" hidden></div>
+        <div class="sessions-controls study-controls vault-controls">
+          <div class="study-toolbar">
             <div class="search-box">
               <span class="search-ico" aria-hidden="true">⌕</span>
               <input type="search" id="vault-search" class="search-input" placeholder="Buscar archivo, unidad o asignatura..." />
             </div>
-            <div class="controls-right">
-              <div class="segmented" id="vault-filter-pills">
-                <button type="button" class="seg-btn active" data-vfilter="ALL">Todo</button>
-                <button type="button" class="seg-btn" data-vfilter="MISSING">⚠ Faltantes</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_AUDIO">🎧 Sin audio clase</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_UNIT_AUDIO">🎙️ Sin audio unidad</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_TEMARIO">📖 Sin temario</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_QUIZ">🧪 Sin cuest.</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_SVG">🎨 Sin SVGs</button>
-                <button type="button" class="seg-btn" data-vfilter="NO_PDF">📕 Sin PDF</button>
+
+            <label class="sr-only" for="vault-subject-select">Asignatura</label>
+            <select id="vault-subject-select" class="filter-select vault-subject-select"></select>
+
+            <div class="filter-popover-wrap">
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-vault-filters" aria-haspopup="true" aria-expanded="false">
+                Filtros<span class="filter-dot hidden" id="vault-filters-active-count"></span>
+              </button>
+              <div class="filter-popover hidden" id="vault-filter-popover">
+                <div class="fp-section">
+                  <div class="fp-label">Auditoría</div>
+                  <div class="fp-pills" id="vault-filter-pills">
+                    <button type="button" class="fp-pill active" data-vfilter="ALL">Todo</button>
+                    <button type="button" class="fp-pill" data-vfilter="MISSING">Faltantes</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_AUDIO">Sin audio clase</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_UNIT_AUDIO">Sin audio unidad</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_TEMARIO">Sin temario</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_QUIZ">Sin cuestionario</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_SVG">Sin SVGs</button>
+                    <button type="button" class="fp-pill" data-vfilter="NO_PDF">Sin PDF</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <div class="subject-chips" id="vault-subject-chips"></div>
+          <!-- Nodo heredado oculto: compatibilidad con JS cacheado -->
+          <div class="subject-chips" id="vault-subject-chips" hidden></div>
         </div>
         <div class="vault-tree" id="vault-tree"></div>
       </section>
@@ -346,19 +417,11 @@
           <div class="cal-main">
             <div class="cal-header">
               <div class="cal-nav">
-                <button type="button" class="btn btn-sm btn-ghost" id="cal-prev" title="Mes anterior">‹</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="cal-prev" title="Mes anterior" aria-label="Mes anterior">‹</button>
                 <h2 id="cal-month-title">Noviembre 2026</h2>
-                <button type="button" class="btn btn-sm btn-ghost" id="cal-next" title="Mes siguiente">›</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="cal-next" title="Mes siguiente" aria-label="Mes siguiente">›</button>
                 <button type="button" class="btn btn-sm btn-ghost" id="cal-today">Hoy</button>
               </div>
-              <div class="cal-months-strip" id="cal-months-strip"></div>
-            </div>
-            <div class="cal-legend">
-              <span><i class="leg-dot" style="background:#34d399"></i> Completas</span>
-              <span><i class="leg-dot" style="background:#fbbf24"></i> Pendientes</span>
-              <span><i class="leg-dot" style="background:#4ade80"></i> Festivo</span>
-              <span><i class="leg-dot" style="background:#38bdf8"></i> Entrega</span>
-              <span><i class="leg-dot" style="background:#fb7185"></i> Examen</span>
             </div>
             <div class="cal-grid" id="cal-grid"></div>
           </div>
@@ -368,17 +431,12 @@
 
         <div id="official-exams-section" class="exams-board"></div>
 
-        <div class="milestones-section">
-          <div class="milestones-toolbar">
-            <div class="segmented" id="milestones-filter">
-              <button type="button" class="seg-btn active" data-mfilter="ALL">Todos</button>
-              <button type="button" class="seg-btn" data-mfilter="CUSTOM">Mis entregas</button>
-              <button type="button" class="seg-btn" data-mfilter="UPCOMING">Próximos</button>
-              <button type="button" class="seg-btn" data-mfilter="EXAMS">Exámenes</button>
-              <button type="button" class="seg-btn" data-mfilter="OFFICIAL">Oficiales</button>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-add-reminder-2">+ Entrega / examen</button>
-          </div>
+        <!-- Nodos heredados ocultos: compatibilidad con JS cacheado por el service worker -->
+        <div hidden aria-hidden="true">
+          <div class="cal-months-strip" id="cal-months-strip"></div>
+          <button type="button" id="btn-add-reminder"></button>
+          <button type="button" id="btn-add-reminder-2"></button>
+          <div class="segmented" id="milestones-filter"></div>
           <div class="milestones-grid" id="milestones-grid"></div>
         </div>
       </section>
@@ -402,20 +460,19 @@
     <!-- MOBILE BOTTOM TAB BAR (≤ 900px) -->
     <nav class="mobile-bottomnav" id="mobile-nav" aria-label="Navegación móvil">
       <button type="button" class="mnav-item active" data-area="today">
-        <span class="mnav-ico">🏠</span>
+        <span class="mnav-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3zM9 20v-6h6v6"/></svg></span>
         <span>Hoy</span>
       </button>
       <button type="button" class="mnav-item" data-area="study">
-        <span class="mnav-ico">📚</span>
+        <span class="mnav-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg></span>
         <span>Estudio</span>
-        <span class="mnav-badge hidden" id="mnav-study-badge"></span>
       </button>
       <button type="button" class="mnav-item" data-area="agenda">
-        <span class="mnav-ico">🗓️</span>
+        <span class="mnav-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16"/></svg></span>
         <span>Agenda</span>
       </button>
       <button type="button" class="mnav-item" data-area="train">
-        <span class="mnav-ico">🎯</span>
+        <span class="mnav-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>
         <span>Entrenar</span>
       </button>
     </nav>
@@ -617,8 +674,9 @@
     </div>
   </div>
 
-  <!-- Modal: Add Custom Reminder / Delivery / Exam -->
-  <div class="modal-backdrop hidden" id="modal-reminder">
+  <!-- LEGACY: formulario de entregas oculto solo para compatibilidad con JS cacheado.
+       La UI de alta manual ya no está expuesta; las entregas llegan por la transcripción IA. -->
+  <div class="modal-backdrop hidden" id="modal-reminder" hidden aria-hidden="true">
     <div class="modal">
       <h2>📌 Nueva entrega, práctica o examen</h2>
       <form id="form-reminder">
@@ -781,7 +839,6 @@
         <div><kbd>/</kbd><span>Buscar clases, notas o unidades</span></div>
         <div><kbd>1</kbd> – <kbd>4</kbd><span>Cambiar de área (Hoy, Estudio, Agenda, Entrenar)</span></div>
         <div><kbd>A</kbd><span>Abrir configuración de Prometeo Auto</span></div>
-        <div><kbd>N</kbd><span>Añadir nueva entrega / examen</span></div>
         <div><kbd>F</kbd> / <kbd>M</kbd><span>Copiar script Transcribir FP / Máster</span></div>
         <div><kbd>C</kbd><span>Alternar modo compacto</span></div>
         <div><kbd>?</kbd><span>Mostrar / ocultar esta ayuda</span></div>

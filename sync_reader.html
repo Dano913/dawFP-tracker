@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lectura sincronizada · DAW2 Tracker</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/icon.svg" />
-  <link rel="stylesheet" href="src/css/base.css?v=68" />
-  <link rel="stylesheet" href="src/css/views.css?v=68" />
-  <link rel="stylesheet" href="src/css/quiz.css?v=68" />
-  <link rel="stylesheet" href="src/css/activities.css?v=68" />
-  <link rel="stylesheet" href="src/css/auto.css?v=68" />
-  <link rel="stylesheet" href="src/css/layout.css?v=68" />
-  <link rel="stylesheet" href="src/css/components.css?v=68" />
+  <script>
+    (function () {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("daw2_tracker_theme") === "light" ? "light" : "dark";
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="src/css/base.css?v=75" />
+  <link rel="stylesheet" href="src/css/views.css?v=75" />
+  <link rel="stylesheet" href="src/css/quiz.css?v=75" />
+  <link rel="stylesheet" href="src/css/activities.css?v=75" />
+  <link rel="stylesheet" href="src/css/auto.css?v=75" />
+  <link rel="stylesheet" href="src/css/layout.css?v=75" />
+  <link rel="stylesheet" href="src/css/components.css?v=75" />
+  <link rel="stylesheet" href="src/css/design-system.css?v=75" />
   <script src="src/js/sync_reader.js?v=59" defer></script>
 </head>
 <body class="sr-standalone">

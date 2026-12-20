@@ -253,7 +253,6 @@
     }
 
     const doneCount = pack.activities.filter((a) => (aState.progress[a.id]?.bestPct || 0) >= 80).length;
-    const triedCount = pack.activities.filter((a) => (aState.progress[a.id]?.runs || 0) > 0).length;
     const packPct = pack.activities.length ? Math.round((doneCount / pack.activities.length) * 100) : 0;
 
     const heroRow = document.createElement("div");
@@ -279,33 +278,15 @@
     h2.textContent = pack.title;
     hTop.appendChild(h2);
 
-    const desc = document.createElement("p");
-    desc.style.fontSize = "0.82rem";
-    desc.style.color = "#94a3b8";
-    desc.style.marginTop = "4px";
-    desc.textContent = pack.description;
     hLeft.appendChild(hTop);
-    hLeft.appendChild(desc);
 
     const hRight = document.createElement("div");
     hRight.className = "act-pack-stats";
-    const statTxt = document.createElement("div");
-    statTxt.style.fontFamily = "'DejaVu Sans Mono', monospace";
-    statTxt.style.fontSize = "0.82rem";
-    statTxt.style.fontWeight = "800";
-    statTxt.style.color = "#34d399";
-    statTxt.textContent = `${doneCount}/${pack.activities.length} superadas (${packPct}%) · ${triedCount} probadas`;
+    const pctTxt = document.createElement("span");
+    pctTxt.className = "act-pack-pct";
+    pctTxt.textContent = `${packPct}% superadas`;
+    hRight.appendChild(pctTxt);
 
-    // Find next unmastered activity
-    const nextIdx = pack.activities.findIndex((a) => (aState.progress[a.id]?.bestPct || 0) < 80);
-    const goBtn = document.createElement("button");
-    goBtn.type = "button";
-    goBtn.className = "btn btn-sm btn-emerald";
-    goBtn.textContent = nextIdx >= 0 ? `▶ Continuar (#${nextIdx + 1})` : "🔁 Repasar desde #1";
-    goBtn.addEventListener("click", () => startActivity(pack, nextIdx >= 0 ? nextIdx : 0));
-
-    hRight.appendChild(statTxt);
-    hRight.appendChild(goBtn);
     heroRow.appendChild(hLeft);
     heroRow.appendChild(hRight);
     topCard.appendChild(heroRow);
@@ -315,7 +296,7 @@
     const pFill = document.createElement("div");
     pFill.className = "bar-fill";
     pFill.style.width = `${packPct}%`;
-    pFill.style.background = "#34d399";
+    pFill.style.background = "var(--success)";
     pTrack.appendChild(pFill);
     topCard.appendChild(pTrack);
 

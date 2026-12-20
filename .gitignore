@@ -4,4 +4,5 @@ __pycache__/
 .env
 .auto_cache/
 .venv-tts/
+docs/figma-make/
 auto_transcribe.log

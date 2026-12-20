@@ -459,6 +459,10 @@
     shuffleOptions: true,
     navigatorOpen: false,
     navOnlyUnanswered: false,
+    simpleSubject: "ALL",
+    simpleCount: 20,
+    builderActive: false,
+    advancedOpen: false,
     reviewFilter: "ALL", // ALL | WRONG | CORRECT | FAV
     activeRun: null, // { id, title, mode, subjectKeys, unitId, classDoc, evalType, quizVersionId, attemptNumber, questions, currentIndex, answers, elapsed, startedAt }
     lastResult: null,
@@ -1214,6 +1218,7 @@
     qui.navigatorOpen = false;
     qui.navOnlyUnanswered = false;
     qui.view = "active";
+    qui.builderActive = false;
     persistPending();
     startTimer();
     render();
@@ -1391,13 +1396,25 @@
   }
 
   // ==================== RENDER: SETUP ====================
+  function getQuestionsScopeSummary(questions = []) {
+    const list = Array.isArray(questions) ? questions : [];
+    const subjects = new Set(list.map((q) => q.subject).filter(Boolean));
+    const unitKeys = new Set(
+      list
+        .filter((q) => q.subject && q.unit && q.unit !== "GEN")
+        .map((q) => `${q.subject}::${q.unit}`)
+    );
+    const parts = [];
+    if (subjects.size > 1) parts.push(`${subjects.size} asignaturas`);
+    if (unitKeys.size > 1) parts.push(`${unitKeys.size} unidades`);
+    return parts.join(" · ");
+  }
+
   function renderSetup(root) {
     const subjects = hooks.getSubjects();
     const allQs = getAllQuestions();
-    const daw2Count = (window.TRACKER_QUIZ_DAW2 || []).length;
-    const exCount = (window.TRACKER_QUIZ_EXALUMNO || []).length;
-    const customCount = qState.customQuestions.length;
     const catalog = buildSubjectCatalog();
+    const sourceQs = getSourceFilteredQuestions();
 
     // Clean stale selections
     qui.selectedSubjects = qui.selectedSubjects.filter((k) => catalog.has(k));
@@ -1410,21 +1427,19 @@
       ban.className = "quiz-pending-banner";
       const left = document.createElement("div");
       const strong = document.createElement("strong");
-      strong.textContent = `⏸ Test pendiente: ${p.title}`;
+      strong.textContent = `Test pendiente: ${p.title}`;
       const sub = document.createElement("div");
-      sub.style.fontSize = "0.8rem";
-      sub.style.color = "#cbd5e1";
+      sub.className = "quiz-pending-sub";
       sub.textContent = `${answeredCount}/${p.questions.length} respondidas · Modo ${p.mode === "exam" ? "Examen" : "Práctica"} · ${formatDuration(p.elapsed)}`;
       left.appendChild(strong);
       left.appendChild(sub);
 
       const acts = document.createElement("div");
-      acts.style.display = "flex";
-      acts.style.gap = "8px";
+      acts.className = "quiz-pending-actions";
       const resBtn = document.createElement("button");
       resBtn.type = "button";
       resBtn.className = "btn btn-emerald btn-sm";
-      resBtn.textContent = "▶ Reanudar";
+      resBtn.textContent = "Reanudar";
       resBtn.addEventListener("click", () => {
         qui.activeRun = { ...qState.pending };
         qui.view = "active";
@@ -1434,7 +1449,7 @@
       const discBtn = document.createElement("button");
       discBtn.type = "button";
       discBtn.className = "btn btn-ghost btn-sm";
-      discBtn.textContent = "✕ Descartar";
+      discBtn.textContent = "Descartar";
       discBtn.addEventListener("click", () => {
         qState.pending = null;
         saveQuizState();
@@ -1447,12 +1462,9 @@
       root.appendChild(ban);
     }
 
-    // 2. Top actions & quick modes card
-    const topCard = document.createElement("div");
-    topCard.className = "toolbar";
-
-    const quickRow = document.createElement("div");
-    quickRow.className = "quiz-quick-bar";
+    // 2. Barra de accesos secundarios (historial, falladas, favoritas, Índice K, importar)
+    const quickBar = document.createElement("div");
+    quickBar.className = "quiz-quick-bar";
 
     const wrongAvailable = allQs.filter((q) => qState.wrongIds.includes(q.id));
     const favAvailable = allQs.filter((q) => qState.favorites.includes(q.id));
@@ -1460,94 +1472,313 @@
     const leftQuick = document.createElement("div");
     leftQuick.className = "quiz-quick-group";
 
-    const btnWrong = document.createElement("button");
-    btnWrong.type = "button";
-    btnWrong.className = "btn btn-sm " + (wrongAvailable.length > 0 ? "btn-rose" : "btn-ghost");
-    btnWrong.textContent = `❌ Cuaderno de falladas (${wrongAvailable.length})`;
-    btnWrong.title = "Ver todas tus preguntas falladas acumuladas y hacer exámenes de repaso";
-    btnWrong.addEventListener("click", () => {
-      qui.mistakesSubject = "ALL";
-      qui.mistakesLimit = 0;
-      qui.view = "mistakes";
-      render();
-    });
-    leftQuick.appendChild(btnWrong);
+    const mkQuick = (label, className, onClick, title = "", disabled = false) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `btn btn-sm ${className}`;
+      b.textContent = label;
+      b.title = title || label;
+      b.disabled = disabled;
+      b.addEventListener("click", onClick);
+      return b;
+    };
 
-    const btnFav = document.createElement("button");
-    btnFav.type = "button";
-    btnFav.className = "btn btn-sm " + (favAvailable.length > 0 ? "btn-amber" : "btn-ghost");
-    btnFav.disabled = favAvailable.length === 0;
-    btnFav.textContent = `⭐ Favoritas (${favAvailable.length})`;
-    btnFav.addEventListener("click", () => {
-      startTestRun({
-        questions: favAvailable,
-        mode: "practice",
-        title: `Preguntas favoritas (${favAvailable.length})`,
-      });
-    });
-    leftQuick.appendChild(btnFav);
+    leftQuick.appendChild(mkQuick(
+      `Falladas (${wrongAvailable.length})`,
+      wrongAvailable.length > 0 ? "btn-rose" : "btn-ghost",
+      () => {
+        qui.mistakesSubject = "ALL";
+        qui.mistakesLimit = 0;
+        qui.view = "mistakes";
+        render();
+      },
+      "Ver todas tus preguntas falladas acumuladas y hacer exámenes de repaso"
+    ));
 
-    const btnQuick20 = document.createElement("button");
-    btnQuick20.type = "button";
-    btnQuick20.className = "btn btn-sm btn-cyan";
-    btnQuick20.textContent = "🎲 Rápido 20";
-    btnQuick20.title = "Lanza 20 preguntas aleatorias de las asignaturas y fuentes activas";
-    btnQuick20.addEventListener("click", () => {
-      let pool = getSourceFilteredQuestions();
-      if (qui.selectedSubjects.length > 0) {
-        pool = pool.filter((q) => qui.selectedSubjects.includes(q.subject));
-      }
-      if (pool.length === 0) {
-        hooks.showToast("No hay preguntas disponibles con las fuentes activas");
-        return;
-      }
-      const picked = shuffleArr(pool).slice(0, Math.min(20, pool.length));
-      const label = qui.selectedSubjects.length === 1 && subjects[qui.selectedSubjects[0]]
-        ? `Simulacro rápido · ${subjects[qui.selectedSubjects[0]].short}`
-        : "Simulacro rápido (20)";
-      startTestRun({ questions: picked, mode: qui.mode, title: label });
-    });
-    leftQuick.appendChild(btnQuick20);
+    leftQuick.appendChild(mkQuick(
+      `Favoritas (${favAvailable.length})`,
+      favAvailable.length > 0 ? "btn-amber" : "btn-ghost",
+      () => {
+        if (!favAvailable.length) return;
+        qui.builderActive = false;
+        startTestRun({
+          questions: favAvailable,
+          mode: "practice",
+          title: `Preguntas favoritas (${favAvailable.length})`,
+        });
+      },
+      "Lanza un test con tus preguntas favoritas",
+      favAvailable.length === 0
+    ));
+
+    leftQuick.appendChild(mkQuick(
+      "Rápido 20",
+      "btn-cyan",
+      () => {
+        let pool = getSourceFilteredQuestions();
+        if (qui.simpleSubject !== "ALL") {
+          pool = pool.filter((q) => q.subject === qui.simpleSubject);
+        } else if (qui.selectedSubjects.length > 0) {
+          pool = pool.filter((q) => qui.selectedSubjects.includes(q.subject));
+        }
+        if (pool.length === 0) {
+          hooks.showToast("No hay preguntas disponibles con las fuentes activas");
+          return;
+        }
+        const picked = shuffleArr(pool).slice(0, Math.min(20, pool.length));
+        const subjectLabel = qui.simpleSubject !== "ALL" && subjects[qui.simpleSubject]
+          ? subjects[qui.simpleSubject].short
+          : null;
+        qui.builderActive = false;
+        startTestRun({
+          questions: picked,
+          mode: qui.mode,
+          title: subjectLabel ? `Simulacro rápido · ${subjectLabel}` : "Simulacro rápido (20)",
+        });
+      },
+      "Lanza 20 preguntas aleatorias de las fuentes activas"
+    ));
 
     const rightQuick = document.createElement("div");
     rightQuick.className = "quiz-quick-group";
 
-    const btnImport = document.createElement("button");
-    btnImport.type = "button";
-    btnImport.className = "btn btn-sm btn-violet";
-    btnImport.textContent = "📥 Importar JSON";
-    btnImport.addEventListener("click", openImportModal);
-    rightQuick.appendChild(btnImport);
+    rightQuick.appendChild(mkQuick(
+      `Historial (${qState.history.length})`,
+      "btn-ghost",
+      () => { qui.view = "history"; render(); },
+      "Historial de tests"
+    ));
+    rightQuick.appendChild(mkQuick(
+      "Índice K",
+      "btn-primary",
+      () => { qui.view = "consolidation"; render(); },
+      "Consolidación de conocimientos por unidad"
+    ));
+    rightQuick.appendChild(mkQuick(
+      "Importar JSON",
+      "btn-violet",
+      () => openImportModal(),
+      "Importar preguntas desde JSON"
+    ));
 
-    const btnCons = document.createElement("button");
-    btnCons.type = "button";
-    btnCons.className = "btn btn-sm btn-primary";
-    btnCons.textContent = "📊 Índice K";
-    btnCons.title = "Ver consolidación de conocimientos por unidad, recomendaciones y generar cuestionarios IA";
-    btnCons.addEventListener("click", () => {
-      qui.view = "consolidation";
+    quickBar.appendChild(leftQuick);
+    quickBar.appendChild(rightQuick);
+    root.appendChild(quickBar);
+
+    // 3. Formulario simple de configuración (estilo prototipo)
+    const simpleCard = document.createElement("section");
+    simpleCard.className = "quiz-setup-card";
+
+    const head = document.createElement("div");
+    head.className = "quiz-setup-head";
+    const h2 = document.createElement("h2");
+    h2.textContent = "Configurar test";
+    const bankBadge = document.createElement("span");
+    bankBadge.className = "badge info";
+    bankBadge.textContent = `${sourceQs.length} preguntas`;
+    head.appendChild(h2);
+    head.appendChild(bankBadge);
+    simpleCard.appendChild(head);
+
+    const simpleBody = document.createElement("div");
+    simpleBody.className = "quiz-setup-body";
+
+    const allSubjectCount = sourceQs.length;
+    const validSimpleSubject = qui.simpleSubject === "ALL" || subjects[qui.simpleSubject] ? qui.simpleSubject : "ALL";
+    const selectedSubjectDisplay = qui.builderActive && qui.selectedSubjects.length === 1
+      ? qui.selectedSubjects[0]
+      : validSimpleSubject;
+
+    const fields = document.createElement("div");
+    fields.className = "quiz-setup-fields";
+
+    const subjField = document.createElement("label");
+    subjField.className = "quiz-simple-field";
+    const subjLbl = document.createElement("span");
+    subjLbl.textContent = "Asignatura";
+    const subjSel = document.createElement("select");
+    subjSel.id = "quiz-simple-subject";
+    subjSel.className = "filter-select";
+    const optAll = document.createElement("option");
+    optAll.value = "ALL";
+    optAll.textContent = `Todas las asignaturas (${allSubjectCount})`;
+    subjSel.appendChild(optAll);
+    for (const [key, subj] of Object.entries(subjects)) {
+      const count = sourceQs.filter((q) => q.subject === key).length;
+      if (count === 0) continue;
+      const o = document.createElement("option");
+      o.value = key;
+      o.textContent = `${subj.name} (${count})`;
+      subjSel.appendChild(o);
+    }
+    subjSel.value = Object.hasOwn(subjects, selectedSubjectDisplay) || selectedSubjectDisplay === "ALL"
+      ? selectedSubjectDisplay
+      : "ALL";
+    if (!subjSel.value) subjSel.value = "ALL";
+    subjField.appendChild(subjLbl);
+    subjField.appendChild(subjSel);
+
+    const poolForSimple = subjSel.value === "ALL"
+      ? sourceQs
+      : sourceQs.filter((q) => q.subject === subjSel.value);
+    const totalAvail = poolForSimple.length;
+
+    let countOptions = [10, 20, 30, 50, 100].filter((n) => n < totalAvail);
+    if (totalAvail > 0) countOptions.push(totalAvail);
+    countOptions = Array.from(new Set(countOptions)).sort((a, b) => a - b);
+    if (countOptions.length === 0) countOptions = [0];
+    if (!countOptions.includes(Number(qui.simpleCount))) {
+      const lower = countOptions.filter((n) => n <= (Number(qui.simpleCount) || 20));
+      qui.simpleCount = lower.length ? lower[lower.length - 1] : countOptions[0];
+    }
+
+    const countField = document.createElement("label");
+    countField.className = "quiz-simple-field";
+    const countLbl = document.createElement("span");
+    countLbl.textContent = "Número de preguntas";
+    const countSel = document.createElement("select");
+    countSel.id = "quiz-simple-count";
+    countSel.className = "filter-select";
+    for (const n of countOptions) {
+      const o = document.createElement("option");
+      o.value = String(n);
+      o.textContent = n === 0 ? "Sin preguntas disponibles" : String(n);
+      countSel.appendChild(o);
+    }
+    countSel.value = String(qui.simpleCount);
+    countField.appendChild(countLbl);
+    countField.appendChild(countSel);
+
+    fields.appendChild(subjField);
+    fields.appendChild(countField);
+    simpleBody.appendChild(fields);
+
+    const builtPreview = getSelectedQuestionsFromBuilder(catalog);
+    const useBuilderSelection = Boolean(qui.builderActive && builtPreview.questions.length > 0);
+    const simpleTotal = useBuilderSelection
+      ? builtPreview.questions.length
+      : Math.min(Number(qui.simpleCount) || 0, totalAvail);
+
+    const hint = document.createElement("p");
+    hint.className = "quiz-setup-hint";
+    const activePoolForHint = useBuilderSelection ? builtPreview.questions : poolForSimple;
+    const mixForHint = getQuestionsScopeSummary(activePoolForHint);
+    hint.textContent = totalAvail > 0 || useBuilderSelection
+      ? `${useBuilderSelection ? builtPreview.questions.length : totalAvail} preguntas disponibles${useBuilderSelection ? " en la selección avanzada" : " para esta selección"}${mixForHint ? ` · ${mixForHint}` : ""}.`
+      : "No hay preguntas disponibles con las fuentes y asignatura seleccionadas.";
+    simpleBody.appendChild(hint);
+
+    const startBtn = document.createElement("button");
+    startBtn.type = "button";
+    startBtn.className = "btn btn-emerald quiz-simple-start";
+    startBtn.disabled = simpleTotal === 0;
+    startBtn.textContent = `Empezar test (${simpleTotal})`;
+    startBtn.addEventListener("click", () => {
+      if (qui.builderActive) {
+        const fresh = getSelectedQuestionsFromBuilder(catalog);
+        if (fresh.questions.length === 0) {
+          hooks.showToast("Selecciona al menos 1 pregunta en las opciones avanzadas");
+          return;
+        }
+        const title = fresh.subjectKeys.length === 1 && subjects[fresh.subjectKeys[0]]
+          ? `${subjects[fresh.subjectKeys[0]].name}${fresh.singleUnit ? ` · ${fresh.singleUnit}` : ""}`
+          : `Test multi-asignatura (${fresh.subjectKeys.length} asignaturas)`;
+        startTestRun({
+          questions: fresh.questions,
+          mode: qui.mode,
+          title,
+          subjectKeys: fresh.subjectKeys,
+          unitId: fresh.singleUnit,
+        });
+        return;
+      }
+      const subjKey = subjSel.value;
+      const pool = subjKey === "ALL" ? sourceQs : sourceQs.filter((q) => q.subject === subjKey);
+      if (pool.length === 0) {
+        hooks.showToast("No hay preguntas disponibles para esta selección");
+        return;
+      }
+      const count = Math.max(1, Math.min(Number(countSel.value) || 20, pool.length));
+      const picked = shuffleArr(pool).slice(0, count);
+      const title = subjKey === "ALL"
+        ? `Test multi-asignatura (${picked.length})`
+        : `${subjects[subjKey]?.name || subjKey} · Test (${picked.length})`;
+      startTestRun({
+        questions: picked,
+        mode: qui.mode,
+        title,
+        subjectKeys: subjKey === "ALL" ? Array.from(new Set(picked.map((q) => q.subject))) : [subjKey],
+      });
+    });
+    simpleBody.appendChild(startBtn);
+
+    simpleCard.appendChild(simpleBody);
+    root.appendChild(simpleCard);
+
+    subjSel.addEventListener("change", () => {
+      qui.simpleSubject = subjSel.value;
+      qui.builderActive = false;
+      qui.selectedSubjects = subjSel.value === "ALL" ? [] : [subjSel.value];
+      qui.moduleCounts = {};
       render();
     });
-    rightQuick.appendChild(btnCons);
-
-    const btnHist = document.createElement("button");
-    btnHist.type = "button";
-    btnHist.className = "btn btn-sm btn-ghost";
-    btnHist.textContent = `📜 Historial (${qState.history.length})`;
-    btnHist.addEventListener("click", () => {
-      qui.view = "history";
+    countSel.addEventListener("change", () => {
+      qui.simpleCount = Number(countSel.value) || 0;
+      qui.builderActive = false;
       render();
     });
-    rightQuick.appendChild(btnHist);
 
-    quickRow.appendChild(leftQuick);
-    quickRow.appendChild(rightQuick);
-    topCard.appendChild(quickRow);
+    // 4. Opciones avanzadas plegadas (fuentes, modo, barajar, módulos por asignatura)
+    const adv = document.createElement("details");
+    adv.className = "quiz-advanced";
+    adv.open = Boolean(qui.advancedOpen);
+    adv.addEventListener("toggle", () => { qui.advancedOpen = adv.open; });
+    const advSummary = document.createElement("summary");
+    advSummary.textContent = "Opciones avanzadas: fuentes, modo, asignaturas y módulos";
+    adv.appendChild(advSummary);
 
-    // Sources row
+    const advBody = document.createElement("div");
+    advBody.className = "quiz-advanced-body";
+    adv.appendChild(advBody);
+
+    const advTopRow = document.createElement("div");
+    advTopRow.className = "quiz-advanced-row";
+
+    const modeWrap = document.createElement("div");
+    modeWrap.className = "quiz-mode-group";
+    for (const [m, label, desc] of [
+      ["practice", "Práctica", "Corrección y explicación inmediata tras cada pregunta"],
+      ["exam", "Examen", "Simulacro real: corriges todo al finalizar"],
+    ]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-sm " + (qui.mode === m ? "btn-primary" : "btn-ghost");
+      b.textContent = label;
+      b.title = desc;
+      b.addEventListener("click", () => { qui.mode = m; render(); });
+      modeWrap.appendChild(b);
+    }
+    advTopRow.appendChild(modeWrap);
+
+    const optWrap = document.createElement("div");
+    optWrap.className = "quiz-opts-group";
+    for (const [prop, label] of [["shuffleQuestions", "Orden aleatorio"], ["shuffleOptions", "Barajar A–D"]]) {
+      const l = document.createElement("label");
+      l.className = "quiz-chk";
+      const c = document.createElement("input");
+      c.type = "checkbox";
+      c.checked = Boolean(qui[prop]);
+      c.addEventListener("change", () => { qui[prop] = c.checked; });
+      l.appendChild(c);
+      l.appendChild(document.createTextNode(label));
+      optWrap.appendChild(l);
+    }
+    advTopRow.appendChild(optWrap);
+    advBody.appendChild(advTopRow);
+
+    // Fuentes
     const srcRow = document.createElement("div");
     srcRow.className = "quiz-sources-row";
-
     const mkSourceChk = (key, label, count, hint) => {
       const lbl = document.createElement("label");
       lbl.className = "quiz-chk";
@@ -1564,21 +1795,19 @@
       lbl.appendChild(sp);
       if (hint) {
         const hm = document.createElement("small");
-        hm.style.color = "#94a3b8";
         hm.textContent = hint;
         lbl.appendChild(hm);
       }
       return lbl;
     };
-
-    srcRow.appendChild(mkSourceChk("daw2", "📚 Mis cuestionarios DAW2", daw2Count));
-    srcRow.appendChild(mkSourceChk("exalumno", "🎓 Banco exalumno", exCount, "· DWES exalumno es Node/Express"));
-    if (customCount > 0) {
-      srcRow.appendChild(mkSourceChk("custom", "📥 Importados JSON", customCount));
+    srcRow.appendChild(mkSourceChk("daw2", "Mis cuestionarios DAW2", (window.TRACKER_QUIZ_DAW2 || []).length));
+    srcRow.appendChild(mkSourceChk("exalumno", "Banco exalumno", (window.TRACKER_QUIZ_EXALUMNO || []).length, "· DWES exalumno es Node/Express"));
+    if (qState.customQuestions.length > 0) {
+      srcRow.appendChild(mkSourceChk("custom", "Importados JSON", qState.customQuestions.length));
     }
-    topCard.appendChild(srcRow);
+    advBody.appendChild(srcRow);
 
-    // Subject multi-select chips
+    // Chips multiasignatura para el selector avanzado
     const subjBar = document.createElement("div");
     subjBar.className = "subject-chips";
     for (const [key, subj] of Object.entries(subjects)) {
@@ -1594,6 +1823,7 @@
       chip.appendChild(dot);
       chip.appendChild(document.createTextNode(`${subj.short} (${entry.total})`));
       chip.addEventListener("click", () => {
+        qui.builderActive = true;
         if (active) {
           qui.selectedSubjects = qui.selectedSubjects.filter((x) => x !== key);
           for (const m of entry.modules.values()) delete qui.moduleCounts[m.key];
@@ -1605,58 +1835,176 @@
       });
       subjBar.appendChild(chip);
     }
-    topCard.appendChild(subjBar);
-    root.appendChild(topCard);
+    advBody.appendChild(subjBar);
 
-    // 3. Configurator body: Module sliders per selected subject
-    const built = getSelectedQuestionsFromBuilder(catalog);
-    const totalSelected = built.questions.length;
+    const builderGrid = document.createElement("div");
+    builderGrid.className = "quiz-builder-grid";
 
-    // Mode & Start Sticky Bar
-    const launchCard = document.createElement("div");
-    launchCard.className = "quiz-launch-bar";
+    if (qui.selectedSubjects.length === 0) {
+      const emptyHint = document.createElement("p");
+      emptyHint.className = "quiz-advanced-hint";
+      emptyHint.textContent = "Pulsa una o varias asignaturas para elegir unidades y número de preguntas por módulo.";
+      advBody.appendChild(emptyHint);
+    } else {
+      for (const subjKey of qui.selectedSubjects) {
+        const subj = subjects[subjKey];
+        const sEntry = catalog.get(subjKey);
+        if (!subj || !sEntry) continue;
 
-    const modeWrap = document.createElement("div");
-    modeWrap.className = "quiz-mode-group";
+        const card = document.createElement("div");
+        card.className = "quiz-subj-card";
+        card.style.borderTopColor = subj.bar;
 
-    const mkModeBtn = (m, label, desc) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-sm " + (qui.mode === m ? "btn-primary" : "btn-ghost");
-      b.textContent = label;
-      b.title = desc;
-      b.addEventListener("click", () => {
-        qui.mode = m;
-        render();
-      });
-      return b;
-    };
-    modeWrap.appendChild(mkModeBtn("practice", "⚡ Práctica", "Corrección y explicación inmediata tras cada pregunta"));
-    modeWrap.appendChild(mkModeBtn("exam", "🎓 Examen", "Simulacro real: corriges todo al finalizar"));
+        const sHead = document.createElement("div");
+        sHead.className = "quiz-subj-head";
+        const h3 = document.createElement("h3");
+        h3.style.color = subj.fg;
+        h3.textContent = subj.name;
+        const headActs = document.createElement("div");
+        headActs.className = "quiz-subj-actions";
 
-    const optWrap = document.createElement("div");
-    optWrap.className = "quiz-opts-group";
-    const mkOpt = (prop, lblText) => {
-      const l = document.createElement("label");
-      l.className = "quiz-chk";
-      const c = document.createElement("input");
-      c.type = "checkbox";
-      c.checked = qui[prop];
-      c.addEventListener("change", () => { qui[prop] = c.checked; });
-      l.appendChild(c);
-      l.appendChild(document.createTextNode(lblText));
-      return l;
-    };
-    optWrap.appendChild(mkOpt("shuffleQuestions", "Orden aleatorio"));
-    optWrap.appendChild(mkOpt("shuffleOptions", "Barajar A–D"));
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "btn btn-sm btn-ghost";
+        allBtn.textContent = "Todas";
+        allBtn.addEventListener("click", () => {
+          qui.builderActive = true;
+          for (const m of sEntry.modules.values()) qui.moduleCounts[m.key] = m.questions.length;
+          render();
+        });
 
-    const startBtn = document.createElement("button");
-    startBtn.type = "button";
-    startBtn.className = "btn btn-emerald";
-    startBtn.disabled = totalSelected === 0;
-    startBtn.textContent = `▶ Empezar Test (${totalSelected})`;
-    startBtn.addEventListener("click", () => {
+        const zeroBtn = document.createElement("button");
+        zeroBtn.type = "button";
+        zeroBtn.className = "btn btn-sm btn-ghost";
+        zeroBtn.textContent = "0";
+        zeroBtn.addEventListener("click", () => {
+          qui.builderActive = true;
+          for (const m of sEntry.modules.values()) qui.moduleCounts[m.key] = 0;
+          render();
+        });
+
+        headActs.appendChild(allBtn);
+        headActs.appendChild(zeroBtn);
+        sHead.appendChild(h3);
+        sHead.appendChild(headActs);
+        card.appendChild(sHead);
+
+        const srcOrder = { daw2: 0, custom: 1, exalumno: 2 };
+        const mods = Array.from(sEntry.modules.values()).sort((a, b) => {
+          const ds = (srcOrder[a.source] ?? 9) - (srcOrder[b.source] ?? 9);
+          if (ds !== 0) return ds;
+          return a.unit.localeCompare(b.unit, "es", { numeric: true }) || a.module.localeCompare(b.module, "es");
+        });
+
+        const list = document.createElement("div");
+        list.className = "quiz-mod-list";
+
+        for (const m of mods) {
+          const max = m.questions.length;
+          const cur = Math.min(max, Math.max(0, qui.moduleCounts[m.key] || 0));
+          const row = document.createElement("div");
+          row.className = "quiz-mod-row" + (cur > 0 ? " is-picked" : "");
+
+          const topR = document.createElement("div");
+          topR.className = "quiz-mod-top";
+          const metaWrap = document.createElement("div");
+          metaWrap.className = "quiz-mod-meta";
+          const sb = sourceBadgeInfo(m.source);
+          const sPill = document.createElement("span");
+          sPill.className = `quiz-src-pill ${sb.cls}`;
+          sPill.textContent = sb.label;
+          metaWrap.appendChild(sPill);
+          if (m.unit && m.unit !== "GEN") {
+            const uPill = document.createElement("span");
+            uPill.className = "term-pill";
+            uPill.textContent = m.unit;
+            metaWrap.appendChild(uPill);
+          }
+          if (m.isExam) {
+            const exPill = document.createElement("span");
+            exPill.className = "quiz-exam-pill";
+            exPill.textContent = "Examen";
+            metaWrap.appendChild(exPill);
+          }
+          const titleEl = document.createElement("span");
+          titleEl.className = "quiz-mod-title";
+          titleEl.textContent = m.module;
+          metaWrap.appendChild(titleEl);
+
+          const countEl = document.createElement("span");
+          countEl.className = "quiz-mod-count";
+          countEl.textContent = `${cur}/${max}`;
+          topR.appendChild(metaWrap);
+          topR.appendChild(countEl);
+          row.appendChild(topR);
+
+          const ctrl = document.createElement("div");
+          ctrl.className = "quiz-mod-ctrl";
+          const slider = document.createElement("input");
+          slider.type = "range";
+          slider.min = "0";
+          slider.max = String(max);
+          slider.value = String(cur);
+          slider.className = "quiz-slider";
+          slider.addEventListener("input", () => {
+            qui.builderActive = true;
+            qui.moduleCounts[m.key] = Number(slider.value);
+            countEl.textContent = `${slider.value}/${max}`;
+            row.classList.toggle("is-picked", Number(slider.value) > 0);
+            const freshTotal = getSelectedQuestionsFromBuilder(catalog).questions.length;
+            startBtn.disabled = freshTotal === 0;
+            startBtn.textContent = `Empezar test (${freshTotal})`;
+            advStartBtn.disabled = freshTotal === 0;
+            advStartBtn.textContent = `Empezar con selección avanzada (${freshTotal})`;
+          });
+          ctrl.appendChild(slider);
+
+          const mkQuickN = (val, lbl) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "quiz-mini-n";
+            b.textContent = lbl;
+            b.addEventListener("click", () => {
+              qui.builderActive = true;
+              qui.moduleCounts[m.key] = Math.min(max, val);
+              render();
+            });
+            return b;
+          };
+          ctrl.appendChild(mkQuickN(0, "0"));
+          if (max > 15) ctrl.appendChild(mkQuickN(15, "15"));
+          ctrl.appendChild(mkQuickN(max, "Máx"));
+          row.appendChild(ctrl);
+          list.appendChild(row);
+        }
+        card.appendChild(list);
+        builderGrid.appendChild(card);
+      }
+      advBody.appendChild(builderGrid);
+    }
+
+    // Lanzamiento desde la selección avanzada
+    const advLaunch = document.createElement("div");
+    advLaunch.className = "quiz-launch-bar quiz-advanced-launch";
+    const advMix = getQuestionsScopeSummary(builtPreview.questions);
+    if (advMix) {
+      const mixEl = document.createElement("span");
+      mixEl.className = "quiz-mix-note";
+      mixEl.textContent = advMix;
+      mixEl.title = "La selección avanzada incluye preguntas de varias asignaturas o unidades";
+      advLaunch.appendChild(mixEl);
+    }
+    const advStartBtn = document.createElement("button");
+    advStartBtn.type = "button";
+    advStartBtn.className = "btn btn-emerald";
+    advStartBtn.disabled = builtPreview.questions.length === 0;
+    advStartBtn.textContent = `Empezar con selección avanzada (${builtPreview.questions.length})`;
+    advStartBtn.addEventListener("click", () => {
       const fresh = getSelectedQuestionsFromBuilder(catalog);
+      if (fresh.questions.length === 0) {
+        hooks.showToast("Selecciona al menos 1 pregunta en los módulos");
+        return;
+      }
       const title = fresh.subjectKeys.length === 1 && subjects[fresh.subjectKeys[0]]
         ? `${subjects[fresh.subjectKeys[0]].name}${fresh.singleUnit ? ` · ${fresh.singleUnit}` : ""}`
         : `Test multi-asignatura (${fresh.subjectKeys.length} asignaturas)`;
@@ -1668,173 +2016,10 @@
         unitId: fresh.singleUnit,
       });
     });
+    advLaunch.appendChild(advStartBtn);
+    advBody.appendChild(advLaunch);
 
-    launchCard.appendChild(modeWrap);
-    launchCard.appendChild(optWrap);
-    launchCard.appendChild(startBtn);
-    root.appendChild(launchCard);
-
-    if (qui.selectedSubjects.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.innerHTML = "";
-      const p1 = document.createElement("p");
-      p1.style.fontSize = "1rem";
-      p1.style.fontWeight = "700";
-      p1.style.color = "#e2e8f0";
-      p1.textContent = "Pulsa una o varias asignaturas arriba para elegir unidades y número de preguntas";
-      const p2 = document.createElement("p");
-      p2.style.fontSize = "0.86rem";
-      p2.style.marginTop = "6px";
-      p2.textContent = `Tienes ${allQs.length} preguntas disponibles offline (${daw2Count} tuyas de DAW2 + ${exCount} del banco exalumno${customCount ? ` + ${customCount} importadas` : ""}).`;
-      empty.appendChild(p1);
-      empty.appendChild(p2);
-      root.appendChild(empty);
-      return;
-    }
-
-    // Subject cards with per-module sliders
-    const builderGrid = document.createElement("div");
-    builderGrid.className = "quiz-builder-grid";
-
-    for (const subjKey of qui.selectedSubjects) {
-      const subj = subjects[subjKey];
-      const sEntry = catalog.get(subjKey);
-      if (!subj || !sEntry) continue;
-
-      const card = document.createElement("div");
-      card.className = "quiz-subj-card";
-      card.style.borderTopColor = subj.bar;
-
-      const head = document.createElement("div");
-      head.className = "quiz-subj-head";
-      const h3 = document.createElement("h3");
-      h3.style.color = subj.fg;
-      h3.textContent = subj.name;
-
-      const headActs = document.createElement("div");
-      headActs.style.display = "flex";
-      headActs.style.gap = "6px";
-
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "btn btn-sm btn-ghost";
-      allBtn.textContent = "Todas";
-      allBtn.addEventListener("click", () => {
-        for (const m of sEntry.modules.values()) qui.moduleCounts[m.key] = m.questions.length;
-        render();
-      });
-
-      const zeroBtn = document.createElement("button");
-      zeroBtn.type = "button";
-      zeroBtn.className = "btn btn-sm btn-ghost";
-      zeroBtn.textContent = "0";
-      zeroBtn.addEventListener("click", () => {
-        for (const m of sEntry.modules.values()) qui.moduleCounts[m.key] = 0;
-        render();
-      });
-
-      headActs.appendChild(allBtn);
-      headActs.appendChild(zeroBtn);
-      head.appendChild(h3);
-      head.appendChild(headActs);
-      card.appendChild(head);
-
-      // Sort modules: daw2 first, then custom, then exalumno; within source by unit then name
-      const srcOrder = { daw2: 0, custom: 1, exalumno: 2 };
-      const mods = Array.from(sEntry.modules.values()).sort((a, b) => {
-        const ds = (srcOrder[a.source] ?? 9) - (srcOrder[b.source] ?? 9);
-        if (ds !== 0) return ds;
-        return a.unit.localeCompare(b.unit, "es", { numeric: true }) || a.module.localeCompare(b.module, "es");
-      });
-
-      const list = document.createElement("div");
-      list.className = "quiz-mod-list";
-
-      for (const m of mods) {
-        const max = m.questions.length;
-        const cur = Math.min(max, Math.max(0, qui.moduleCounts[m.key] || 0));
-        const row = document.createElement("div");
-        row.className = "quiz-mod-row" + (cur > 0 ? " is-picked" : "");
-
-        const topR = document.createElement("div");
-        topR.className = "quiz-mod-top";
-
-        const metaWrap = document.createElement("div");
-        metaWrap.className = "quiz-mod-meta";
-        const sb = sourceBadgeInfo(m.source);
-        const sPill = document.createElement("span");
-        sPill.className = `quiz-src-pill ${sb.cls}`;
-        sPill.textContent = sb.label;
-        metaWrap.appendChild(sPill);
-
-        if (m.unit && m.unit !== "GEN") {
-          const uPill = document.createElement("span");
-          uPill.className = "term-pill";
-          uPill.textContent = m.unit;
-          metaWrap.appendChild(uPill);
-        }
-        if (m.isExam) {
-          const exPill = document.createElement("span");
-          exPill.className = "quiz-exam-pill";
-          exPill.textContent = "Examen";
-          metaWrap.appendChild(exPill);
-        }
-
-        const titleEl = document.createElement("span");
-        titleEl.className = "quiz-mod-title";
-        titleEl.textContent = m.module;
-        metaWrap.appendChild(titleEl);
-
-        const countEl = document.createElement("span");
-        countEl.className = "quiz-mod-count";
-        countEl.textContent = `${cur}/${max}`;
-
-        topR.appendChild(metaWrap);
-        topR.appendChild(countEl);
-        row.appendChild(topR);
-
-        const ctrl = document.createElement("div");
-        ctrl.className = "quiz-mod-ctrl";
-
-        const slider = document.createElement("input");
-        slider.type = "range";
-        slider.min = "0";
-        slider.max = String(max);
-        slider.value = String(cur);
-        slider.className = "quiz-slider";
-        slider.addEventListener("input", () => {
-          qui.moduleCounts[m.key] = Number(slider.value);
-          countEl.textContent = `${slider.value}/${max}`;
-          row.classList.toggle("is-picked", Number(slider.value) > 0);
-          const freshTotal = getSelectedQuestionsFromBuilder(catalog).questions.length;
-          startBtn.disabled = freshTotal === 0;
-          startBtn.textContent = `▶ Empezar Test (${freshTotal})`;
-        });
-        ctrl.appendChild(slider);
-
-        const mkQuickN = (val, lbl) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "quiz-mini-n";
-          b.textContent = lbl;
-          b.addEventListener("click", () => {
-            qui.moduleCounts[m.key] = Math.min(max, val);
-            render();
-          });
-          return b;
-        };
-        ctrl.appendChild(mkQuickN(0, "0"));
-        if (max > 15) ctrl.appendChild(mkQuickN(15, "15"));
-        ctrl.appendChild(mkQuickN(max, "Máx"));
-
-        row.appendChild(ctrl);
-        list.appendChild(row);
-      }
-      card.appendChild(list);
-      builderGrid.appendChild(card);
-    }
-    root.appendChild(builderGrid);
+    root.appendChild(adv);
   }
 
   // ==================== RENDER: ACTIVE TEST ====================
@@ -1858,7 +2043,7 @@
     const wrap = document.createElement("div");
     wrap.className = "quiz-active-wrap";
 
-    // Header
+    // Cabecera mínima: contexto + favorita + salir
     const head = document.createElement("div");
     head.className = "quiz-active-head";
 
@@ -1888,59 +2073,25 @@
 
     const modePill = document.createElement("span");
     modePill.className = "term-pill";
-    modePill.textContent = run.mode === "exam" ? "🎓 Examen" : "⚡ Práctica";
+    modePill.textContent = run.mode === "exam" ? "Examen" : "Práctica";
     badges.appendChild(modePill);
+
+    const activeMix = getQuestionsScopeSummary(run.questions);
+    if (activeMix) {
+      const mixEl = document.createElement("span");
+      mixEl.className = "quiz-mix-note";
+      mixEl.textContent = activeMix;
+      mixEl.title = "El test incluye preguntas de varias asignaturas o unidades";
+      badges.appendChild(mixEl);
+    }
 
     const rightTools = document.createElement("div");
     rightTools.className = "quiz-active-tools";
 
-    const timer = document.createElement("span");
-    timer.id = "quiz-timer";
-    timer.className = "quiz-timer";
-    timer.textContent = `⏱ ${formatDuration(run.elapsed)}`;
-    rightTools.appendChild(timer);
-
-    const favBtn = document.createElement("button");
-    favBtn.type = "button";
-    favBtn.className = "btn btn-sm " + (isFav(q.id) ? "btn-amber" : "btn-ghost");
-    favBtn.title = "Marcar / quitar favorita (tecla 0)";
-    favBtn.textContent = isFav(q.id) ? "★ Favorita" : "☆ Favorita";
-    favBtn.addEventListener("click", () => {
-      toggleFav(q.id);
-      render();
-    });
-    rightTools.appendChild(favBtn);
-
-    const inStudy = isInStudyNotebook(q.id);
-    const studyBtn = document.createElement("button");
-    studyBtn.type = "button";
-    studyBtn.className = "btn btn-sm " + (inStudy ? "btn-violet" : "btn-ghost");
-    studyBtn.title = inStudy
-      ? "Guardada en Estudio profundo / Falladas (clic para quitar)"
-      : "Añadir a Estudio profundo / Falladas aunque la aciertes";
-    studyBtn.textContent = inStudy ? "🧠 En Estudio ✓" : "🧠 + Estudio";
-    studyBtn.addEventListener("click", () => {
-      toggleStudyNotebook(q.id, run);
-      persistPending();
-      render();
-    });
-    rightTools.appendChild(studyBtn);
-
-    const navBtn = document.createElement("button");
-    navBtn.type = "button";
-    navBtn.className = "btn btn-sm " + (qui.navigatorOpen ? "btn-primary" : "btn-ghost");
-    navBtn.textContent = `▦ ${run.currentIndex + 1}/${total}`;
-    navBtn.title = "Abrir navegador de preguntas";
-    navBtn.addEventListener("click", () => {
-      qui.navigatorOpen = !qui.navigatorOpen;
-      render();
-    });
-    rightTools.appendChild(navBtn);
-
     const exitBtn = document.createElement("button");
     exitBtn.type = "button";
     exitBtn.className = "btn btn-sm btn-ghost";
-    exitBtn.textContent = "💾 Salir";
+    exitBtn.textContent = "Salir";
     exitBtn.title = "Guardar progreso y volver al configurador";
     exitBtn.addEventListener("click", () => {
       stopTimer();
@@ -1955,7 +2106,7 @@
     head.appendChild(rightTools);
     wrap.appendChild(head);
 
-    // Progress bar
+    // Progreso
     const progWrap = document.createElement("div");
     progWrap.className = "quiz-prog-wrap";
     const progMeta = document.createElement("div");
@@ -1977,61 +2128,7 @@
     progWrap.appendChild(barTrack);
     wrap.appendChild(progWrap);
 
-    // Collapsible Question Navigator (quiz_app style!)
-    if (qui.navigatorOpen) {
-      const navBox = document.createElement("div");
-      navBox.className = "quiz-nav-panel";
-
-      const navHead = document.createElement("div");
-      navHead.className = "quiz-nav-head";
-      const nTitle = document.createElement("strong");
-      nTitle.textContent = "Navegador de preguntas";
-      const filterLbl = document.createElement("label");
-      filterLbl.className = "quiz-chk";
-      const filterChk = document.createElement("input");
-      filterChk.type = "checkbox";
-      filterChk.checked = qui.navOnlyUnanswered;
-      filterChk.addEventListener("change", () => {
-        qui.navOnlyUnanswered = filterChk.checked;
-        render();
-      });
-      filterLbl.appendChild(filterChk);
-      filterLbl.appendChild(document.createTextNode("Solo sin responder"));
-      navHead.appendChild(nTitle);
-      navHead.appendChild(filterLbl);
-      navBox.appendChild(navHead);
-
-      const navGrid = document.createElement("div");
-      navGrid.className = "quiz-nav-grid";
-      run.questions.forEach((item, idx) => {
-        const ans = run.answers[item.id];
-        const answered = typeof ans === "number";
-        if (qui.navOnlyUnanswered && answered) return;
-        const tile = document.createElement("button");
-        tile.type = "button";
-        let cls = "quiz-nav-tile";
-        if (idx === run.currentIndex) cls += " is-cur";
-        if (answered) {
-          if (run.mode === "practice") {
-            cls += ans === item.answer ? " is-ok" : " is-bad";
-          } else {
-            cls += " is-ans";
-          }
-        }
-        tile.className = cls;
-        tile.textContent = `${idx + 1}${isFav(item.id) ? "★" : ""}`;
-        tile.addEventListener("click", () => {
-          run.currentIndex = idx;
-          persistPending();
-          render();
-        });
-        navGrid.appendChild(tile);
-      });
-      navBox.appendChild(navGrid);
-      wrap.appendChild(navBox);
-    }
-
-    // Question Card
+    // Tarjeta de pregunta
     const card = document.createElement("div");
     card.className = "quiz-q-card";
 
@@ -2085,15 +2182,14 @@
     });
     card.appendChild(optsList);
 
-    // Practice mode instant feedback + explanation
     if (revealNow) {
       const isOk = selectedIdx === q.answer;
       const exp = document.createElement("div");
       exp.className = "quiz-explanation " + (isOk ? "is-ok" : "is-bad");
       const h = document.createElement("strong");
       h.textContent = isOk
-        ? `✅ ¡Correcto! (${LETTERS[q.answer]})`
-        : `❌ Incorrecto — la correcta es ${LETTERS[q.answer]}`;
+        ? `Correcto (${LETTERS[q.answer]})`
+        : `Incorrecto — la correcta es ${LETTERS[q.answer]}`;
       exp.appendChild(h);
       if (q.explanation) {
         const p = document.createElement("p");
@@ -2101,14 +2197,11 @@
         exp.appendChild(p);
       }
       card.appendChild(exp);
-      if (!isOk || isInStudyNotebook(q.id)) {
-        card.appendChild(createDeepStudySection(q, selectedIdx));
-      }
     }
 
     wrap.appendChild(card);
 
-    // Bottom Navigation
+    // Navegación inferior: anterior / siguiente o finalizar
     const foot = document.createElement("div");
     foot.className = "quiz-active-foot";
 
@@ -2124,14 +2217,10 @@
         render();
       }
     });
-
-    const hintSpan = document.createElement("span");
-    hintSpan.className = "quiz-shortcut-hint";
-    hintSpan.textContent = "Atajos: 1–4 responder · ←/→ moverse · 0 favorita";
+    foot.appendChild(prevBtn);
 
     const rightNav = document.createElement("div");
-    rightNav.style.display = "flex";
-    rightNav.style.gap = "8px";
+    rightNav.className = "quiz-active-nav";
 
     if (run.currentIndex < total - 1) {
       const nextBtn = document.createElement("button");
@@ -2144,23 +2233,20 @@
         render();
       });
       rightNav.appendChild(nextBtn);
+    } else {
+      const finBtn = document.createElement("button");
+      finBtn.type = "button";
+      finBtn.className = "btn btn-emerald";
+      finBtn.textContent = "Finalizar y corregir";
+      finBtn.addEventListener("click", () => {
+        const unans = total - Object.keys(run.answers).length;
+        if (unans > 0 && !confirm(`Te quedan ${unans} preguntas sin responder. ¿Finalizar y corregir igualmente?`)) {
+          return;
+        }
+        finishActiveRun();
+      });
+      rightNav.appendChild(finBtn);
     }
-
-    const finBtn = document.createElement("button");
-    finBtn.type = "button";
-    finBtn.className = "btn btn-emerald";
-    finBtn.textContent = run.currentIndex === total - 1 ? "✓ Finalizar y corregir" : "✓ Entregar ya";
-    finBtn.addEventListener("click", () => {
-      const unans = total - Object.keys(run.answers).length;
-      if (unans > 0 && !confirm(`Te quedan ${unans} preguntas sin responder. ¿Finalizar y corregir igualmente?`)) {
-        return;
-      }
-      finishActiveRun();
-    });
-    rightNav.appendChild(finBtn);
-
-    foot.appendChild(prevBtn);
-    foot.appendChild(hintSpan);
     foot.appendChild(rightNav);
     wrap.appendChild(foot);
 
@@ -2229,10 +2315,11 @@
     const left = document.createElement("div");
     const h2 = document.createElement("h2");
     h2.textContent = `${passed ? "🎉" : "📚"} ${record.title}`;
+    const resultMix = getQuestionsScopeSummary(details.map((d) => d.q));
     const sub = document.createElement("div");
     sub.style.color = "#94a3b8";
     sub.style.fontSize = "0.86rem";
-    sub.textContent = `Modo ${record.mode === "exam" ? "Examen" : "Práctica"} · Duración ${formatDuration(record.duration)}`;
+    sub.textContent = `Modo ${record.mode === "exam" ? "Examen" : "Práctica"} · Duración ${formatDuration(record.duration)}${resultMix ? ` · ${resultMix}` : ""}`;
     left.appendChild(h2);
     left.appendChild(sub);
 
@@ -2280,7 +2367,13 @@
       }
     }
     if (record.clearedCount > 0) pills.appendChild(mkP(`🧹 ${record.clearedCount} borradas de falladas`, "#38bdf8"));
-    hero.appendChild(pills);
+    const breakdown = document.createElement("details");
+    breakdown.className = "quiz-res-breakdown";
+    const breakdownSum = document.createElement("summary");
+    breakdownSum.textContent = "Desglose de puntuación, pesos e Índice K";
+    breakdown.appendChild(breakdownSum);
+    breakdown.appendChild(pills);
+    hero.appendChild(breakdown);
 
     // Action buttons
     const acts = document.createElement("div");
@@ -2308,11 +2401,11 @@
       const sKey = record.subjectKeys[0];
       const uMeta = hooks.getUnitMastery(sKey, record.unitId);
       const curLv = uMeta.reviewCount || 0;
-      if (curLv < 3) {
+      if (curLv < 10) {
         const bumpBtn = document.createElement("button");
         bumpBtn.type = "button";
         bumpBtn.className = "btn btn-emerald";
-        bumpBtn.textContent = `⬆ Subir repaso ${record.unitId} (${curLv}ª → ${curLv + 1}ª vuelta)`;
+        bumpBtn.textContent = `⬆ Subir repaso ${record.unitId} (${curLv}/10 → ${curLv + 1}/10)`;
         bumpBtn.addEventListener("click", () => {
           hooks.bumpUnitMastery(sKey, record.unitId);
           render();
@@ -2410,11 +2503,13 @@
       const inStudy = isInStudyNotebook(d.q.id);
       const rStudy = document.createElement("button");
       rStudy.type = "button";
-      rStudy.className = "btn btn-sm " + (inStudy ? "btn-violet" : "btn-ghost");
+      rStudy.className = "quiz-study-btn" + (inStudy ? " is-active" : "");
       rStudy.title = inStudy
-        ? "Guardada en Estudio profundo / Falladas (clic para quitar)"
-        : "Añadir a Estudio profundo / Falladas aunque la hayas acertado";
-      rStudy.textContent = inStudy ? "🧠 En Estudio ✓" : "🧠 + Estudio";
+        ? "Quitar de En Estudio"
+        : "Añadir a En Estudio";
+      rStudy.setAttribute("aria-label", rStudy.title);
+      rStudy.setAttribute("aria-pressed", String(inStudy));
+      rStudy.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg>';
       rStudy.addEventListener("click", () => {
         toggleStudyNotebook(d.q.id);
         render();
@@ -2470,10 +2565,6 @@
         ex.appendChild(document.createTextNode("💡 "));
         appendFormattedText(ex, d.q.explanation);
         rc.appendChild(ex);
-      }
-
-      if (!d.isCorrect || isInStudyNotebook(d.q.id)) {
-        rc.appendChild(createDeepStudySection(d.q, d.selected));
       }
 
       revList.appendChild(rc);
@@ -2738,7 +2829,7 @@
       const p2 = document.createElement("p");
       p2.style.fontSize = "0.86rem";
       p2.style.marginTop = "6px";
-      p2.textContent = "Cada pregunta que falles (o añadas con «🧠 + Estudio») se acumulará aquí y permanecerá hasta que tú la retires con «✓ Ya me la sé».";
+      p2.textContent = "Cada pregunta que falles (o añadas al cuaderno de estudio) se acumulará aquí y permanecerá hasta que tú la retires con «✓ Ya me la sé».";
       emp.appendChild(p1);
       emp.appendChild(p2);
       wrap.appendChild(emp);
@@ -3472,6 +3563,9 @@
       qui.sources.custom = true;
       qui.selectedSubjects = [subject];
       qui.moduleCounts = {};
+      qui.simpleSubject = subject;
+      qui.builderActive = true;
+      qui.advancedOpen = false;
 
       const catalog = buildSubjectCatalog();
       const sEntry = catalog.get(subject);

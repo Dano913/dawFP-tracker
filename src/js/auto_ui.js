@@ -1069,114 +1069,20 @@
       return;
     }
 
-    const renderRow = (it) => {
-      const sName = data.subjects?.[it.subject]?.name || it.subject;
-      const badge =
-        it.status === "detected"
-          ? `<span class="auto-badge badge-new">Nuevo</span>`
-          : it.status === "pending_redaction"
-          ? `<span class="auto-badge badge-warn">Pendiente IA</span>`
-          : `<span class="auto-badge badge-err">Error</span>`;
-      const drv = it.driveUrl
-        ? `<a class="btn btn-sm btn-ghost" href="${escapeHtml(it.driveUrl)}" target="_blank" rel="noopener">▶ Vídeo</a>`
-        : "";
-      const btn = localBridgeAvailable
-        ? `<button type="button" class="btn btn-sm btn-emerald auto-transcribe-one" data-fileid="${escapeHtml(it.fileId)}" data-label="${escapeHtml(sName + " " + (it.date || ""))}" ${runningNow ? "disabled" : ""}>▶ Transcribir y redactar</button><button type="button" class="btn btn-sm btn-ghost auto-mark-done-one" data-fileid="${escapeHtml(it.fileId)}" ${runningNow ? "disabled" : ""}>✓ Ya la tengo</button>`
-        : `<a class="btn btn-sm btn-emerald" href="http://127.0.0.1:4173" target="_blank" rel="noopener">🚀 Abrir en local</a>`;
-      return `
-        <div class="auto-item">
-          <div class="auto-item-info">
-            <div class="auto-item-top">
-              <span class="auto-date">${escapeHtml(it.date || "—")}</span>
-              <span class="auto-badge badge-dim">${escapeHtml(sName)}</span>
-              ${badge}
-            </div>
-            <div class="auto-item-title">${escapeHtml(it.title)}</div>
-          </div>
-          <div class="auto-item-actions">${btn}${drv}</div>
+    const n = visibleActionable.length;
+    root.innerHTML = `
+      <div class="auto-queue-compact">
+        <span class="auto-queue-compact-text"><strong>${n}</strong> ${n === 1 ? "vídeo nuevo" : "vídeos nuevos"} en Prometeo</span>
+        <div class="auto-queue-compact-actions">
+          ${localBridgeAvailable ? `<button type="button" class="btn btn-sm btn-emerald" id="auto-queue-run-all" ${runningNow ? "disabled" : ""}>${n === 1 ? "Transcribir" : `Transcribir todo (${n})`}</button>` : ""}
+          <button type="button" class="btn btn-sm btn-ghost" id="auto-queue-open">Revisar</button>
         </div>
-      `;
-    };
+      </div>`;
 
-    const bySubjMap = new Map();
-    for (const it of visibleActionable) {
-      if (!bySubjMap.has(it.subject)) bySubjMap.set(it.subject, []);
-      bySubjMap.get(it.subject).push(it);
-    }
-
-    const globalChainBar =
-      localBridgeAvailable && visibleActionable.length > 1 && bySubjMap.size > 1
-        ? `
-          <div class="auto-queue-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:4px;">
-            <div class="auto-queue-head">
-              <strong>⛓ Cola total pendiente · ${visibleActionable.length} vídeos</strong>
-              <button type="button" class="btn btn-sm btn-emerald auto-batch-all" ${runningNow ? "disabled" : ""}>▶ Transcribir + 🎧 Audio todo en cadena (${visibleActionable.length})</button>
-            </div>
-          </div>
-        `
-        : "";
-
-    const groupsHtml = [...bySubjMap.entries()]
-      .map(([subjKey, list]) => {
-        const sObj = data.subjects?.[subjKey] || {};
-        const sName = sObj.name || subjKey;
-        const localMd = sObj.localMdCount ?? 0;
-        const compact = list.length > 3;
-        const subjActions = localBridgeAvailable
-          ? `
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-emerald auto-batch-subj" data-subj="${escapeHtml(subjKey)}" data-name="${escapeHtml(sName)}" ${runningNow ? "disabled" : ""}>
-                ${list.length > 1 ? `⛓ Transcribir + 🎧 Audio en cadena (${list.length})` : `▶ Transcribir + 🎧 Audio`}
-              </button>
-              <button type="button" class="btn btn-sm btn-ghost auto-mark-subj-done" data-subj="${escapeHtml(subjKey)}" data-name="${escapeHtml(sName)}" ${runningNow ? "disabled" : ""}>✓ Ya tengo estas ${list.length}</button>
-            </div>
-          `
-          : "";
-        if (compact) {
-          return `
-            <div class="auto-queue-group">
-              <div class="auto-queue-head">
-                <span><strong>🆕 ${escapeHtml(sName)}</strong> · ${list.length} vídeos ${localMd ? `<span class="auto-strip-stat">(📄 ${localMd} en Obsidian)</span>` : ""}</span>
-                ${subjActions}
-              </div>
-              <details class="auto-details" style="margin-top:8px;">
-                <summary>Ver las ${list.length} grabaciones de ${escapeHtml(sName)}</summary>
-                <div class="auto-items-list" style="margin-top:8px;">${list.map(renderRow).join("")}</div>
-              </details>
-            </div>
-          `;
-        }
-        return `
-          <div class="auto-queue-group">
-            <div class="auto-queue-head">
-              <strong>🆕 ${escapeHtml(sName)} · ${list.length} vídeo${list.length === 1 ? "" : "s"} nuevo${list.length === 1 ? "" : "s"}</strong>
-              ${subjActions}
-            </div>
-            <div class="auto-items-list" style="margin-top:8px;">${list.map(renderRow).join("")}</div>
-          </div>
-        `;
-      })
-      .join("");
-
-    root.innerHTML = `<div class="auto-queue-banner">${globalChainBar}${groupsHtml}</div>`;
-
-    root.querySelector(".auto-batch-all")?.addEventListener("click", () => {
-      triggerBatch(activeChip, `${visibleActionable.length} vídeos`);
+    root.querySelector("#auto-queue-run-all")?.addEventListener("click", () => {
+      triggerBatch(activeChip, `${n} ${n === 1 ? "vídeo" : "vídeos"}`);
     });
-    root.querySelectorAll(".auto-batch-subj").forEach((btn) => {
-      btn.addEventListener("click", () => triggerBatch(btn.dataset.subj, btn.dataset.name));
-    });
-    root.querySelectorAll(".auto-mark-subj-done").forEach((btn) => {
-      btn.addEventListener("click", () =>
-        markAlreadyDone({ subject: btn.dataset.subj }, `${btn.dataset.name || btn.dataset.subj}: marcadas como ya hechas`)
-      );
-    });
-    root.querySelectorAll(".auto-mark-done-one").forEach((btn) => {
-      btn.addEventListener("click", () => markAlreadyDone({ fileId: btn.dataset.fileid }, "Marcada como ya redactada"));
-    });
-    root.querySelectorAll(".auto-transcribe-one").forEach((btn) => {
-      btn.addEventListener("click", () => transcribeSingleClass(btn.dataset.fileid, btn.dataset.label));
-    });
+    root.querySelector("#auto-queue-open")?.addEventListener("click", () => openModal());
   }
 
   function renderPrometeoModal(data) {

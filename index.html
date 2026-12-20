@@ -19,6 +19,7 @@
         if (meta) meta.setAttribute("content", light ? "#f4f6f9" : "#0b0e14");
       } catch (e) {}
     })();
+    document.documentElement.classList.add("fx");
   </script>
   <link rel="stylesheet" href="src/css/base.css?v=79" />
   <link rel="stylesheet" href="src/css/views.css?v=79" />
@@ -28,6 +29,7 @@
   <link rel="stylesheet" href="src/css/layout.css?v=79" />
   <link rel="stylesheet" href="src/css/components.css?v=79" />
   <link rel="stylesheet" href="src/css/design-system.css?v=79" />
+  <link rel="stylesheet" href="src/css/effects.css?v=80" />
   <script src="data.js?v=63" defer></script>
   <script src="src/js/files_index.js?v=59" defer></script>
   <script src="src/js/auto_status.js?v=59" defer></script>
@@ -37,6 +39,7 @@
   <script src="src/js/quiz.js?v=79" defer></script>
   <script src="src/js/activities.js?v=79" defer></script>
   <script src="src/js/app.js?v=79" defer></script>
+  <script src="src/js/effects.js?v=80" defer></script>
 </head>
 <body>
   <div class="app-layout">
@@ -157,7 +160,7 @@
     <!-- MAIN WORKSPACE -->
     <main class="main-pane">
       <!-- Contextual Area Header + Horizontal Sub-Tabs -->
-      <div class="workspace-header" id="workspace-header">
+      <div class="workspace-header reveal" id="workspace-header">
         <div class="workspace-heading">
           <h1 class="workspace-title" id="workspace-title">Hoy</h1>
           <span class="workspace-subtitle" id="workspace-subtitle"></span>
@@ -172,11 +175,11 @@
         <div id="today-card" hidden></div>
         <div id="milestone-mini" hidden></div>
 
-        <section class="today-hero" id="today-hero" aria-label="Próxima clase"></section>
+        <section class="today-hero reveal" id="today-hero" aria-label="Próxima clase"></section>
 
-        <section class="kpi-grid" id="kpi-grid" aria-label="Resumen de actividad"></section>
+        <section class="kpi-grid reveal" id="kpi-grid" aria-label="Resumen de actividad"></section>
 
-        <div class="today-split">
+        <div class="today-split reveal">
           <section class="today-panel" aria-labelledby="today-upcoming-title">
             <div class="today-panel-head">
               <h2 id="today-upcoming-title">Próximas clases</h2>
@@ -200,8 +203,8 @@
           </section>
         </div>
 
-        <h2 class="quick-title">Accesos rápidos</h2>
-        <div class="today-quick-grid">
+        <h2 class="quick-title reveal">Accesos rápidos</h2>
+        <div class="today-quick-grid reveal">
           <button type="button" class="quick-tile" data-jump="sessions">
             <span class="quick-tile-ico">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/></svg>

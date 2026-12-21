@@ -22,6 +22,22 @@
     })();
     document.documentElement.classList.add("fx");
   </script>
+  <style>
+    /* Splash de arranque: solo icono, sin texto */
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      transition: opacity 0.35s ease;
+    }
+    [data-theme="light"] #app-splash { background: #f5f0e6; }
+    #app-splash img { width: 96px; height: 96px; }
+    #app-splash.hide { opacity: 0; pointer-events: none; }
+  </style>
   <link rel="stylesheet" href="src/css/base.css?v=81" />
   <link rel="stylesheet" href="src/css/views.css?v=81" />
   <link rel="stylesheet" href="src/css/quiz.css?v=81" />
@@ -43,6 +59,9 @@
   <script src="src/js/effects.js?v=81" defer></script>
 </head>
 <body>
+  <div id="app-splash" aria-hidden="true">
+    <img src="assets/images/prometeo-192.png" alt="" width="96" height="96" />
+  </div>
   <div class="app-layout">
     <!-- DESKTOP LEFT SIDEBAR -->
     <aside class="sidebar" aria-label="Navegación principal">

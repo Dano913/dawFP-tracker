@@ -42,6 +42,19 @@
     revealEls().forEach((el) => el.classList.add("in"));
   }
 
+  // --- 0. Splash de arranque (solo icono, sin texto) ---------------------
+  const splash = document.getElementById("app-splash");
+  if (splash) {
+    const hideSplash = () => {
+      if (splash.classList.contains("hide")) return;
+      splash.classList.add("hide");
+      setTimeout(() => splash.remove(), 400);
+    };
+    if (document.readyState === "complete") hideSplash();
+    else window.addEventListener("load", hideSplash, { once: true });
+    setTimeout(hideSplash, 3000); // red de seguridad
+  }
+
   // --- 2. Scroll con inercia (solo escritorio con puntero fino) ----------
   if (reduce || !finePointer || !hasRAF) return;
 

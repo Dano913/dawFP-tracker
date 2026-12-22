@@ -123,3 +123,83 @@ test("emptyState y normalizeState validan el estado persistido", () => {
   assert.deepEqual(plain(broken.prefs), { compact: false });
   assert.deepEqual(JSON.parse(JSON.stringify(AL.normalizeState(null))), JSON.parse(JSON.stringify(AL.emptyState())));
 });
+
+test("generateSessions genera, ordena, numera y clasifica sesiones con dependencias inyectadas", () => {
+  const data = {
+    terms: [{ id: "T1", start: "2026-09-01", end: "2026-09-30" }],
+    holidays: {},
+    courseStart: "2026-09-01",
+    liveClassesEnd: "2026-09-04",
+    reviewPeriod: { start: "2026-10-01", end: "2026-10-02" },
+    subjects: {
+      servidor: { name: "Servidor", short: "SRV", startDate: "2026-09-01" },
+    },
+    schedule: [
+      { day: 2, start: "10:00", end: "11:00", subject: "servidor", meet: "https://meet" },
+    ],
+    specialSessions: [
+      { date: "2026-09-01", start: "09:00", end: "09:30", subject: "servidor" },
+    ],
+  };
+  const now = new Date(2026, 8, 1, 10, 30, 0);
+  const records = {
+    "2026-09-01_09:00_servidor": {},
+    "2026-09-01_10:00_servidor": { skipped: true, skipReason: "examen" },
+  };
+  const deps = {
+    data,
+    extras: [{ id: "ex1", date: "2026-09-01", start: "12:00", end: "13:00", subject: "servidor" }],
+    getRecord: (id) => ({ ...(records[id] || {}) }),
+    autoByKey: new Map([["servidor__2026-09-01", { unit: "u1", docPath: "SRV/U1/U1C2SRV.md" }]]),
+    noteByKey: new Map(),
+  };
+  const sessions = AL.generateSessions(now, deps);
+  assert.equal(sessions.length, 3);
+  assert.deepEqual(plain(sessions.map((s) => s.start)), ["09:00", "10:00", "12:00"]);
+  const [first, second, third] = sessions;
+  assert.equal(first.term, "T1");
+  assert.equal(first.unitAuto, true);
+  assert.equal(first.rec.unit, "U1");
+  assert.equal(first.seqNum, 1);
+  assert.equal(first.unitSeq, 2);
+  assert.equal(second.seqNum, null);
+  assert.equal(second.unitSeq, null);
+  assert.equal(third.isExtra, true);
+  assert.equal(third.seqNum, 2);
+  assert.equal(third.unitSeq, 2);
+});
+
+test("getFilteredSessions filtra por término, asignatura, unidad, estado, búsqueda y orden", () => {
+  const data = {
+    subjects: {
+      servidor: { name: "Servidor", short: "SRV" },
+      nube: { name: "Nube", short: "NUB" },
+    },
+  };
+  const sessions = [
+    { id: "a", date: "2026-12-10", start: "08:00", term: "T1", subject: "servidor", seqNum: 1, unitSeq: 1, rec: { r: true, p: true, skipped: false, skipReason: "", note: "", unit: "U1" } },
+    { id: "b", date: "2026-12-11", start: "09:00", term: "T1", subject: "servidor", seqNum: 2, unitSeq: 2, rec: { r: true, p: false, skipped: false, skipReason: "", note: "repaso", unit: "U2" } },
+    { id: "c", date: "2026-12-12", start: "10:00", term: "T2", subject: "nube", seqNum: null, unitSeq: null, rec: { r: false, p: false, skipped: false, skipReason: "", note: "", unit: "" } },
+    { id: "d", date: "2026-12-13", start: "11:00", term: "T1", subject: "servidor", seqNum: null, unitSeq: null, rec: { r: false, p: false, skipped: true, skipReason: "festivo", note: "", unit: "" } },
+  ];
+  const deps = {
+    data,
+    autoByKey: new Map([["nube__2026-12-12", { status: "detected" }]]),
+    getUnitMeta: (subject, unit) => ({ title: unit === "U2" ? "Redes" : "" }),
+  };
+  const base = { term: "ALL", subject: "ALL", unit: "ALL", status: "ALL", sort: "ASC", search: "" };
+  const ids = (ui) => plain(AL.getFilteredSessions(sessions, { ...base, ...ui }, deps).map((s) => s.id));
+
+  assert.deepEqual(ids({}), ["a", "b", "c", "d"]);
+  assert.deepEqual(ids({ term: "T2" }), ["c"]);
+  assert.deepEqual(ids({ subject: "servidor" }), ["a", "b", "d"]);
+  assert.deepEqual(ids({ unit: "U1" }), ["a"]);
+  assert.deepEqual(ids({ unit: "NONE" }), ["c", "d"]);
+  assert.deepEqual(ids({ status: "DONE" }), ["a"]);
+  assert.deepEqual(ids({ status: "R_NO_P" }), ["b"]);
+  assert.deepEqual(ids({ status: "SKIPPED" }), ["d"]);
+  assert.deepEqual(ids({ status: "AUTO_NEW" }), ["c"]);
+  assert.deepEqual(ids({ search: "redes" }), ["b"]);
+  assert.deepEqual(ids({ search: "festivo" }), ["d"]);
+  assert.deepEqual(ids({ sort: "DESC" }), ["d", "c", "b", "a"]);
+});

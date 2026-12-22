@@ -112,6 +112,173 @@
     return SKIP_REASONS.find((o) => o.value === val)?.label || val;
   }
 
+  // Generate all scheduled + extra sessions up to NOW
+  function generateSessions(now = new Date(), deps = {}) {
+    const {
+      data,
+      extras = [],
+      getRecord,
+      autoByKey = new Map(),
+      noteByKey = new Map(),
+      unitKey = (subject, unitId) => `${subject}__${unitId}`,
+    } = deps;
+    const todayYMD = toYMD(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const startDate = parseYMD(data.courseStart);
+    const maxDate = parseYMD(todayYMD < data.reviewPeriod.end ? todayYMD : data.reviewPeriod.end);
+
+    const sessions = [];
+    const cur = new Date(startDate);
+    while (cur <= maxDate) {
+      const ymd = toYMD(cur);
+      const dow = cur.getDay();
+      if (dow >= 1 && dow <= 5 && isLectivoDate(ymd, data)) {
+        for (const slot of data.schedule) {
+          if (slot.day !== dow) continue;
+          const subjStart = data.subjects[slot.subject]?.startDate;
+          if (subjStart && ymd < subjStart) continue;
+          if (ymd === todayYMD && nowMin < timeToMinutes(slot.start)) continue;
+          const id = `${ymd}_${slot.start}_${slot.subject}`;
+          sessions.push({
+            id,
+            date: ymd,
+            start: slot.start,
+            end: slot.end,
+            subject: slot.subject,
+            meet: slot.meet || "",
+            term: getTermForDate(ymd, data),
+            isExtra: false,
+          });
+        }
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    for (const sp of data.specialSessions || []) {
+      if (sp.date > todayYMD) continue;
+      if (sp.date === todayYMD && nowMin < timeToMinutes(sp.start)) continue;
+      const id = `${sp.date}_${sp.start}_${sp.subject}`;
+      if (!sessions.some((x) => x.id === id)) {
+        sessions.push({
+          id,
+          date: sp.date,
+          start: sp.start,
+          end: sp.end || "",
+          subject: sp.subject,
+          meet: sp.meet || "",
+          term: getTermForDate(sp.date, data),
+          isExtra: false,
+        });
+      }
+    }
+
+    for (const ex of extras) {
+      sessions.push({
+        id: ex.id,
+        date: ex.date,
+        start: ex.start,
+        end: ex.end || "",
+        subject: ex.subject,
+        meet: "",
+        term: getTermForDate(ex.date, data),
+        isExtra: true,
+      });
+    }
+
+    // Chronological pass: assign per-subject #N AND per-(subject, unit) U5·C1 numbering
+    sessions.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const perSubject = {};
+    const perUnit = {};
+    for (const s of sessions) {
+      const rec = getRecord(s.id);
+      const sdKey = `${s.subject}__${s.date}`;
+      const autoIt = autoByKey.get(sdKey);
+      const noteIt = noteByKey.get(sdKey);
+      // Auto-classify session unit from auto_status.js / files_index.js / linked doc path when not manually assigned
+      if (!rec.unit) {
+        if (autoIt?.unit && /^U\d+$/i.test(autoIt.unit)) {
+          rec.unit = autoIt.unit.toUpperCase();
+          s.unitAuto = true;
+        } else if (noteIt?.unit && /^U\d+$/i.test(noteIt.unit)) {
+          rec.unit = noteIt.unit.toUpperCase();
+          s.unitAuto = true;
+        } else if (rec.doc) {
+          const dm = rec.doc.match(/(?:^|\/)(U\d+)(?:\/|C\d+)/i);
+          if (dm) {
+            rec.unit = dm[1].toUpperCase();
+            s.unitAuto = true;
+          }
+        }
+      }
+      s.rec = rec;
+      if (!rec.skipped) {
+        perSubject[s.subject] = (perSubject[s.subject] || 0) + 1;
+        s.seqNum = perSubject[s.subject];
+        if (rec.unit) {
+          const uk = unitKey(s.subject, rec.unit);
+          perUnit[uk] = (perUnit[uk] || 0) + 1;
+          const docRef = autoIt?.docPath || noteIt?.path || "";
+          const cm = docRef.match(/U\d+C(\d+)/i);
+          s.unitSeq = cm ? parseInt(cm[1], 10) : perUnit[uk];
+        } else {
+          s.unitSeq = null;
+        }
+      } else {
+        s.seqNum = null;
+        s.unitSeq = null;
+      }
+    }
+
+    return sessions;
+  }
+
+  function getFilteredSessions(allSessions, ui, deps = {}) {
+    const { data, autoByKey = new Map(), getUnitMeta } = deps;
+    const q = ui.search.trim().toLowerCase();
+    const list = allSessions.filter((s) => {
+      if (ui.term !== "ALL" && s.term !== ui.term) return false;
+      if (ui.subject !== "ALL" && s.subject !== ui.subject) return false;
+
+      const { r, p, skipped, skipReason, note, unit } = s.rec;
+      if (ui.unit === "NONE" && unit !== "") return false;
+      if (ui.unit !== "ALL" && ui.unit !== "NONE" && unit !== ui.unit) return false;
+
+      const isDone = r && p;
+      if (ui.status === "SKIPPED") {
+        if (!skipped) return false;
+      } else if (ui.status !== "ALL") {
+        if (skipped) return false;
+        if (ui.status === "PENDING" && isDone) return false;
+        if (ui.status === "AUTO_NEW") {
+          const ar = autoByKey.get(`${s.subject}__${s.date}`);
+          if (!ar || (ar.status !== "detected" && ar.status !== "pending_redaction" && ar.status !== "error")) return false;
+        }
+        if (ui.status === "NO_R" && r) return false;
+        if (ui.status === "R_NO_P" && (!r || p)) return false;
+        if (ui.status === "NO_P" && p) return false;
+        if (ui.status === "DONE" && !isDone) return false;
+      }
+
+      if (q) {
+        const subj = data.subjects[s.subject];
+        const uTag = unit && s.unitSeq ? `${unit}c${s.unitSeq}` : "";
+        const uMeta = unit ? getUnitMeta(s.subject, unit).title : "";
+        const rLbl = skipReasonLabel(skipReason);
+        const hay = `${s.date} ${formatShortDate(s.date)} ${subj.name} ${subj.short} ${unit} ${uTag} ${uMeta} ${note} ${rLbl} #${s.seqNum || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (ui.sort === "DESC") {
+      list.sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
+    } else {
+      list.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    }
+    return list;
+  }
+
   const api = {
     DAYS_ES,
     MONTHS_ES,
@@ -132,6 +299,8 @@
     skipReasonLabel,
     emptyState,
     normalizeState,
+    generateSessions,
+    getFilteredSessions,
   };
   window.TRACKER_APP_LOGIC = api;
 })();

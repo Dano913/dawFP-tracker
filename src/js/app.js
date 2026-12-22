@@ -41,12 +41,6 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   }
 
-  function escHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[ch]));
-  }
-
   const THEME_STORAGE_KEY = "daw2_tracker_theme";
 
   function getSavedTheme() {
@@ -120,9 +114,9 @@
   refreshLiveIndexes();
   const STORAGE_KEY = "daw2_tracker_clases_v1";
 
-  const DAYS_ES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  const DAYS_ES = window.TRACKER_APP_LOGIC.DAYS_ES;
   const DAYS_FULL = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-  const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const MONTHS_ES = window.TRACKER_APP_LOGIC.MONTHS_ES;
   const MONTHS_FULL = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
   const MILESTONE_COLORS = {
@@ -336,20 +330,11 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
-          extras: Array.isArray(parsed.extras) ? parsed.extras : [],
-          units: parsed.units && typeof parsed.units === "object" ? parsed.units : {},
-          reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
-          prefs: parsed.prefs && typeof parsed.prefs === "object" ? parsed.prefs : { compact: false },
-        };
-      }
+      if (raw) return window.TRACKER_APP_LOGIC.normalizeState(JSON.parse(raw));
     } catch {
       // ignore corrupted storage
     }
-    return { records: {}, extras: [], units: {}, reminders: [], prefs: { compact: false } };
+    return window.TRACKER_APP_LOGIC.emptyState();
   }
 
   function saveState() {
@@ -358,49 +343,36 @@
   }
 
   // Date helpers (local timezone, YYYY-MM-DD)
-  function pad2(n) {
-    return String(n).padStart(2, "0");
-  }
-
-  function toYMD(d) {
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-  }
-
-  function parseYMD(ymd) {
-    const [y, m, d] = ymd.split("-").map(Number);
-    return new Date(y, m - 1, d, 0, 0, 0, 0);
-  }
-
-  function formatShortDate(ymd) {
-    const d = parseYMD(ymd);
-    return `${DAYS_ES[d.getDay()]} ${pad2(d.getDate())} ${MONTHS_ES[d.getMonth()]}`;
-  }
-
-  function formatFullDate(ymd) {
-    const d = parseYMD(ymd);
-    return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-  }
-
-  function getMondayYMD(ymd) {
-    const d = parseYMD(ymd);
-    const day = d.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + diff);
-    return toYMD(d);
-  }
+  const {
+    escHtml,
+    pad2,
+    toYMD,
+    parseYMD,
+    formatShortDate,
+    formatFullDate,
+    getMondayYMD,
+    timeToMinutes,
+    skipReasonLabel,
+  } = window.TRACKER_APP_LOGIC;
 
   function getTermForDate(ymd) {
-    for (const term of DATA.terms) {
-      if (ymd >= term.start && ymd <= term.end) return term.id;
-    }
-    return ymd < DATA.terms[1].start ? "T1" : "T2";
+    return window.TRACKER_APP_LOGIC.getTermForDate(ymd, DATA);
   }
 
   function isLectivoDate(ymd) {
-    if (DATA.holidays[ymd]) return false;
-    const inLive = ymd >= DATA.courseStart && ymd <= DATA.liveClassesEnd;
-    const inReview = ymd >= DATA.reviewPeriod.start && ymd <= DATA.reviewPeriod.end;
-    return inLive || inReview;
+    return window.TRACKER_APP_LOGIC.isLectivoDate(ymd, DATA);
+  }
+
+  function unitOrderIndex(unitId) {
+    return window.TRACKER_APP_LOGIC.unitOrderIndex(unitId, DATA.unitOptions);
+  }
+
+  function unitLabel(unitId) {
+    return window.TRACKER_APP_LOGIC.unitLabel(unitId, DATA.unitOptions);
+  }
+
+  function unitShort(unitId) {
+    return window.TRACKER_APP_LOGIC.unitShort(unitId, DATA.unitOptions);
   }
 
   function computeCalendarTotals() {
@@ -438,45 +410,7 @@
     return Math.max(base, activeImparted);
   }
 
-  function timeToMinutes(hhmm) {
-    const [h, m] = hhmm.split(":").map(Number);
-    return h * 60 + m;
-  }
-
-  function unitOrderIndex(unitId) {
-    if (!unitId) return 999;
-    const idx = DATA.unitOptions.findIndex((u) => u.id === unitId);
-    return idx === -1 ? 998 : idx;
-  }
-
-  function unitLabel(unitId) {
-    if (!unitId) return "Sin unidad asignada";
-    const found = DATA.unitOptions.find((u) => u.id === unitId);
-    return found ? found.label : unitId;
-  }
-
-  function unitShort(unitId) {
-    if (!unitId) return "—";
-    const found = DATA.unitOptions.find((u) => u.id === unitId);
-    return found ? found.short : unitId;
-  }
-
-  const SKIP_REASONS = [
-    { value: "",              label: "— Motivo" },
-    { value: "festivo",       label: "🎉 Festivo / puente" },
-    { value: "sin_clase",     label: "🚫 No hubo clase" },
-    { value: "examen",        label: "📝 Examen / prueba" },
-    { value: "practica",      label: "💻 Práctica / entrega" },
-    { value: "dudas",         label: "💬 Repaso / dudas" },
-    { value: "sin_grabacion", label: "📹 Sin grabación / fallo vídeo" },
-    { value: "profesor",      label: "👤 Falta profesor / tutoría" },
-    { value: "otro",          label: "📌 Otro motivo" },
-  ];
-
-  function skipReasonLabel(val) {
-    if (!val) return "";
-    return SKIP_REASONS.find((o) => o.value === val)?.label || val;
-  }
+  const SKIP_REASONS = window.TRACKER_APP_LOGIC.SKIP_REASONS;
 
   function getRecord(id) {
     const r = state.records[id];

@@ -77,7 +77,7 @@ assets/                  # imágenes, config y estado
 Tests de humo (sin dependencias, usan `node:test` de Node):
 
 ```
-node --test test/smoke.test.mjs
+node --test test/*.test.mjs
 ```
 
 Validan la integridad de `data.js`, el índice del vault, los bancos de preguntas/actividades, los JSON de configuración/estado y que `index.html` no referencie scripts inexistentes.

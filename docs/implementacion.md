@@ -81,7 +81,9 @@ src/js/                           # lógica + bancos generados
 src/css/                          # estilos por ámbito (base, views, quiz, …)
 scripts/                          # pipeline local
 assets/data/                      # auto_config.json, processed_classes.json (estado)
-test/smoke.test.mjs               # tests de humo
+test/smoke.test.mjs               # tests de humo (datos/índices/PWA)
+test/quiz_logic.test.mjs          # tests de lógica de quiz (Índice K, conteos, parser)
+test/app_logic.test.mjs           # tests de fechas, estado y catálogo
 ```
 
 ---
@@ -284,7 +286,7 @@ Usa Gemini (TTS) o Edge TTS. Requiere el venv de la sección 5 y `ffmpeg`.
 ## 10. Verificar con los tests de humo
 
 ```bash
-node --test test/smoke.test.mjs
+node --test test/*.test.mjs
 ```
 
 Valida integridad de `data.js`, `files_index.js`, bancos de preguntas/actividades,

@@ -1039,16 +1039,17 @@
       .map(([k, n]) => `${data.subjects?.[k]?.name || k} (${n})`)
       .join(" · ");
 
+    const n = actionableItems.length;
     el.innerHTML = `
-      <div class="today-auto-card">
+      <div class="today-auto-card" title="${escapeHtml(summary)}">
         <div class="today-auto-left">
-          <span class="auto-badge badge-new">🆕 ${actionableItems.length}</span>
-          <div>
-            <strong>Vídeos detectados en Prometeo</strong>
+          <span class="today-auto-count">${n}</span>
+          <span class="today-auto-text">
+            <strong>${n === 1 ? "Vídeo detectado" : "Vídeos detectados"}</strong>
             <span class="today-auto-sub">${escapeHtml(summary)}</span>
-          </div>
+          </span>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-today-goto-videos">Revisar en Clases →</button>
+        <button type="button" class="btn btn-sm btn-primary today-auto-btn" id="btn-today-goto-videos">Revisar →</button>
       </div>
     `;
     const btn = document.getElementById("btn-today-goto-videos");

@@ -3621,7 +3621,9 @@
     if (mobTitle) mobTitle.textContent = areaCfg.title;
 
     // Contextual horizontal sub-tabs (shown when area has >1 sub-tab)
+    const wsHeader = document.getElementById("workspace-header");
     const subWrap = document.getElementById("area-subtabs");
+    if (wsHeader) wsHeader.classList.toggle("is-empty", areaCfg.tabs.length <= 1);
     if (subWrap) {
       subWrap.replaceChildren();
       if (areaCfg.tabs.length > 1) {

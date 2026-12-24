@@ -589,12 +589,12 @@ input[type="radio"] {
   border-bottom: 0;
 }
 
+.workspace-header.is-empty {
+  display: none;
+}
+
 .workspace-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-  min-width: 0;
+  display: none !important;
 }
 
 .workspace-title {

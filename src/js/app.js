@@ -824,23 +824,30 @@
       : `${formatShortDate(next.date)} · ${next.start}–${next.end}`;
     const eyebrow = next.isLive ? "Clase en directo ahora" : next.isToday ? "Clase de hoy" : "Próxima clase";
 
+    const meetUrl = next.meet && /^https?:\/\//i.test(next.meet) ? next.meet : "";
+    const actionHtml = meetUrl
+      ? `<a class="btn primary" href="${escHtml(meetUrl)}" target="_blank" rel="noopener noreferrer">Abrir Meet ${iconSvg("arrow", 16)}</a>`
+      : `<button type="button" class="btn primary" data-hero-action="open">Abrir clase ${iconSvg("arrow", 16)}</button>`;
+
     root.innerHTML = `${TODAY_HERO_ART}<div class="hero-content">
       <span class="eyebrow"><span class="dot"></span>${eyebrow}</span>
       <h2>${escHtml(subj.name)}</h2>
       <p class="muted">${escHtml(subj.full || subj.name)} <span aria-hidden="true">·</span> ${escHtml(when)}</p>
-      <button type="button" class="btn primary" data-hero-action="open">Abrir clase ${iconSvg("arrow", 16)}</button>
+      ${actionHtml}
     </div>`;
 
-    root.querySelector("[data-hero-action]")?.addEventListener("click", () => {
-      ui.tab = "sessions";
-      ui.subject = next.subject;
-      ui.unit = "ALL";
-      ui.status = "ALL";
-      ui.term = "ALL";
-      syncTabs();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    });
+    if (!meetUrl) {
+      root.querySelector("[data-hero-action]")?.addEventListener("click", () => {
+        ui.tab = "sessions";
+        ui.subject = next.subject;
+        ui.unit = "ALL";
+        ui.status = "ALL";
+        ui.term = "ALL";
+        syncTabs();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    }
   }
 
   function renderTodayUpcoming(upcoming) {

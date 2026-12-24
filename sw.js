@@ -2,7 +2,7 @@
 // - Navegaciones (HTML): network-first con fallback a caché.
 // - Estáticos propios: stale-while-revalidate (arranque rápido + actualización en segundo plano).
 // - La caché se normaliza sin query string (?v=NN) para que el precache y el runtime coincidan.
-const CACHE_NAME = "daw2-tracker-v91";
+const CACHE_NAME = "daw2-tracker-v92";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -116,7 +116,7 @@ self.addEventListener("fetch", (event) => {
   // Cross-origin (GitHub API, etc.), bridge API and vault media/viewer routes: network only.
   if (url.origin !== self.location.origin || req.headers.has("range") || isBypassed(url)) return;
   const key = cacheKeyFor(url);
-  if (isNavigation(req, url)) {
+  if (isNavigation(req, url) || /\.(js|css)$/.test(url.pathname)) {
     event.respondWith(networkFirst(req, key));
   } else {
     const { responsePromise, networkPromise } = staleWhileRevalidate(req, key);

@@ -1065,6 +1065,44 @@ input[type="radio"] {
   flex: none;
 }
 
+.today-event-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.today-event-meet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.today-event-meet:hover {
+  background: var(--accent-soft, var(--surface-3));
+  border-color: var(--accent, var(--border-strong));
+  color: var(--accent, var(--text));
+}
+
 .today-delivery .datebox {
   min-width: 39px;
   flex: none;

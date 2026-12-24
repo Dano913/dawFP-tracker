@@ -867,26 +867,34 @@
       const subj = DATA.subjects[c.subject];
       if (!subj) continue;
       const rec = getRecord(c.id);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "today-event";
-      btn.title = `Ver clases de ${subj.name}`;
+      const row = document.createElement("div");
+      row.className = "today-event";
 
-      const dateObj = parseYMD(c.date);
-      const when = c.isLive ? "En directo" : c.isToday ? "Hoy" : `${DAYS_ES[dateObj.getDay()]} ${dayMonthShort(c.date).day}`;
-      const subParts = [subj.short];
+      const dateLabel = c.isLive
+        ? "En directo"
+        : c.isToday
+        ? `Hoy (${formatShortDate(c.date)})`
+        : formatShortDate(c.date);
+      const timeLabel = c.end ? `${c.start}–${c.end}` : c.start;
+      const subParts = [`${dateLabel} · ${timeLabel}`];
       if (rec?.unit) subParts.push(rec.unit);
+      const meetUrl = c.meet && /^https?:\/\//i.test(c.meet) ? c.meet : "";
 
-      btn.innerHTML = `
-        <span class="today-event-icon" style="color:${subj.bar}">${iconSvg("video", 16)}</span>
-        <span class="today-event-main">
-          <strong>${escHtml(subj.name)}</strong>
-          <span class="today-event-sub">${escHtml(subParts.join(" · "))}</span>
-        </span>
-        <span class="today-event-when">${escHtml(when)} · ${escHtml(c.start)}</span>
-        <span class="today-event-arrow">${iconSvg("right", 15)}</span>`;
+      row.innerHTML = `
+        <button type="button" class="today-event-link" title="Ver clases de ${escHtml(subj.name)}">
+          <span class="today-event-icon" style="color:${subj.bar}">${iconSvg("video", 16)}</span>
+          <span class="today-event-main">
+            <strong>${escHtml(subj.name)}</strong>
+            <span class="today-event-sub">${escHtml(subParts.join(" · "))}</span>
+          </span>
+        </button>
+        ${
+          meetUrl
+            ? `<a class="today-event-meet" href="${escHtml(meetUrl)}" target="_blank" rel="noopener noreferrer" title="Abrir Google Meet de ${escHtml(subj.name)}">Meet ${iconSvg("arrow", 13)}</a>`
+            : `<span class="today-event-arrow">${iconSvg("right", 15)}</span>`
+        }`;
 
-      btn.addEventListener("click", () => {
+      row.querySelector(".today-event-link")?.addEventListener("click", () => {
         ui.tab = "sessions";
         ui.subject = c.subject;
         ui.unit = "ALL";
@@ -896,7 +904,7 @@
         renderAll();
         window.scrollTo({ top: 0, behavior: "instant" });
       });
-      root.appendChild(btn);
+      root.appendChild(row);
     }
   }
 

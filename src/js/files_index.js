@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-26T14:13:43",
+  "generatedAt": "2026-12-26T15:17:27",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -420,15 +420,53 @@ window.TRACKER_FILES = {
     "Interfaces/U4/pdfPROM.pdf",
     "Interfaces/U5/pdfPROM.pdf",
     "Interfaces/U6/pdfPROM.pdf",
+    "Master/U1/Audio/U1C2MDA.mp3",
+    "Master/U1/Audio/U1C3MDA.mp3",
     "Master/U1/U1C1MDA.md",
+    "Master/U1/U1C2MDA.md",
+    "Master/U1/U1C3MDA.md",
     "Master/U1/U1CuestMDA.md",
     "Master/U1/U1TemaMDA.md",
     "Master/U10/U10TemaMDA.md",
+    "Master/U2/Audio/U2C1MDA.mp3",
+    "Master/U2/Audio/U2C2MDA.mp3",
+    "Master/U2/Audio/U2C3MDA.mp3",
+    "Master/U2/Audio/U2C4MDA.mp3",
+    "Master/U2/U2C1MDA.md",
+    "Master/U2/U2C2MDA.md",
+    "Master/U2/U2C3MDA.md",
+    "Master/U2/U2C4MDA.md",
     "Master/U2/U2TemaMDA.md",
+    "Master/U3/Audio/U3C1MDA.mp3",
+    "Master/U3/U3C1MDA.md",
     "Master/U3/U3TemaMDA.md",
     "Master/U4/U4TemaMDA.md",
+    "Master/U5/Audio/U5C10MDA.mp3",
+    "Master/U5/Audio/U5C1MDA.mp3",
+    "Master/U5/Audio/U5C2MDA.mp3",
+    "Master/U5/Audio/U5C3MDA.mp3",
+    "Master/U5/Audio/U5C4MDA.mp3",
+    "Master/U5/Audio/U5C5MDA.mp3",
+    "Master/U5/Audio/U5C6MDA.mp3",
+    "Master/U5/Audio/U5C7MDA.mp3",
+    "Master/U5/Audio/U5C8MDA.mp3",
+    "Master/U5/Audio/U5C9MDA.mp3",
+    "Master/U5/U5C10MDA.md",
+    "Master/U5/U5C1MDA.md",
+    "Master/U5/U5C2MDA.md",
+    "Master/U5/U5C3MDA.md",
+    "Master/U5/U5C4MDA.md",
+    "Master/U5/U5C5MDA.md",
+    "Master/U5/U5C6MDA.md",
+    "Master/U5/U5C7MDA.md",
+    "Master/U5/U5C8MDA.md",
+    "Master/U5/U5C9MDA.md",
     "Master/U5/U5TemaMDA.md",
     "Master/U6/U6TemaMDA.md",
+    "Master/U8/Audio/U8C1MDA.mp3",
+    "Master/U8/Audio/U8C2MDA.mp3",
+    "Master/U8/U8C1MDA.md",
+    "Master/U8/U8C2MDA.md",
     "Master/U8/U8TemaMDA.md",
     "Master/U9/U9TemaMDA.md",
     "PLAN_ESTUDIO_NAVIDAD_ENERO.md",
@@ -1846,6 +1884,139 @@ window.TRACKER_FILES = {
         "seq": 1,
         "path": "Master/U1/U1C1MDA.md",
         "date": null
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 2,
+        "path": "Master/U1/U1C2MDA.md",
+        "date": "2026-10-01"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "Master/U1/U1C3MDA.md",
+        "date": "2026-10-06"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 1,
+        "path": "Master/U2/U2C1MDA.md",
+        "date": "2026-10-08"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 2,
+        "path": "Master/U2/U2C2MDA.md",
+        "date": "2026-10-27"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "Master/U2/U2C3MDA.md",
+        "date": "2026-11-03"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "Master/U2/U2C4MDA.md",
+        "date": "2026-11-17"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 1,
+        "path": "Master/U3/U3C1MDA.md",
+        "date": "2026-12-01"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 1,
+        "path": "Master/U5/U5C1MDA.md",
+        "date": "2026-11-05"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 2,
+        "path": "Master/U5/U5C2MDA.md",
+        "date": "2026-11-10"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 3,
+        "path": "Master/U5/U5C3MDA.md",
+        "date": "2026-11-12"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 4,
+        "path": "Master/U5/U5C4MDA.md",
+        "date": "2026-11-19"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 5,
+        "path": "Master/U5/U5C5MDA.md",
+        "date": "2026-11-24"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 6,
+        "path": "Master/U5/U5C6MDA.md",
+        "date": "2026-11-26"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 7,
+        "path": "Master/U5/U5C7MDA.md",
+        "date": null
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 8,
+        "path": "Master/U5/U5C8MDA.md",
+        "date": "2026-12-10"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 9,
+        "path": "Master/U5/U5C9MDA.md",
+        "date": "2026-12-15"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 10,
+        "path": "Master/U5/U5C10MDA.md",
+        "date": "2026-12-17"
+      },
+      {
+        "unit": "U8",
+        "unitNum": 8,
+        "seq": 1,
+        "path": "Master/U8/U8C1MDA.md",
+        "date": "2026-10-22"
+      },
+      {
+        "unit": "U8",
+        "unitNum": 8,
+        "seq": 2,
+        "path": "Master/U8/U8C2MDA.md",
+        "date": "2026-10-29"
       }
     ]
   }

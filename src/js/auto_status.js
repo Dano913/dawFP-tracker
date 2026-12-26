@@ -1,8 +1,8 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-20T19:29:19.955Z",
-  "lastRunAt": "2026-12-18T21:16:27.842Z",
-  "lastScanAt": "2026-12-18T21:18:57.831Z",
+  "generatedAt": "2026-12-26T14:17:26.947Z",
+  "lastRunAt": "2026-12-26T13:38:28.174Z",
+  "lastScanAt": "2026-12-26T13:36:37.115Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
@@ -25,11 +25,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 9,
       "localPdfCount": 12,
       "done": 9,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 3,
       "errors": 0,
-      "upcoming": 7
+      "upcoming": 6
     },
     "servidor": {
       "name": "Entorno Servidor",
@@ -41,11 +41,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 38,
       "localPdfCount": 11,
       "done": 38,
-      "detected": 2,
+      "detected": 3,
       "pending": 0,
       "ignored": 6,
       "errors": 0,
-      "upcoming": 20
+      "upcoming": 19
     },
     "cliente": {
       "name": "Entorno Cliente",
@@ -57,11 +57,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 27,
       "localPdfCount": 10,
       "done": 26,
-      "detected": 1,
+      "detected": 2,
       "pending": 0,
       "ignored": 5,
       "errors": 0,
-      "upcoming": 14
+      "upcoming": 13
     },
     "despliegue": {
       "name": "Despliegue Web",
@@ -89,11 +89,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 10,
       "localPdfCount": 7,
       "done": 10,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 1,
       "errors": 0,
-      "upcoming": 8
+      "upcoming": 7
     },
     "sostenib": {
       "name": "Sostenibilidad",
@@ -105,11 +105,11 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "localMdCount": 10,
       "localPdfCount": 7,
       "done": 10,
-      "detected": 0,
+      "detected": 1,
       "pending": 0,
       "ignored": 2,
       "errors": 0,
-      "upcoming": 8
+      "upcoming": 7
     },
     "ingles": {
       "name": "Inglés Profesional",
@@ -158,9 +158,100 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "ignored": 3,
       "errors": 0,
       "upcoming": 7
+    },
+    "master": {
+      "name": "Máster Data Analytics",
+      "folder": "Master",
+      "code": "MDA",
+      "promotionId": "680b2df501efe10bcc1c967f",
+      "enabled": true,
+      "rawEnabled": true,
+      "localMdCount": 20,
+      "localPdfCount": 0,
+      "done": 20,
+      "detected": 0,
+      "pending": 0,
+      "ignored": 0,
+      "errors": 0,
+      "upcoming": 0
     }
   },
   "items": [
+    {
+      "fileId": "1md9ZdynWznnkuekvnCAN-Xf27CFeEX48",
+      "subject": "cliente",
+      "date": "2026-12-22",
+      "campus": "Caja Mágica",
+      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
+      "driveUrl": "https://drive.google.com/file/d/1md9ZdynWznnkuekvnCAN-Xf27CFeEX48/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-23T19:52:12.497Z"
+    },
+    {
+      "fileId": "1_EcycwPZcLnccjmal5IMiOGwhS388Jba",
+      "subject": "interfaces",
+      "date": "2026-12-22",
+      "campus": "Caja Mágica",
+      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
+      "driveUrl": "https://drive.google.com/file/d/1_EcycwPZcLnccjmal5IMiOGwhS388Jba/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-23T19:52:37.836Z"
+    },
+    {
+      "fileId": "10avdreGy3_OeD9Nxw0MwMK2YeYqnlMuy",
+      "subject": "sostenib",
+      "date": "2026-12-22",
+      "campus": "Caja Mágica",
+      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
+      "driveUrl": "https://drive.google.com/file/d/10avdreGy3_OeD9Nxw0MwMK2YeYqnlMuy/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-23T19:52:49.771Z"
+    },
+    {
+      "fileId": "1XQqM76ytM6cEQqh6smdaUfMazJ7wD2fh",
+      "subject": "nube",
+      "date": "2026-12-21",
+      "campus": "Caja Mágica",
+      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo",
+      "driveUrl": "https://drive.google.com/file/d/1XQqM76ytM6cEQqh6smdaUfMazJ7wD2fh/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-21T19:17:15.205Z"
+    },
+    {
+      "fileId": "1N1eWGD5GLOoXf6mQmzTXY8bsbvCrc_wD",
+      "subject": "servidor",
+      "date": "2026-12-21",
+      "campus": "Caja Mágica",
+      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
+      "driveUrl": "https://drive.google.com/file/d/1N1eWGD5GLOoXf6mQmzTXY8bsbvCrc_wD/view",
+      "status": "detected",
+      "unit": "",
+      "docPath": "",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-21T19:17:55.254Z"
+    },
     {
       "fileId": "1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc",
       "subject": "servidor",
@@ -237,6 +328,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-18T15:18:53.960Z"
     },
     {
+      "fileId": "vimeo_1256416627",
+      "subject": "master",
+      "date": "2026-12-17",
+      "campus": "Caja Mágica",
+      "title": "20. 17-12-2026 Python - Pivot y melt",
+      "driveUrl": "https://vimeo.com/1256416627",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C10MDA.md",
+      "audioPath": "Master/U5/Audio/U5C10MDA.mp3",
+      "audioDurationSec": 391,
+      "error": "",
+      "updatedAt": "2026-12-26T14:17:26.908Z"
+    },
+    {
       "fileId": "1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r",
       "subject": "despliegue",
       "date": "2026-12-16",
@@ -310,6 +416,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 379,
       "error": "",
       "updatedAt": "2026-12-17T13:37:25.856Z"
+    },
+    {
+      "fileId": "vimeo_1255744466",
+      "subject": "master",
+      "date": "2026-12-15",
+      "campus": "Caja Mágica",
+      "title": "19. 15-12-2026 Python - Combinación de DataFrames: merge, join y concat",
+      "driveUrl": "https://vimeo.com/1255744466",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C9MDA.md",
+      "audioPath": "Master/U5/Audio/U5C9MDA.mp3",
+      "audioDurationSec": 449,
+      "error": "",
+      "updatedAt": "2026-12-26T14:15:27.426Z"
     },
     {
       "fileId": "1zUBzyIBEqPS-oiZBB9l0Acv6eRTUtZTH",
@@ -447,6 +568,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-15T16:05:27.518Z"
     },
     {
+      "fileId": "vimeo_1254487442",
+      "subject": "master",
+      "date": "2026-12-10",
+      "campus": "Caja Mágica",
+      "title": "18. 10-12-2026 Python - groupby, agg y apply",
+      "driveUrl": "https://vimeo.com/1254487442",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C8MDA.md",
+      "audioPath": "Master/U5/Audio/U5C8MDA.mp3",
+      "audioDurationSec": 384,
+      "error": "",
+      "updatedAt": "2026-12-26T14:14:19.454Z"
+    },
+    {
       "fileId": "1GlL83nradF9epZaYC49jNZGqMdn10Smc",
       "subject": "ingles",
       "date": "2026-12-09",
@@ -537,6 +673,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-04T12:15:04.254Z"
     },
     {
+      "fileId": "vimeo_1252626981",
+      "subject": "master",
+      "date": "2026-12-03",
+      "campus": "Caja Mágica",
+      "title": "17. 03-12-2026 Python - Transformación de datos y creación de variables",
+      "driveUrl": "https://vimeo.com/1252626981",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C7MDA.md",
+      "audioPath": "Master/U5/Audio/U5C7MDA.mp3",
+      "audioDurationSec": 275,
+      "error": "",
+      "updatedAt": "2026-12-26T14:12:52.559Z"
+    },
+    {
       "fileId": "1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF",
       "subject": "ingles",
       "date": "2026-12-02",
@@ -595,6 +746,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 359,
       "error": "",
       "updatedAt": "2026-12-02T00:34:20.670Z"
+    },
+    {
+      "fileId": "vimeo_1251965228",
+      "subject": "master",
+      "date": "2026-12-01",
+      "campus": "Caja Mágica",
+      "title": "16. 01-12-2026 Python - Limpieza de datos: nulos, duplicados y tipos",
+      "driveUrl": "https://vimeo.com/1251965228",
+      "status": "done",
+      "unit": "U3",
+      "docPath": "Master/U3/U3C1MDA.md",
+      "audioPath": "Master/U3/Audio/U3C1MDA.mp3",
+      "audioDurationSec": 462,
+      "error": "",
+      "updatedAt": "2026-12-26T14:11:41.260Z"
     },
     {
       "fileId": "1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx",
@@ -717,6 +883,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-02T17:53:08.192Z"
     },
     {
+      "fileId": "vimeo_1250561190",
+      "subject": "master",
+      "date": "2026-11-26",
+      "campus": "Caja Mágica",
+      "title": "15. 26-11-206 Python - NumPy y Pandas esencial: Series, DataFrames, selección y filtrado",
+      "driveUrl": "https://vimeo.com/1250561190",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C6MDA.md",
+      "audioPath": "Master/U5/Audio/U5C6MDA.mp3",
+      "audioDurationSec": 366,
+      "error": "",
+      "updatedAt": "2026-12-26T14:09:54.771Z"
+    },
+    {
       "fileId": "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ",
       "subject": "ingles",
       "date": "2026-11-25",
@@ -775,6 +956,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
+    },
+    {
+      "fileId": "vimeo_1249937162",
+      "subject": "master",
+      "date": "2026-11-24",
+      "campus": "Caja Mágica",
+      "title": "14. 24-11-2026 Python - POO aplicada: clases, herencia y polimorfismo",
+      "driveUrl": "https://vimeo.com/1249937162",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C5MDA.md",
+      "audioPath": "Master/U5/Audio/U5C5MDA.mp3",
+      "audioDurationSec": 299,
+      "error": "",
+      "updatedAt": "2026-12-26T14:08:32.045Z"
     },
     {
       "fileId": "158b5baVMdi2RYygJ3khZm2gQppI5eSZf",
@@ -882,6 +1078,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-02T17:19:20.630Z"
     },
     {
+      "fileId": "vimeo_1249253669",
+      "subject": "master",
+      "date": "2026-11-19",
+      "campus": "Caja Mágica",
+      "title": "13. 19-11-2026 Python - args, kwargs, lambdas y módulos",
+      "driveUrl": "https://vimeo.com/1249253669",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C4MDA.md",
+      "audioPath": "Master/U5/Audio/U5C4MDA.mp3",
+      "audioDurationSec": 277,
+      "error": "",
+      "updatedAt": "2026-12-26T14:07:28.123Z"
+    },
+    {
       "fileId": "1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ",
       "subject": "ingles",
       "date": "2026-11-18",
@@ -940,6 +1151,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
+    },
+    {
+      "fileId": "vimeo_1247903276",
+      "subject": "master",
+      "date": "2026-11-17",
+      "campus": "Caja Mágica",
+      "title": "12. 17-11-2026 Python - Funciones, parámetros, valores por defecto y manejo de errores",
+      "driveUrl": "https://vimeo.com/1247903276",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C4MDA.md",
+      "audioPath": "Master/U2/Audio/U2C4MDA.mp3",
+      "audioDurationSec": 423,
+      "error": "",
+      "updatedAt": "2026-12-26T14:06:21.254Z"
     },
     {
       "fileId": "1545hudHAogPU5Jpzi37uNz2_hGtSi9ox",
@@ -1047,6 +1273,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-01T23:55:23.944Z"
     },
     {
+      "fileId": "vimeo_1246528722",
+      "subject": "master",
+      "date": "2026-11-12",
+      "campus": "Caja Mágica",
+      "title": "11. 12-11-2026 Python - Control de flujo, bucles, range, enumerate, zip y comprehensions",
+      "driveUrl": "https://vimeo.com/1246528722",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C3MDA.md",
+      "audioPath": "Master/U5/Audio/U5C3MDA.mp3",
+      "audioDurationSec": 351,
+      "error": "",
+      "updatedAt": "2026-12-26T14:04:27.150Z"
+    },
+    {
       "fileId": "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO",
       "subject": "ingles",
       "date": "2026-11-11",
@@ -1090,6 +1331,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 373,
       "error": "",
       "updatedAt": "2026-12-02T19:47:14.755Z"
+    },
+    {
+      "fileId": "vimeo_1245733697",
+      "subject": "master",
+      "date": "2026-11-10",
+      "campus": "Caja Mágica",
+      "title": "10. 10-11-2026 Python - Strings, listas, tuplas, diccionarios y sets",
+      "driveUrl": "https://vimeo.com/1245733697",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C2MDA.md",
+      "audioPath": "Master/U5/Audio/U5C2MDA.mp3",
+      "audioDurationSec": 365,
+      "error": "",
+      "updatedAt": "2026-12-26T14:03:27.841Z"
     },
     {
       "fileId": "1mpgqqy4l8eclQvwJggRgvuADFwUiL4tX",
@@ -1152,6 +1408,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-01T17:20:29.917Z"
     },
     {
+      "fileId": "vimeo_1244130845",
+      "subject": "master",
+      "date": "2026-11-05",
+      "campus": "Caja Mágica",
+      "title": "9. 05-11-2026 Python - Entorno, tipos de datos y operadores",
+      "driveUrl": "https://vimeo.com/1244130845",
+      "status": "done",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C1MDA.md",
+      "audioPath": "Master/U5/Audio/U5C1MDA.mp3",
+      "audioDurationSec": 327,
+      "error": "",
+      "updatedAt": "2026-12-26T14:02:08.382Z"
+    },
+    {
       "fileId": "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg",
       "subject": "ingles",
       "date": "2026-11-04",
@@ -1180,6 +1451,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
+    },
+    {
+      "fileId": "vimeo_1243193721",
+      "subject": "master",
+      "date": "2026-11-03",
+      "campus": "Caja Mágica",
+      "title": "8. 03-11-2026 SQL y Bases de Datos - Funciones de ventana y práctica guiada",
+      "driveUrl": "https://vimeo.com/1243193721",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C3MDA.md",
+      "audioPath": "Master/U2/Audio/U2C3MDA.mp3",
+      "audioDurationSec": 342,
+      "error": "",
+      "updatedAt": "2026-12-26T14:00:30.204Z"
     },
     {
       "fileId": "1jjlq5UnEZvsCxFsLS2B0-1wLzNXo0FrK",
@@ -1242,6 +1528,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-01T14:11:13.768Z"
     },
     {
+      "fileId": "vimeo_1241185700",
+      "subject": "master",
+      "date": "2026-10-29",
+      "campus": "Caja Mágica",
+      "title": "7. 29-10-2026 SQL y Bases de Datos - Vistas y CTEs",
+      "driveUrl": "https://vimeo.com/1241185700",
+      "status": "done",
+      "unit": "U8",
+      "docPath": "Master/U8/U8C2MDA.md",
+      "audioPath": "Master/U8/Audio/U8C2MDA.mp3",
+      "audioDurationSec": 521,
+      "error": "",
+      "updatedAt": "2026-12-26T13:59:20.870Z"
+    },
+    {
       "fileId": "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D",
       "subject": "ingles",
       "date": "2026-10-28",
@@ -1270,6 +1571,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T12:15:40.765Z"
+    },
+    {
+      "fileId": "vimeo_1240139118",
+      "subject": "master",
+      "date": "2026-10-27",
+      "campus": "Caja Mágica",
+      "title": "6. 27-10-2026 SQL y Bases de Datos - Subconsultas",
+      "driveUrl": "https://vimeo.com/1240139118",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C2MDA.md",
+      "audioPath": "Master/U2/Audio/U2C2MDA.mp3",
+      "audioDurationSec": 370,
+      "error": "",
+      "updatedAt": "2026-12-26T13:55:47.259Z"
     },
     {
       "fileId": "1zyBodFuAnIyww80dNqU5un2Euj2Q8Zjc",
@@ -1375,6 +1691,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.213Z"
+    },
+    {
+      "fileId": "vimeo_1238872973",
+      "subject": "master",
+      "date": "2026-10-22",
+      "campus": "Caja Mágica",
+      "title": "5. 22-10-2026 SQL y Bases de Datos - JOINs y teoría de conjuntos",
+      "driveUrl": "https://vimeo.com/1238872973",
+      "status": "done",
+      "unit": "U8",
+      "docPath": "Master/U8/U8C1MDA.md",
+      "audioPath": "Master/U8/Audio/U8C1MDA.mp3",
+      "audioDurationSec": 351,
+      "error": "",
+      "updatedAt": "2026-12-26T13:53:10.805Z"
     },
     {
       "fileId": "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4",
@@ -1692,6 +2023,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
     {
+      "fileId": "vimeo_1234305527",
+      "subject": "master",
+      "date": "2026-10-08",
+      "campus": "Caja Mágica",
+      "title": "4. 08-10-2026 SQL y Bases de Datos - Modelo relacional, PostgreSQL y pgAdmin. SELECT, FROM, WHERE y AS",
+      "driveUrl": "https://vimeo.com/1234305527",
+      "status": "done",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C1MDA.md",
+      "audioPath": "Master/U2/Audio/U2C1MDA.mp3",
+      "audioDurationSec": 433,
+      "error": "",
+      "updatedAt": "2026-12-26T13:50:53.318Z"
+    },
+    {
       "fileId": "1rZ3ksYTNvJfWGw3r1_aSEH2wsCOH81I7",
       "subject": "ingles",
       "date": "2026-10-07",
@@ -1750,6 +2096,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
+    },
+    {
+      "fileId": "vimeo_1233623055",
+      "subject": "master",
+      "date": "2026-10-06",
+      "campus": "Caja Mágica",
+      "title": "3. 06-10-2026 Fundamentos Data analytics - Tipos de análisis: descriptivo, diagnóstico, predictivo y prescriptivo",
+      "driveUrl": "https://vimeo.com/1233623055",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "Master/U1/U1C3MDA.md",
+      "audioPath": "Master/U1/Audio/U1C3MDA.mp3",
+      "audioDurationSec": 395,
+      "error": "",
+      "updatedAt": "2026-12-26T13:46:21.491Z"
     },
     {
       "fileId": "1mJJUHBq-ZVY9R2VanGZ7nDEAHEF2Y_xQ",
@@ -1872,6 +2233,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "updatedAt": "2026-12-01T19:50:13.213Z"
     },
     {
+      "fileId": "vimeo_1232294533",
+      "subject": "master",
+      "date": "2026-10-01",
+      "campus": "Caja Mágica",
+      "title": "2. 01-10-2026 Fundamentos Data analytics - Variables, dimensiones, medidas y KPIs",
+      "driveUrl": "https://vimeo.com/1232294533",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "Master/U1/U1C2MDA.md",
+      "audioPath": "Master/U1/Audio/U1C2MDA.mp3",
+      "audioDurationSec": 485,
+      "error": "",
+      "updatedAt": "2026-12-26T13:42:32.040Z"
+    },
+    {
       "fileId": "1rZ7b6eU3GUlQl9xgmYH6OY3-nxfnPoaE",
       "subject": "ingles",
       "date": "2026-09-30",
@@ -1930,6 +2306,21 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "audioDurationSec": 0,
       "error": "",
       "updatedAt": "2026-12-01T19:50:13.212Z"
+    },
+    {
+      "fileId": "vimeo_1231558608",
+      "subject": "master",
+      "date": "2026-09-29",
+      "campus": "Caja Mágica",
+      "title": "1. 29-09-2026 Fundamentos Data analytics - Presentación del curso: ecosistema y ciclo de vida del dato",
+      "driveUrl": "https://vimeo.com/1231558608",
+      "status": "done",
+      "unit": "U1",
+      "docPath": "Master/U1/U1C1MDA.md",
+      "audioPath": "",
+      "audioDurationSec": 0,
+      "error": "",
+      "updatedAt": "2026-12-26T13:36:16.295Z"
     },
     {
       "fileId": "1drjrjjFGkYnaTvMRWNsnDXDXBAUuaTwl",
@@ -2401,11 +2792,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
   "upcoming": [
     {
       "subject": "nube",
-      "date": "2026-12-21",
-      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo"
-    },
-    {
-      "subject": "nube",
       "date": "2027-01-11",
       "title": "1. [11-01-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
     },
@@ -2433,11 +2819,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "nube",
       "date": "2027-02-22",
       "title": "1. [22-02-2027]  DAW 2.º Caja Mágica - Módulo profesional optativo"
-    },
-    {
-      "subject": "servidor",
-      "date": "2026-12-21",
-      "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor"
     },
     {
       "subject": "servidor",
@@ -2536,11 +2917,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "cliente",
-      "date": "2026-12-22",
-      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
-    },
-    {
-      "subject": "cliente",
       "date": "2027-01-12",
       "title": "1. [12-01-2027]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente"
     },
@@ -2636,11 +3012,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
     },
     {
       "subject": "interfaces",
-      "date": "2026-12-22",
-      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "interfaces",
       "date": "2027-01-12",
       "title": "1. [12-01-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
     },
@@ -2673,11 +3044,6 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "subject": "interfaces",
       "date": "2027-02-23",
       "title": "1. [23-02-2027]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web"
-    },
-    {
-      "subject": "sostenib",
-      "date": "2026-12-22",
-      "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo"
     },
     {
       "subject": "sostenib",

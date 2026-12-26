@@ -93,6 +93,14 @@
       "code": "IPE2",
       "promotionId": "67bd8f4e52d5550bd8d16fa1",
       "recordingsModuleMatch": "Clases Grabadas"
+    },
+    "master": {
+      "enabled": true,
+      "name": "Máster Data Analytics",
+      "folder": "Master",
+      "code": "MDA",
+      "promotionId": "",
+      "recordingsModuleMatch": "Clases Grabadas"
     }
   }
 }

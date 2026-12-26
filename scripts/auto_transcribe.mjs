@@ -528,6 +528,7 @@ const SUBJECT_MATCHERS = [
   { key: "ingles", re: /ingl[eé]s|\benglish\b/i },
   { key: "digitaliz", re: /digitalizaci[oó]n|transformaci[oó]n\s+digital|tecnolog[ií]as\s+habilitadoras/i },
   { key: "ipe", re: /itinerario\s+personal.*(ii|2)|empleabilidad.*(ii|2)|\bipe\s*(ii|2)\b|orientaci[oó]n\s+laboral.*ii/i },
+  { key: "master", re: /m[aá]ster.*data|data\s+analytics|anal[ií]tica\s+de\s+datos|\bmda\b/i },
 ];
 
 function matchSubjectKey(name) {

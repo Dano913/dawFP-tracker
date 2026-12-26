@@ -93,6 +93,37 @@ function extractDriveFileId(text) {
   return m ? m[1] : null;
 }
 
+function extractVimeoVideoId(text) {
+  if (!text) return null;
+  const m = String(text).match(/(?:player\.)?vimeo\.com\/(?:video\/)?(\d{6,14})/);
+  return m ? m[1] : null;
+}
+
+function parseWebVttToTranscript(vttText) {
+  const blocks = String(vttText || "").replace(/\r\n/g, "\n").split(/\n{2,}/);
+  const lines = [];
+  const timeRe = /(?:(\d{2}):)?(\d{2}):(\d{2})\.\d+\s*-->/;
+  for (const b of blocks) {
+    const rawLines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (rawLines.length < 2) continue;
+    const tIdx = rawLines.findIndex((l) => timeRe.test(l));
+    if (tIdx === -1) continue;
+    const m = rawLines[tIdx].match(timeRe);
+    const hrs = m[1] ? Number(m[1]) : 0;
+    const mins = hrs * 60 + Number(m[2]);
+    const secs = Number(m[3]);
+    const ts = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    const txt = rawLines
+      .slice(tIdx + 1)
+      .join(" ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (txt) lines.push(`[${ts}] ${txt}`);
+  }
+  return lines.join("\n");
+}
+
 function extractDateFromText(text) {
   if (!text) return null;
   const m = String(text).match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
@@ -706,6 +737,65 @@ async function fetchPrometeoRecordings(cdp, sessionId, promotionId, moduleMatch)
   return evalInSession(cdp, sessionId, script);
 }
 
+async function extractVimeoTranscriptViaCDP(cdp, vimeoId) {
+  const playerUrl = `https://player.vimeo.com/video/${vimeoId}`;
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", background: true });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  try {
+    await cdp.send("Network.enable", {}, sessionId);
+    await cdp.send("Page.enable", {}, sessionId);
+    await cdp.send(
+      "Network.setExtraHTTPHeaders",
+      { headers: { Referer: "https://app.thepowermba.com/" } },
+      sessionId
+    );
+    await cdp.send("Page.navigate", { url: playerUrl }, sessionId);
+
+    let tracks = [];
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 450));
+      const found = await evalInSession(
+        cdp,
+        sessionId,
+        `(() => {
+          const t = window.playerConfig?.request?.text_tracks;
+          return Array.isArray(t) && t.length > 0 ? t : null;
+        })()`
+      ).catch(() => null);
+      if (Array.isArray(found) && found.length > 0) {
+        tracks = found;
+        break;
+      }
+    }
+
+    if (!tracks.length) {
+      throw new Error(`No se encontraron subtítulos (text_tracks) en Vimeo ${vimeoId}`);
+    }
+
+    const chosen =
+      tracks.find((t) => /^es\b/i.test(String(t.lang || "")) && t.url) ||
+      tracks.find((t) => t.url);
+    if (!chosen?.url) {
+      throw new Error(`Pista de subtítulos sin URL válida en Vimeo ${vimeoId}`);
+    }
+
+    const vttUrl = chosen.url.startsWith("http")
+      ? chosen.url
+      : `https://player.vimeo.com${chosen.url}`;
+    const resp = await fetch(vttUrl, { headers: { Referer: "https://player.vimeo.com/" } });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} descargando VTT de Vimeo ${vimeoId}`);
+    const vtt = await resp.text();
+    const transcript = parseWebVttToTranscript(vtt);
+    if (!transcript || transcript.length < 50) {
+      throw new Error(`Transcripción VTT vacía o demasiado corta en Vimeo ${vimeoId}`);
+    }
+    return transcript;
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+  }
+}
+
 async function extractDriveTranscriptViaCDP(cdp, fileId) {
   const driveUrl = `https://drive.google.com/file/d/${fileId}/view`;
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", background: true });
@@ -833,7 +923,9 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
         for (const item of res.items || []) {
           const title = (item.microTitle || item.lessonTitle || "").trim();
           const detailJson = JSON.stringify(item.detail || {});
-          const fileId = extractDriveFileId(detailJson);
+          const driveFileId = extractDriveFileId(detailJson);
+          const vimeoId = driveFileId ? null : extractVimeoVideoId(detailJson);
+          const fileId = driveFileId || (vimeoId ? `vimeo_${vimeoId}` : null);
           const date = extractDateFromText(title) || extractDateFromText(item.lessonTitle);
 
           if (!fileId) {
@@ -855,7 +947,9 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
           }
 
           const filterRes = shouldKeepRecording(title, config);
-          const driveUrl = `https://drive.google.com/file/d/${fileId}/view`;
+          const driveUrl = vimeoId
+            ? `https://vimeo.com/${vimeoId}`
+            : `https://drive.google.com/file/d/${fileId}/view`;
 
           if (!filterRes.keep) {
             state.records[fileId] = {
@@ -953,10 +1047,14 @@ async function runScan(config, state, subjectFilter = null, detectOnly = false) 
 async function extractOneIntoState(cdp, config, state, fileId) {
   const rec = state.records[fileId];
   if (!rec) throw new Error(`Grabación no encontrada en estado: ${fileId}`);
-  emitEvt({ type: "stage", step: "drive", label: `Extrayendo transcripción de Google Drive (${rec.date || fileId})...` });
-  console.log(`  ⬇ Extrayendo transcripción de Drive (${rec.subject} · ${rec.date || fileId})...`);
+  const isVimeo = fileId.startsWith("vimeo_");
+  const sourceLabel = isVimeo ? "Vimeo" : "Google Drive";
+  emitEvt({ type: "stage", step: "drive", label: `Extrayendo transcripción de ${sourceLabel} (${rec.date || fileId})...` });
+  console.log(`  ⬇ Extrayendo transcripción de ${sourceLabel} (${rec.subject} · ${rec.date || fileId})...`);
   try {
-    const transcript = await extractDriveTranscriptViaCDP(cdp, fileId);
+    const transcript = isVimeo
+      ? await extractVimeoTranscriptViaCDP(cdp, fileId.slice(6))
+      : await extractDriveTranscriptViaCDP(cdp, fileId);
     fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
     const rawPath = path.join(TRANSCRIPTS_DIR, `${rec.subject}_${rec.date || "sin-fecha"}_${fileId}.txt`);
     fs.writeFileSync(rawPath, transcript + "\n", "utf8");

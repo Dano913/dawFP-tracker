@@ -2508,10 +2508,10 @@
       "updatedAt": "2026-12-26T13:53:10.805Z",
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-10-22_vimeo_1238872973.txt",
       "transcriptChars": 42441,
-      "unit": "U8",
-      "docPath": "Master/U8/U8C1MDA.md",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C2MDA.md",
       "topicTitle": "SQL y Bases de Datos - JOINs y teoría de conjuntos",
-      "audioPath": "Master/U8/Audio/U8C1MDA.mp3",
+      "audioPath": "Master/U2/Audio/U2C2MDA.mp3",
       "audioDurationSec": 351
     },
     "vimeo_1240139118": {
@@ -2526,9 +2526,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-10-27_vimeo_1240139118.txt",
       "transcriptChars": 38440,
       "unit": "U2",
-      "docPath": "Master/U2/U2C2MDA.md",
+      "docPath": "Master/U2/U2C3MDA.md",
       "topicTitle": "SQL y Bases de Datos - Subconsultas",
-      "audioPath": "Master/U2/Audio/U2C2MDA.mp3",
+      "audioPath": "Master/U2/Audio/U2C3MDA.mp3",
       "audioDurationSec": 370
     },
     "vimeo_1241185700": {
@@ -2542,10 +2542,10 @@
       "updatedAt": "2026-12-26T13:59:20.870Z",
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-10-29_vimeo_1241185700.txt",
       "transcriptChars": 37773,
-      "unit": "U8",
-      "docPath": "Master/U8/U8C2MDA.md",
+      "unit": "U2",
+      "docPath": "Master/U2/U2C4MDA.md",
       "topicTitle": "SQL Avanzado: Vistas y CTEs en PostgreSQL",
-      "audioPath": "Master/U8/Audio/U8C2MDA.mp3",
+      "audioPath": "Master/U2/Audio/U2C4MDA.mp3",
       "audioDurationSec": 521
     },
     "vimeo_1243193721": {
@@ -2560,9 +2560,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-11-03_vimeo_1243193721.txt",
       "transcriptChars": 37568,
       "unit": "U2",
-      "docPath": "Master/U2/U2C3MDA.md",
+      "docPath": "Master/U2/U2C5MDA.md",
       "topicTitle": "SQL y Bases de Datos - Funciones de ventana y práctica guiada",
-      "audioPath": "Master/U2/Audio/U2C3MDA.mp3",
+      "audioPath": "Master/U2/Audio/U2C5MDA.mp3",
       "audioDurationSec": 342
     },
     "vimeo_1244130845": {
@@ -2627,10 +2627,10 @@
       "updatedAt": "2026-12-26T14:06:21.254Z",
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-11-17_vimeo_1247903276.txt",
       "transcriptChars": 40668,
-      "unit": "U2",
-      "docPath": "Master/U2/U2C4MDA.md",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C4MDA.md",
       "topicTitle": "Python - Funciones, parámetros, valores por defecto y manejo de errores",
-      "audioPath": "Master/U2/Audio/U2C4MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C4MDA.mp3",
       "audioDurationSec": 423
     },
     "vimeo_1249253669": {
@@ -2645,9 +2645,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-11-19_vimeo_1249253669.txt",
       "transcriptChars": 39779,
       "unit": "U5",
-      "docPath": "Master/U5/U5C4MDA.md",
+      "docPath": "Master/U5/U5C5MDA.md",
       "topicTitle": "Python Avanzado: *args, **kwargs, Funciones Lambda y Módulos",
-      "audioPath": "Master/U5/Audio/U5C4MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C5MDA.mp3",
       "audioDurationSec": 277
     },
     "vimeo_1249937162": {
@@ -2662,9 +2662,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-11-24_vimeo_1249937162.txt",
       "transcriptChars": 47987,
       "unit": "U5",
-      "docPath": "Master/U5/U5C5MDA.md",
+      "docPath": "Master/U5/U5C6MDA.md",
       "topicTitle": "Programación Orientada a Objetos (POO) aplicada en Python: Clases, Herencia y Polimorfismo",
-      "audioPath": "Master/U5/Audio/U5C5MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C6MDA.mp3",
       "audioDurationSec": 299
     },
     "vimeo_1250561190": {
@@ -2679,9 +2679,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_sin-fecha_vimeo_1250561190.txt",
       "transcriptChars": 45727,
       "unit": "U5",
-      "docPath": "Master/U5/U5C6MDA.md",
+      "docPath": "Master/U5/U5C7MDA.md",
       "topicTitle": "Python - NumPy y Pandas esencial: Series, DataFrames, selección y filtrado",
-      "audioPath": "Master/U5/Audio/U5C6MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C7MDA.mp3",
       "audioDurationSec": 366
     },
     "vimeo_1251965228": {
@@ -2695,10 +2695,10 @@
       "updatedAt": "2026-12-26T14:11:41.260Z",
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-12-01_vimeo_1251965228.txt",
       "transcriptChars": 41566,
-      "unit": "U3",
-      "docPath": "Master/U3/U3C1MDA.md",
+      "unit": "U5",
+      "docPath": "Master/U5/U5C8MDA.md",
       "topicTitle": "Python - Limpieza de datos: nulos, duplicados y tipos",
-      "audioPath": "Master/U3/Audio/U3C1MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C8MDA.mp3",
       "audioDurationSec": 462
     },
     "vimeo_1252626981": {
@@ -2713,9 +2713,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-12-03_vimeo_1252626981.txt",
       "transcriptChars": 46070,
       "unit": "U5",
-      "docPath": "Master/U5/U5C7MDA.md",
+      "docPath": "Master/U5/U5C9MDA.md",
       "topicTitle": "Python - Transformación de datos y creación de variables",
-      "audioPath": "Master/U5/Audio/U5C7MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C9MDA.mp3",
       "audioDurationSec": 275
     },
     "vimeo_1254487442": {
@@ -2730,9 +2730,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-12-10_vimeo_1254487442.txt",
       "transcriptChars": 44663,
       "unit": "U5",
-      "docPath": "Master/U5/U5C8MDA.md",
+      "docPath": "Master/U5/U5C10MDA.md",
       "topicTitle": "Python - groupby, agg y apply",
-      "audioPath": "Master/U5/Audio/U5C8MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C10MDA.mp3",
       "audioDurationSec": 384
     },
     "vimeo_1255744466": {
@@ -2747,9 +2747,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-12-15_vimeo_1255744466.txt",
       "transcriptChars": 43553,
       "unit": "U5",
-      "docPath": "Master/U5/U5C9MDA.md",
+      "docPath": "Master/U5/U5C11MDA.md",
       "topicTitle": "Combinación de DataFrames: merge, join y concat en Pandas",
-      "audioPath": "Master/U5/Audio/U5C9MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C11MDA.mp3",
       "audioDurationSec": 449
     },
     "vimeo_1256416627": {
@@ -2764,9 +2764,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/master_2026-12-17_vimeo_1256416627.txt",
       "transcriptChars": 36085,
       "unit": "U5",
-      "docPath": "Master/U5/U5C10MDA.md",
+      "docPath": "Master/U5/U5C12MDA.md",
       "topicTitle": "Python - Pivot y melt",
-      "audioPath": "Master/U5/Audio/U5C10MDA.mp3",
+      "audioPath": "Master/U5/Audio/U5C12MDA.mp3",
       "audioDurationSec": 391
     }
   },

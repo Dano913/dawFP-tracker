@@ -41,6 +41,7 @@ SUBJECT_CODE = {
     "ingles": "ING",
     "digitaliz": "DIG",
     "ipe": "IPE2",
+    "master": "MDA",
 }
 
 
@@ -78,10 +79,10 @@ def extract_unit_id(text: str, fallback: str = "GEN") -> str:
 def parse_questionnaire_md(path: pathlib.Path, subject_key: str):
     """Parsea un CUESTIONARIO*.md en una lista de preguntas estructuradas."""
     text = path.read_text(encoding="utf-8", errors="ignore")
-    file_unit_fallback = extract_unit_id(path.name, "GEN")
+    file_unit_fallback = extract_unit_id(f"{path.parent.name} {path.name}", "GEN")
 
-    # Split into battery sections on `# 📝 ...` (or `## 📝 ...`)
-    section_re = re.compile(r"^#{1,2}\s*📝\s*(.+)$", re.MULTILINE)
+    # Split into battery sections on `# 📝 ...` (or `## 📝 ...`, with optional `<a id="..."></a>`)
+    section_re = re.compile(r"^#{1,2}\s*(?:<a[^>]*>\s*</a>\s*)?📝\s*(.+)$", re.MULTILINE)
     matches = list(section_re.finditer(text))
     if not matches:
         sections = [(path.stem, text)]

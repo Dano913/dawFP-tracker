@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-20T20:29:20",
+  "generatedAt": "2026-12-26T14:13:43",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -420,6 +420,18 @@ window.TRACKER_FILES = {
     "Interfaces/U4/pdfPROM.pdf",
     "Interfaces/U5/pdfPROM.pdf",
     "Interfaces/U6/pdfPROM.pdf",
+    "Master/U1/U1C1MDA.md",
+    "Master/U1/U1CuestMDA.md",
+    "Master/U1/U1TemaMDA.md",
+    "Master/U10/U10TemaMDA.md",
+    "Master/U2/U2TemaMDA.md",
+    "Master/U3/U3TemaMDA.md",
+    "Master/U4/U4TemaMDA.md",
+    "Master/U5/U5TemaMDA.md",
+    "Master/U6/U6TemaMDA.md",
+    "Master/U8/U8TemaMDA.md",
+    "Master/U9/U9TemaMDA.md",
+    "PLAN_ESTUDIO_NAVIDAD_ENERO.md",
     "Sostenibilidad/U0/pdfPROM.pdf",
     "Sostenibilidad/U1/Actividades_U1.json",
     "Sostenibilidad/U1/Audio/00_1.0_Resultados_de_aprendizaje.mp3",
@@ -748,6 +760,33 @@ window.TRACKER_FILES = {
     },
     "Interfaces/U6": {
       "pdf": "Interfaces/U6/pdfPROM.pdf"
+    },
+    "Master/U1": {
+      "temario": "Master/U1/U1TemaMDA.md"
+    },
+    "Master/U10": {
+      "temario": "Master/U10/U10TemaMDA.md"
+    },
+    "Master/U2": {
+      "temario": "Master/U2/U2TemaMDA.md"
+    },
+    "Master/U3": {
+      "temario": "Master/U3/U3TemaMDA.md"
+    },
+    "Master/U4": {
+      "temario": "Master/U4/U4TemaMDA.md"
+    },
+    "Master/U5": {
+      "temario": "Master/U5/U5TemaMDA.md"
+    },
+    "Master/U6": {
+      "temario": "Master/U6/U6TemaMDA.md"
+    },
+    "Master/U8": {
+      "temario": "Master/U8/U8TemaMDA.md"
+    },
+    "Master/U9": {
+      "temario": "Master/U9/U9TemaMDA.md"
     },
     "Sostenibilidad/U0": {
       "pdf": "Sostenibilidad/U0/pdfPROM.pdf"
@@ -1798,6 +1837,15 @@ window.TRACKER_FILES = {
         "seq": 2,
         "path": "IPE2/U3/U3C2IPE2.md",
         "date": "2026-12-10"
+      }
+    ],
+    "master": [
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 1,
+        "path": "Master/U1/U1C1MDA.md",
+        "date": null
       }
     ]
   }

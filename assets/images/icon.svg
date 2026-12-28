@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#000000" />
   <rect x="24" y="24" width="464" height="464" rx="96" fill="#000000" stroke="#1e2632" stroke-width="6" />
-  <!-- Pure stylized Prometheus flame (red outer + electric blue inner) -->
-  <path d="M 256 392 C 174 392 140 326 160 258 C 174 210 218 184 228 140 C 232 122 230 108 228 100 C 276 122 312 164 316 212 C 328 198 336 182 340 164 C 366 206 372 268 350 322 C 332 368 298 392 256 392 Z" fill="none" stroke="#ef4444" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M 256 346 C 218 346 204 314 216 278 C 224 252 246 238 256 212 C 274 236 296 262 296 296 C 296 326 280 346 256 346 Z" fill="none" stroke="#38bdf8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Pure stylized Prometheus flame (gray outer + red inner) -->
+  <path d="M 256 392 C 174 392 140 326 160 258 C 174 210 218 184 228 140 C 232 122 230 108 228 100 C 276 122 312 164 316 212 C 328 198 336 182 340 164 C 366 206 372 268 350 322 C 332 368 298 392 256 392 Z" fill="none" stroke="#666666" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 256 346 C 218 346 204 314 216 278 C 224 252 246 238 256 212 C 274 236 296 262 296 296 C 296 326 280 346 256 346 Z" fill="none" stroke="#ef4444" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

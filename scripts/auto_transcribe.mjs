@@ -72,7 +72,7 @@ function readJson(p, fallback) {
 }
 
 // Ruta del vault de Obsidian. Sobrescribible con la variable de entorno DAW2_VAULT_ROOT.
-const DEFAULT_VAULT_ROOT = process.env.DAW2_VAULT_ROOT || "/home/dano/Escritorio/DAW2";
+const DEFAULT_VAULT_ROOT = process.env.DAW2_VAULT_ROOT || "/home/dano/Documentos/Estudios/DAW2";
 
 function loadConfig(fallback) {
   const config = readJson(CONFIG_PATH, fallback);
@@ -1236,6 +1236,8 @@ TOPIC: <Título corto de la sesión>
   let rawText = "";
   let lastErr = null;
   let usedModel = "";
+  let lastFinishReason = "";
+  const MARKDOWN_SEP_RE = /^===MARKDOWN[^\n]*$/m;
 
   for (const model of candidateModels) {
     const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
@@ -1269,6 +1271,8 @@ TOPIC: <Título corto de la sesión>
     }
 
     usedModel = model;
+    rawText = "";
+    lastFinishReason = "";
     emitEvt({ type: "stage", step: "gemini", model, label: `Redactando apuntes en directo con ${model}...` });
     console.log(`  🤖 Modelo usado: ${model}`);
 
@@ -1292,12 +1296,15 @@ TOPIC: <Título corto de la sesión>
           if (!jsonStr || jsonStr === "[DONE]") continue;
           try {
             const chunk = JSON.parse(jsonStr);
-            const piece = (chunk?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+            const cand = chunk?.candidates?.[0];
+            if (cand?.finishReason) lastFinishReason = String(cand.finishReason);
+            const piece = (cand?.content?.parts || []).map((p) => p.text || "").join("");
             if (!piece) continue;
             rawText += piece;
 
-            const sepIdx = rawText.indexOf("===MARKDOWN===");
-            if (sepIdx !== -1) {
+            const sepMatch = rawText.match(MARKDOWN_SEP_RE);
+            if (sepMatch) {
+              const sepIdx = sepMatch.index;
               if (!metaEmitted) {
                 metaEmitted = true;
                 const headerPart = rawText.slice(0, sepIdx);
@@ -1311,7 +1318,7 @@ TOPIC: <Título corto de la sesión>
                   topic: tm ? tm[1].trim() : "",
                 });
               }
-              const mdSoFar = rawText.slice(sepIdx + "===MARKDOWN===".length).replace(/^\s+/, "");
+              const mdSoFar = rawText.slice(sepIdx + sepMatch[0].length).replace(/^\s+/, "");
               if (mdSoFar.length > mdSentLen) {
                 emitEvt({ type: "md_chunk", text: mdSoFar.slice(mdSentLen) });
                 mdSentLen = mdSoFar.length;
@@ -1323,13 +1330,22 @@ TOPIC: <Título corto de la sesión>
         }
       }
     } catch (streamErr) {
-      if (rawText.length < 300) {
+      if (rawText.length < 1200) {
         rawText = "";
         lastErr = `Stream interrumpido en ${model}: ${streamErr.message}`;
         console.log(`  ↻ Stream cortado en ${model}, probando siguiente modelo...`);
         continue;
       }
       throw streamErr;
+    }
+
+    const minExpectedLen = transcriptText.length > 4000 ? 1200 : 300;
+    const truncatedByFinish = lastFinishReason && lastFinishReason !== "STOP";
+    if (truncatedByFinish || rawText.trim().length < minExpectedLen) {
+      lastErr = `Respuesta incompleta en ${model} (${rawText.trim().length} chars, finishReason=${lastFinishReason || "desconocido"})`;
+      console.log(`  ↻ ${lastErr}, probando siguiente modelo...`);
+      rawText = "";
+      continue;
     }
     break;
   }
@@ -1340,14 +1356,17 @@ TOPIC: <Título corto de la sesión>
   const reasonMatch = rawText.match(/^REASON:\s*(.+)$/im);
   const unitMatch = rawText.match(/^UNIT:\s*(U\d+)\b/im);
   const topicMatch = rawText.match(/^TOPIC:\s*(.+)$/im);
-  const sepIdx = rawText.indexOf("===MARKDOWN===");
-  let markdown = sepIdx !== -1 ? rawText.slice(sepIdx + "===MARKDOWN===".length).trim() : rawText;
+  const sepMatch = rawText.match(MARKDOWN_SEP_RE);
+  let markdown = sepMatch
+    ? rawText.slice(sepMatch.index + sepMatch[0].length).trim()
+    : rawText.replace(/^(?:(?:REASON|UNIT|TOPIC):[^\n]*\n)+/i, "").trim();
   markdown = markdown.replace(/^```(?:markdown|md)?\s*\n/i, "").replace(/\n```\s*$/, "").trim();
 
   const unit = unitMatch ? unitMatch[1].toUpperCase() : null;
   const fallbackUnit = markdown.match(/##\s+Unidad\s+(\d+)/i);
   const finalUnit = unit || (fallbackUnit ? `U${fallbackUnit[1]}` : null);
-  if (!finalUnit || !markdown || markdown.length < 200) {
+  const minMdLen = transcriptText.length > 4000 ? 1000 : 200;
+  if (!finalUnit || !markdown || markdown.length < minMdLen) {
     throw new Error("Respuesta de Gemini incompleta o sin unidad identificable");
   }
   return {
@@ -1440,6 +1459,7 @@ async function redactOneRecord(config, state, fileId) {
 
 // ---------- Stage 2.5: Spoken Class Audio Generation (6-8 min · Gemini Script + edge-tts) ----------
 
+const VENV_TTS_PYTHON = path.join(ROOT_DIR, ".venv-tts", "bin", "python");
 const EDGE_TTS_BIN = path.join(ROOT_DIR, ".venv-tts", "bin", "edge-tts");
 
 function sanitizeSpokenText(raw) {
@@ -2090,7 +2110,7 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
   if (!absDocPath.startsWith(path.resolve(config.vaultRoot)) || !fs.existsSync(absDocPath)) {
     throw new Error(`No existe el apunte ${cleanRel}`);
   }
-  if (!fs.existsSync(EDGE_TTS_BIN)) {
+  if (!fs.existsSync(VENV_TTS_PYTHON) && !fs.existsSync(EDGE_TTS_BIN)) {
     throw new Error(`No se encontró edge-tts en ${EDGE_TTS_BIN}`);
   }
 
@@ -2126,9 +2146,13 @@ async function generateClassAudio(config, relDocPath, meta = {}) {
 
   try {
     await new Promise((resolve, reject) => {
+      const usePythonModule = fs.existsSync(VENV_TTS_PYTHON);
       const proc = spawn(
-        EDGE_TTS_BIN,
-        ["--voice", voice, "--rate", rate, "--file", tmpScript, "--write-media", absMp3Path],
+        usePythonModule ? VENV_TTS_PYTHON : EDGE_TTS_BIN,
+        [
+          ...(usePythonModule ? ["-m", "edge_tts"] : []),
+          "--voice", voice, "--rate", rate, "--file", tmpScript, "--write-media", absMp3Path,
+        ],
         { stdio: ["ignore", "pipe", "pipe"] }
       );
       let errOut = "";

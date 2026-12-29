@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-26T13:38:28.174Z",
-  "lastScanAt": "2026-12-26T13:36:37.115Z",
+  "lastRunAt": "2026-12-28T21:17:24.765Z",
+  "lastScanAt": "2026-12-28T21:19:55.590Z",
   "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
@@ -2273,14 +2273,14 @@
       "driveUrl": "https://drive.google.com/file/d/1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy/view",
       "status": "done",
       "detectedAt": "2026-12-15T21:19:22.143Z",
-      "updatedAt": "2026-12-17T13:34:25.236Z",
+      "updatedAt": "2026-12-29T12:29:19.231Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-12-15_1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy.txt",
       "transcriptChars": 39895,
       "unit": "U2",
       "docPath": "Interfaces/U2/U2C2DIW.md",
       "topicTitle": "Introducción a Bootstrap 5 y Primeros Pasos con Frameworks CSS",
       "audioPath": "Interfaces/U2/Audio/U2C2DIW.mp3",
-      "audioDurationSec": 353
+      "audioDurationSec": 377
     },
     "1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG": {
       "subject": "sostenib",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Escanea /home/dano/Escritorio/DAW2 y genera:
+"""Escanea /home/dano/Documentos/Estudios/DAW2 y genera:
 1) files_index.js   -> índice de notas/temarios/PDFs para Obsidian
 2) quiz_daw2_bank.js -> banco de preguntas parseado desde todos los CUESTIONARIO*.md
 """
@@ -9,7 +9,7 @@ import os
 import pathlib
 import re
 
-VAULT_ROOT = pathlib.Path(os.environ.get("DAW2_VAULT_ROOT", "/home/dano/Escritorio/DAW2"))
+VAULT_ROOT = pathlib.Path(os.environ.get("DAW2_VAULT_ROOT", "/home/dano/Documentos/Estudios/DAW2"))
 # Los archivos generados se escriben en src/js/ de ESTE repo (no en tracker_clases/ del vault).
 OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "src" / "js"
 OUT_FILES = OUT_DIR / "files_index.js"

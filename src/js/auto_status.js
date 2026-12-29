@@ -1,8 +1,8 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-26T14:43:52.116Z",
-  "lastRunAt": "2026-12-26T13:38:28.174Z",
-  "lastScanAt": "2026-12-26T13:36:37.115Z",
+  "generatedAt": "2026-12-29T12:29:19.267Z",
+  "lastRunAt": "2026-12-28T21:17:24.765Z",
+  "lastScanAt": "2026-12-28T21:19:55.590Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",
   "geminiConfigured": true,
@@ -398,9 +398,9 @@ window.TRACKER_AUTOTRANSCRIBE = {
       "unit": "U2",
       "docPath": "Interfaces/U2/U2C2DIW.md",
       "audioPath": "Interfaces/U2/Audio/U2C2DIW.mp3",
-      "audioDurationSec": 353,
+      "audioDurationSec": 377,
       "error": "",
-      "updatedAt": "2026-12-17T13:34:25.236Z"
+      "updatedAt": "2026-12-29T12:29:19.231Z"
     },
     {
       "fileId": "1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG",

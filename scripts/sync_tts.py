@@ -33,6 +33,16 @@ import urllib.request
 import edge_tts
 
 
+NUM_WORDS_ES = {
+    "0": "cero", "1": "uno", "2": "dos", "3": "tres", "4": "cuatro",
+    "5": "cinco", "6": "seis", "7": "siete", "8": "ocho", "9": "nueve",
+    "10": "diez", "11": "once", "12": "doce", "13": "trece", "14": "catorce",
+    "15": "quince", "16": "dieciseis", "17": "diecisiete", "18": "dieciocho",
+    "19": "diecinueve", "20": "veinte", "24": "veinticuatro", "30": "treinta",
+    "32": "treintaydos", "50": "cincuenta", "70": "setenta", "100": "cien",
+}
+
+
 def norm_word(s: str) -> str:
     s = unicodedata.normalize("NFKD", str(s or ""))
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
@@ -40,61 +50,159 @@ def norm_word(s: str) -> str:
     return s
 
 
+def expand_wb_events(wb_events: list[tuple[str, float, float]]) -> list[tuple[str, float, float]]:
+    """
+    Splits multi-word WordBoundary events emitted by Edge TTS (e.g. '5 colores', '24 px')
+    into individual word events with time proportional to spoken length.
+    """
+    expanded: list[tuple[str, float, float]] = []
+    for text, start, end in wb_events:
+        parts = [p for p in str(text or "").strip().split() if p]
+        if len(parts) <= 1:
+            expanded.append((str(text or "").strip(), float(start), float(end)))
+            continue
+        weights = [max(3 if re.fullmatch(r"\d+", p) else 1, len(norm_word(p)) or 1) for p in parts]
+        total_w = sum(weights)
+        span = max(0.0, float(end) - float(start))
+        cur = float(start)
+        for idx, (p, w) in enumerate(zip(parts, weights)):
+            nxt = float(end) if idx == len(parts) - 1 else cur + span * (w / total_w)
+            expanded.append((p, cur, max(cur, nxt)))
+            cur = nxt
+    return expanded
+
+
+def _words_match_cost(dn: str, wn: str) -> float | None:
+    if not dn or not wn:
+        return None
+    if dn == wn:
+        return 0.0
+    if NUM_WORDS_ES.get(dn) == wn or NUM_WORDS_ES.get(wn) == dn:
+        return 0.1
+    if len(dn) >= 4 and len(wn) >= 4:
+        if dn.startswith(wn) or wn.startswith(dn):
+            return 0.25
+        if dn[:4] == wn[:4]:
+            return 0.45
+    return None
+
+
 def align_boundaries_to_doc_words(doc_words: list[str], wb_events: list[tuple[str, float, float]]) -> list[list[float]]:
     """
-    Monotone greedy-ahead alignment of word-boundary events onto exact DOM doc_words.
-    Handles hyphen splits, punctuation, numbers, and symbols.
+    Global banded dynamic-programming alignment of word-boundary events onto exact DOM doc_words.
+    Handles multi-word Edge TTS events ('5 colores'), compound technical tokens split across
+    multiple boundaries ('clamp()/min()/max()', 'AA/AAA', 'U2/pdfPROM.pdf'), and punctuation.
     Returns list of [start_sec, end_sec] with length == len(doc_words).
     """
     n_doc = len(doc_words)
-    n_wb = len(wb_events)
     if n_doc == 0:
         return []
+    wb = expand_wb_events(wb_events)
+    n_wb = len(wb)
     if n_wb == 0:
         return [[0.0, 0.0] for _ in range(n_doc)]
 
     doc_norm = [norm_word(w) for w in doc_words]
-    wb_norm = [norm_word(ev[0]) for ev in wb_events]
+    wb_norm = [norm_word(ev[0]) for ev in wb]
 
-    mapped: list[tuple[float, float] | None] = [None] * n_doc
-    w_ptr = 0
+    # Banded Needleman-Wunsch with 1-to-k (k <= 8) compound token transitions
+    INF = 1e9
+    ratio = n_wb / max(1, n_doc)
+    band = max(80, abs(n_wb - n_doc) + 40)
 
-    for d_idx in range(n_doc):
-        dn = doc_norm[d_idx]
-        if not dn:
-            continue
+    dp: list[dict[int, float]] = [dict() for _ in range(n_doc + 1)]
+    back: list[dict[int, tuple[int, int]]] = [dict() for _ in range(n_doc + 1)]
+    dp[0][0] = 0.0
 
-        found_wb = -1
-        window = min(n_wb, w_ptr + 18)
-        for j in range(w_ptr, window):
-            wn = wb_norm[j]
-            if not wn:
+    for i in range(n_doc + 1):
+        center = int(round(i * ratio))
+        j_lo = max(0, center - band)
+        j_hi = min(n_wb, center + band)
+        row = dp[i]
+
+        # Skip wb_event transitions within the same row i
+        for j in range(j_lo, j_hi):
+            c = row.get(j)
+            if c is None:
                 continue
-            if wn == dn:
-                found_wb = j
-                break
-            if len(wn) >= 2 and dn.startswith(wn) and j + 1 < n_wb:
-                comb = wn
-                k = j
-                while k + 1 < min(n_wb, j + 5) and len(comb) < len(dn):
-                    k += 1
-                    comb += wb_norm[k]
-                if comb == dn or (len(dn) >= 4 and comb.startswith(dn[:4])):
-                    mapped[d_idx] = (wb_events[j][1], wb_events[k][2])
-                    w_ptr = k + 1
-                    found_wb = -2
-                    break
-            if len(dn) >= 4 and len(wn) >= 4 and (dn[:4] == wn[:4]):
-                found_wb = j
-                break
+            skip_wb_cost = 0.05 if not wb_norm[j] else 1.25
+            nc = c + skip_wb_cost
+            if nc < row.get(j + 1, INF):
+                row[j + 1] = nc
+                back[i][j + 1] = (i, j)
 
-        if found_wb == -2:
-            continue
-        if found_wb >= 0:
-            mapped[d_idx] = (wb_events[found_wb][1], wb_events[found_wb][2])
-            w_ptr = found_wb + 1
+        if i == n_doc:
+            break
 
-    total_end = wb_events[-1][2]
+        dn = doc_norm[i]
+        next_row = dp[i + 1]
+        next_back = back[i + 1]
+        next_center = int(round((i + 1) * ratio))
+        nj_lo = max(0, next_center - band)
+        nj_hi = min(n_wb, next_center + band)
+
+        for j in range(j_lo, j_hi + 1):
+            c = row.get(j)
+            if c is None:
+                continue
+
+            # Skip doc_word
+            skip_doc_cost = 0.05 if not dn else 1.6
+            if nj_lo <= j <= nj_hi:
+                nc = c + skip_doc_cost
+                if nc < next_row.get(j, INF):
+                    next_row[j] = nc
+                    next_back[j] = (i, j)
+
+            if j >= n_wb or not dn:
+                continue
+
+            # 1-to-1 match
+            mcost = _words_match_cost(dn, wb_norm[j])
+            if mcost is not None and nj_lo <= j + 1 <= nj_hi:
+                nc = c + mcost
+                if nc < next_row.get(j + 1, INF):
+                    next_row[j + 1] = nc
+                    next_back[j + 1] = (i, j)
+
+            # 1-to-k match (compound tokens like AA/AAA, clamp()/min()/max(), U2/pdfPROM.pdf)
+            if wb_norm[j] and len(dn) > len(wb_norm[j]) and dn.startswith(wb_norm[j]):
+                comb = wb_norm[j]
+                max_k = min(n_wb - j, 8)
+                for k in range(2, max_k + 1):
+                    wn_k = wb_norm[j + k - 1]
+                    if wn_k:
+                        comb += wn_k
+                    if comb == dn or (len(dn) >= 5 and len(comb) >= len(dn) and (comb.startswith(dn) or dn.startswith(comb[:len(dn)]))):
+                        if nj_lo <= j + k <= nj_hi:
+                            nc = c + (0.15 if comb == dn else 0.4)
+                            if nc < next_row.get(j + k, INF):
+                                next_row[j + k] = nc
+                                next_back[j + k] = (i, j)
+                        if len(comb) >= len(dn):
+                            break
+                    elif len(comb) > len(dn) + 2 or not dn.startswith(comb):
+                        break
+
+    # Backtrack optimal alignment path
+    mapped: list[tuple[float, float] | None] = [None] * n_doc
+    ci, cj = n_doc, n_wb
+    if cj not in dp[ci] and dp[ci]:
+        cj = min(dp[ci].keys(), key=lambda jj: dp[ci][jj])
+
+    while ci > 0 or cj > 0:
+        prev = back[ci].get(cj)
+        if prev is None:
+            break
+        pi, pj = prev
+        if pi == ci - 1 and cj > pj:
+            # Find first and last non-empty sub-event in [pj, cj)
+            sub_start = wb[pj][1]
+            sub_end = wb[cj - 1][2]
+            mapped[pi] = (sub_start, sub_end)
+        ci, cj = pi, pj
+
+    total_end = wb[-1][2]
     i = 0
     while i < n_doc:
         if mapped[i] is not None:
@@ -110,12 +218,16 @@ def align_boundaries_to_doc_words(doc_words: list[str], wb_events: list[tuple[st
         if t1 < t0:
             t1 = t0
         span = max(0.0, t1 - t0)
-        count = gap_end - gap_start
-        step = span / count if count > 0 else 0.0
-        for k in range(count):
-            s = t0 + k * step
-            e = t0 + (k + 1) * step if step > 0 else s + 0.05
-            mapped[gap_start + k] = (s, max(s, e))
+        weights = [max(1, len(doc_norm[idx])) for idx in range(gap_start, gap_end)]
+        total_w = sum(weights) or 1
+        cur = t0
+        for offset, w in enumerate(weights):
+            s = cur
+            e = t1 if offset == len(weights) - 1 else cur + span * (w / total_w)
+            if span == 0.0:
+                e = s + 0.05
+            mapped[gap_start + offset] = (s, max(s, e))
+            cur = e
 
     out: list[list[float]] = []
     prev_s = 0.0

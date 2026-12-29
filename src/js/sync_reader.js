@@ -366,7 +366,10 @@
       const walker = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-          if (node.parentElement && node.parentElement.closest("[data-nosync='1']")) return NodeFilter.FILTER_REJECT;
+          const pe = node.parentElement;
+          if (pe && pe.closest("[data-nosync='1']")) return NodeFilter.FILTER_REJECT;
+          if (pe && pe.closest(".sr-word")) return NodeFilter.FILTER_REJECT;
+          if (pe && pe.closest(".sr-block") !== blk) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         },
       });

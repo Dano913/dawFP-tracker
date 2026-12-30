@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-28T21:17:24.765Z",
-  "lastScanAt": "2026-12-28T21:19:55.590Z",
+  "lastRunAt": "2026-12-29T23:40:10.008Z",
+  "lastScanAt": "2026-12-29T23:16:13.914Z",
   "lastError": null,
   "records": {
     "16zc6uRyQIsRr6xq1Nwb6vqW-iLpbG1ie": {
@@ -437,8 +437,8 @@
       "updatedAt": "2026-12-01T00:07:44.821Z",
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-11-27_1P1TICzb96MVZpTl5_P1VE_3s08ymey5T.txt",
       "transcriptChars": 52370,
-      "unit": "U6",
-      "docPath": "EntornoCliente/U6/U6C9EC.md",
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C3EC.md",
       "topicTitle": "Eventos de formulario, API de validación nativa HTML5 y accesibilidad con ARIA"
     },
     "1a5ezV9Q4_MKZjeUsdxabiKYNcapva6rx": {
@@ -509,10 +509,10 @@
       "updatedAt": "2026-12-02T19:34:55.283Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-09-29_1gZi6vUdWqHl8nMCHYNQ57heaOFKglW5p.txt",
       "transcriptChars": 49121,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C1DIW.md",
+      "unit": "U1",
+      "docPath": "Interfaces/U1/U1C3DIW.md",
       "topicTitle": "Prototipado avanzado en Figma, Accesibilidad y Fundamentos del Color",
-      "audioPath": "Interfaces/U3/Audio/U3C1DIW.mp3",
+      "audioPath": "Interfaces/U1/Audio/U1C3DIW.mp3",
       "audioDurationSec": 381
     },
     "1OHgbpYKlGtzOsNsLpswXBSKoBAOU3zj_": {
@@ -526,10 +526,10 @@
       "updatedAt": "2026-12-02T19:40:30.470Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-10-06_1OHgbpYKlGtzOsNsLpswXBSKoBAOU3zj_.txt",
       "transcriptChars": 54916,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C2DIW.md",
+      "unit": "U1",
+      "docPath": "Interfaces/U1/U1C4DIW.md",
       "topicTitle": "Fundamentos de UI/UX, Principios de Usabilidad de Nielsen y Paletas de Color en Figma",
-      "audioPath": "Interfaces/U3/Audio/U3C2DIW.mp3",
+      "audioPath": "Interfaces/U1/Audio/U1C4DIW.mp3",
       "audioDurationSec": 375
     },
     "1FpfFptAO_lnFhmugKxC4AVMJuX2Rk5R5": {
@@ -560,10 +560,10 @@
       "updatedAt": "2026-12-02T19:47:14.755Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-11-10_1_niSXnMvPjiHQiwxrva4W8Jo3hISgeI_.txt",
       "transcriptChars": 45387,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C3DIW.md",
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C2DIW.md",
       "topicTitle": "Introducción a Sass y Preprocesadores CSS",
-      "audioPath": "Interfaces/U3/Audio/U3C3DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C2DIW.mp3",
       "audioDurationSec": 373
     },
     "1nRMyoLd0ATJGj3-oM4huDggexXXdiM0u": {
@@ -577,10 +577,10 @@
       "updatedAt": "2026-12-02T19:49:07.718Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-11-17_1nRMyoLd0ATJGj3-oM4huDggexXXdiM0u.txt",
       "transcriptChars": 42380,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C4DIW.md",
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C3DIW.md",
       "topicTitle": "Práctica integral de Sass (Variables, Anidamiento, Mixins, Herencia y Estructuras de Control)",
-      "audioPath": "Interfaces/U3/Audio/U3C4DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C3DIW.mp3",
       "audioDurationSec": 348
     },
     "1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7": {
@@ -594,10 +594,10 @@
       "updatedAt": "2026-12-02T19:59:00.262Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-11-24_1ScoJ0f5OJ7pILC8eNFU6njL-68qRZ8Y7.txt",
       "transcriptChars": 31652,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C5DIW.md",
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C4DIW.md",
       "topicTitle": "Automatización y Preprocesamiento CSS con Sass aplicado a Componentes Web",
-      "audioPath": "Interfaces/U3/Audio/U3C5DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C4DIW.mp3",
       "audioDurationSec": 323
     },
     "1R1eEqGV1aKZvN3aK0CbRYMqA3zMYE1Y4": {
@@ -1203,10 +1203,10 @@
       "updatedAt": "2026-12-02T23:23:49.011Z",
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-14_1DUkzzasB9XYCCtgAqiCLfIFp9DVTvGzk.txt",
       "transcriptChars": 35272,
-      "unit": "U3",
-      "docPath": "Ingles/U3/U3C1ING.md",
+      "unit": "U2",
+      "docPath": "Ingles/U2/U2C2ING.md",
       "topicTitle": "Tiempos verbales avanzados en el ámbito IT: Presente Perfecto y Pasado Continuo",
-      "audioPath": "Ingles/U3/Audio/U3C1ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C2ING.mp3",
       "audioDurationSec": 404
     },
     "1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4": {
@@ -1221,9 +1221,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-21_1SdTVZWdrENPYLFROUGOmkXrgbdRu28q4.txt",
       "transcriptChars": 33844,
       "unit": "U2",
-      "docPath": "Ingles/U2/U2C2ING.md",
+      "docPath": "Ingles/U2/U2C3ING.md",
       "topicTitle": "Pasados Avanzados (Past Simple, Past Continuous y Past Perfect)",
-      "audioPath": "Ingles/U2/Audio/U2C2ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C3ING.mp3",
       "audioDurationSec": 434
     },
     "18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D": {
@@ -1238,9 +1238,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-10-28_18iSW-vWfC496tsHxwV3iKu3_RDFsmv8D.txt",
       "transcriptChars": 23719,
       "unit": "U2",
-      "docPath": "Ingles/U2/U2C3ING.md",
+      "docPath": "Ingles/U2/U2C4ING.md",
       "topicTitle": "Vocabulario técnico de desarrollo, inteligencia emocional e idioms de Halloween",
-      "audioPath": "Ingles/U2/Audio/U2C3ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C4ING.mp3",
       "audioDurationSec": 374
     },
     "1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg": {
@@ -1255,9 +1255,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-04_1c4KTIESjR5F2OeUHE0hwiaw3SaCKhkvg.txt",
       "transcriptChars": 40653,
       "unit": "U3",
-      "docPath": "Ingles/U3/U3C2ING.md",
+      "docPath": "Ingles/U3/U3C1ING.md",
       "topicTitle": "Expresión de Futuro en Inglés: Will vs. Be Going to y Present Continuous",
-      "audioPath": "Ingles/U3/Audio/U3C2ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C1ING.mp3",
       "audioDurationSec": 284
     },
     "1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO": {
@@ -1272,9 +1272,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-11_1k7IZs5Qxpsxl2xiN-Mu-34X8urCYh9AO.txt",
       "transcriptChars": 42428,
       "unit": "U3",
-      "docPath": "Ingles/U3/U3C3ING.md",
+      "docPath": "Ingles/U3/U3C2ING.md",
       "topicTitle": "Future Continuous y Redacción de E-mails Profesionales (Polite Business Communication)",
-      "audioPath": "Ingles/U3/Audio/U3C3ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C2ING.mp3",
       "audioDurationSec": 336
     },
     "1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ": {
@@ -1289,9 +1289,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-11-18_1nl-PyttO3RL-bemn3-_So-IQaV6xjVQZ.txt",
       "transcriptChars": 36990,
       "unit": "U3",
-      "docPath": "Ingles/U3/U3C4ING.md",
+      "docPath": "Ingles/U3/U3C3ING.md",
       "topicTitle": "Conectores avanzados y vocabulario técnico para entornos ágiles",
-      "audioPath": "Ingles/U3/Audio/U3C4ING.mp3",
+      "audioPath": "Ingles/U3/Audio/U3C3ING.mp3",
       "audioDurationSec": 303
     },
     "1xXr9sPq62mTL-KTbMYQg8fAIHWmYmfaQ": {
@@ -1476,8 +1476,8 @@
       "manualBaseline": true,
       "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-11-12_1usKNNG5n0OMK4ncBYsthmpgykRjaOSMg.txt",
       "transcriptChars": 40970,
-      "unit": "U2",
-      "docPath": "Digitalizacion/U2/U2C5DIG.md",
+      "unit": "U3",
+      "docPath": "Digitalizacion/U3/U3C1DIG.md",
       "topicTitle": "La nube y los servicios cloud en el desarrollo web"
     },
     "1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh": {
@@ -1492,7 +1492,7 @@
       "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-11-26_1HlBK88hsDnd1nZobs24xlnJ8Nqv1E2zh.txt",
       "transcriptChars": 38145,
       "unit": "U3",
-      "docPath": "Digitalizacion/U3/U3C1DIG.md",
+      "docPath": "Digitalizacion/U3/U3C2DIG.md",
       "topicTitle": "Computación en la nube y modelos de despliegue en PYMEs"
     },
     "13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88": {
@@ -1506,10 +1506,10 @@
       "updatedAt": "2026-12-02T00:25:31.049Z",
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-01_13o6MmzBHu3nA3mZBVBH2wlfU5IfGvf88.txt",
       "transcriptChars": 58446,
-      "unit": "U6",
-      "docPath": "EntornoCliente/U6/U6C10EC.md",
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C4EC.md",
       "topicTitle": "Validaciones avanzadas en formularios y expresiones regulares",
-      "audioPath": "EntornoCliente/U6/Audio/U6C10EC.mp3",
+      "audioPath": "EntornoCliente/U7/Audio/U7C4EC.mp3",
       "audioDurationSec": 413
     },
     "1F_hn-zaqFvmwCg4PXP8e-9lGmxt83siO": {
@@ -1962,10 +1962,10 @@
       "updatedAt": "2026-12-02T20:01:21.674Z",
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-12-01_1vSTkBEy6Mq2NOrMCaiskPoCEGQ7FSDAv.txt",
       "transcriptChars": 35131,
-      "unit": "U3",
-      "docPath": "Interfaces/U3/U3C6DIW.md",
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C5DIW.md",
       "topicTitle": "Arquitectura avanzada y modularización de proyectos con Sass (SCSS)",
-      "audioPath": "Interfaces/U3/Audio/U3C6DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C5DIW.mp3",
       "audioDurationSec": 367
     },
     "1QymzQj7r1iTPjirqicgkClvuRxGbopxG": {
@@ -1979,10 +1979,10 @@
       "updatedAt": "2026-12-02T00:34:20.670Z",
       "rawTranscriptFile": ".auto_cache/transcripts/sostenib_2026-12-01_1QymzQj7r1iTPjirqicgkClvuRxGbopxG.txt",
       "transcriptChars": 65491,
-      "unit": "U1",
-      "docPath": "Sostenibilidad/U1/U1C4SOS.md",
+      "unit": "U3",
+      "docPath": "Sostenibilidad/U3/U3C1SOS.md",
       "topicTitle": "ODS en el Desarrollo Web, Criterios ASG y Riesgos Legales del Greenwashing",
-      "audioPath": "Sostenibilidad/U1/Audio/U1C4SOS.mp3",
+      "audioPath": "Sostenibilidad/U3/Audio/U3C1SOS.mp3",
       "audioDurationSec": 359
     },
     "1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF": {
@@ -1996,10 +1996,10 @@
       "updatedAt": "2026-12-02T23:36:17.152Z",
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-12-02_1zfEx_-a8oOJhFMZ_slWHHymB_SSWCeZF.txt",
       "transcriptChars": 34727,
-      "unit": "U3",
-      "docPath": "Ingles/U3/U3C5ING.md",
+      "unit": "U4",
+      "docPath": "Ingles/U4/U4C2ING.md",
       "topicTitle": "Verbos Modales y Comprensión Lectora Profesional",
-      "audioPath": "Ingles/U3/Audio/U3C5ING.mp3",
+      "audioPath": "Ingles/U4/Audio/U4C2ING.mp3",
       "audioDurationSec": 327
     },
     "16CexEKpLw68XZJ0moNe0aDvPZ2LQQYy7": {
@@ -2031,9 +2031,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-12-03_13_s_htcxCOirNOSnz_KJMJaYn_jAIOF7.txt",
       "transcriptChars": 39287,
       "unit": "U3",
-      "docPath": "Digitalizacion/U3/U3C2DIG.md",
+      "docPath": "Digitalizacion/U3/U3C3DIG.md",
       "topicTitle": "Modelos de procesamiento distribuido (Mist, Edge, Fog y Cloud), viabilidad económica, soberanía del dato y caso práctico de despliegue cloud",
-      "audioPath": "Digitalizacion/U3/Audio/U3C2DIG.mp3",
+      "audioPath": "Digitalizacion/U3/Audio/U3C3DIG.mp3",
       "audioDurationSec": 444
     },
     "1P5c_ria4fOZZWvvFcAH0R2vlCugturPW": {
@@ -2082,7 +2082,7 @@
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-04_19vbKlZyfLuBpYi_3BC4rGQS9SpvLufje.txt",
       "transcriptChars": 54204,
       "unit": "U7",
-      "docPath": "EntornoCliente/U7/U7C3EC.md",
+      "docPath": "EntornoCliente/U7/U7C5EC.md",
       "topicTitle": "Validación personalizada de formularios y campos dependientes"
     },
     "1GlL83nradF9epZaYC49jNZGqMdn10Smc": {
@@ -2097,9 +2097,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-12-09_1GlL83nradF9epZaYC49jNZGqMdn10Smc.txt",
       "transcriptChars": 34215,
       "unit": "U4",
-      "docPath": "Ingles/U4/U4C2ING.md",
+      "docPath": "Ingles/U4/U4C3ING.md",
       "topicTitle": "Normas de código, diferencias entre inglés británico y americano, y vocabulario técnico de depuración",
-      "audioPath": "Ingles/U4/Audio/U4C2ING.mp3",
+      "audioPath": "Ingles/U4/Audio/U4C3ING.mp3",
       "audioDurationSec": 339
     },
     "1CeXTeS1VAPOUtMOXg0T3l-Dqhl2TP91I": {
@@ -2116,8 +2116,8 @@
       "error": "",
       "fileId": "1CeXTeS1VAPOUtMOXg0T3l-Dqhl2TP91I",
       "unit": "U3",
-      "docPath": "Digitalizacion/U3/U3C3DIG.md",
-      "audioPath": "Digitalizacion/U3/Audio/U3C3DIG.mp3",
+      "docPath": "Digitalizacion/U3/U3C4DIG.md",
+      "audioPath": "Digitalizacion/U3/Audio/U3C4DIG.mp3",
       "audioDurationSec": 197
     },
     "1jLAn0b7B-4ql6X6S12kN_FC4fQiut5Vr": {
@@ -2181,9 +2181,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-11_1EDD72R98aYwWdmj6ZnZBDI8Lg99d6Yzh.txt",
       "transcriptChars": 46036,
       "unit": "U7",
-      "docPath": "EntornoCliente/U7/U7C4EC.md",
+      "docPath": "EntornoCliente/U7/U7C6EC.md",
       "topicTitle": "Validación avanzada de formularios en cliente: Radio, Checkbox y Files",
-      "audioPath": "EntornoCliente/U7/Audio/U7C4EC.mp3",
+      "audioPath": "EntornoCliente/U7/Audio/U7C6EC.mp3",
       "audioDurationSec": 352
     },
     "1zUBzyIBEqPS-oiZBB9l0Acv6eRTUtZTH": {
@@ -2260,9 +2260,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-15_1OwXTombq6z32fuMHEf9A9Xxu7kvw0EBm.txt",
       "transcriptChars": 52885,
       "unit": "U7",
-      "docPath": "EntornoCliente/U7/U7C5EC.md",
+      "docPath": "EntornoCliente/U7/U7C7EC.md",
       "topicTitle": "Formularios, validación en cliente y gestión avanzada con FormData",
-      "audioPath": "EntornoCliente/U7/Audio/U7C5EC.mp3",
+      "audioPath": "EntornoCliente/U7/Audio/U7C7EC.mp3",
       "audioDurationSec": 342
     },
     "1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy": {
@@ -2277,9 +2277,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-12-15_1-6ZNn92zwRF43rlQDxTWuPybWGB6Bvxy.txt",
       "transcriptChars": 39895,
       "unit": "U2",
-      "docPath": "Interfaces/U2/U2C2DIW.md",
+      "docPath": "Interfaces/U2/U2C6DIW.md",
       "topicTitle": "Introducción a Bootstrap 5 y Primeros Pasos con Frameworks CSS",
-      "audioPath": "Interfaces/U2/Audio/U2C2DIW.mp3",
+      "audioPath": "Interfaces/U2/Audio/U2C6DIW.mp3",
       "audioDurationSec": 377
     },
     "1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG": {
@@ -2294,9 +2294,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/sostenib_2026-12-15_1qXbRCBBvwENoQ5P7x9Z8TriKHjh_GwKG.txt",
       "transcriptChars": 61032,
       "unit": "U3",
-      "docPath": "Sostenibilidad/U3/U3C1SOS.md",
+      "docPath": "Sostenibilidad/U3/U3C2SOS.md",
       "topicTitle": "Desempeño profesional sostenible, huella digital e introducción a la economía circular",
-      "audioPath": "Sostenibilidad/U3/Audio/U3C1SOS.mp3",
+      "audioPath": "Sostenibilidad/U3/Audio/U3C2SOS.mp3",
       "audioDurationSec": 379
     },
     "1juON4DnRBUiugHrCZE8jhLKKp_KaRZ8r": {
@@ -2328,9 +2328,9 @@
       "rawTranscriptFile": ".auto_cache/transcripts/ingles_2026-12-16_1eb0dUOn7cWTWnpohyJUQ3DrOOWoeRTGe.txt",
       "transcriptChars": 32970,
       "unit": "U2",
-      "docPath": "Ingles/U2/U2C4ING.md",
+      "docPath": "Ingles/U2/U2C5ING.md",
       "topicTitle": "Simulacro de examen y repaso de tiempos verbales, lectura y audición técnico-profesionales",
-      "audioPath": "Ingles/U2/Audio/U2C4ING.mp3",
+      "audioPath": "Ingles/U2/Audio/U2C5ING.mp3",
       "audioDurationSec": 306
     },
     "1-CvYHSySNlIyCN4ukZpcJ243VBi6F2-h": {
@@ -2339,9 +2339,16 @@
       "campus": "Caja Mágica",
       "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
       "driveUrl": "https://drive.google.com/file/d/1-CvYHSySNlIyCN4ukZpcJ243VBi6F2-h/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-18T15:17:18.423Z",
-      "updatedAt": "2026-12-18T15:17:18.423Z"
+      "updatedAt": "2026-12-29T23:38:14.626Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-12-17_1-CvYHSySNlIyCN4ukZpcJ243VBi6F2-h.txt",
+      "transcriptChars": 45955,
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C15ES.md",
+      "topicTitle": "Gestión de Estados de Pedidos, Transacciones PDO y Actualización de Stock en Entorno Servidor",
+      "audioPath": "EntornoServidor/U5/Audio/U5C15ES.mp3",
+      "audioDurationSec": 287
     },
     "1wkqy95E5X28AuhaerZlll9S_rIQktjp2": {
       "subject": "digitaliz",
@@ -2349,9 +2356,14 @@
       "campus": "Caja Mágica",
       "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1665 Digitalización aplicada al sector productivo",
       "driveUrl": "https://drive.google.com/file/d/1wkqy95E5X28AuhaerZlll9S_rIQktjp2/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-18T15:18:43.313Z",
-      "updatedAt": "2026-12-18T15:18:43.313Z"
+      "updatedAt": "2026-12-29T23:39:28.156Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/digitaliz_2026-12-17_1wkqy95E5X28AuhaerZlll9S_rIQktjp2.txt",
+      "transcriptChars": 28121,
+      "unit": "U6",
+      "docPath": "Digitalizacion/U6/U6C1DIG.md",
+      "topicTitle": "Presentación y guía del Plan de Transformación Digital para pymes de desarrollo web (Caso Nortia)"
     },
     "1NugtBeILbcE3ATa9bjqv-Pv5p85PfywE": {
       "subject": "ipe",
@@ -2359,9 +2371,14 @@
       "campus": "Caja Mágica",
       "title": "1. [17-12-2026]  DAW 2.º Caja Mágica - 1710 Itinerario personal para la empleabilidad II",
       "driveUrl": "https://drive.google.com/file/d/1NugtBeILbcE3ATa9bjqv-Pv5p85PfywE/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-18T15:18:53.960Z",
-      "updatedAt": "2026-12-18T15:18:53.960Z"
+      "updatedAt": "2026-12-29T23:41:12.709Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/ipe_2026-12-17_1NugtBeILbcE3ATa9bjqv-Pv5p85PfywE.txt",
+      "transcriptChars": 58558,
+      "unit": "U4",
+      "docPath": "IPE2/U4/U4C1IPE2.md",
+      "topicTitle": "De la idea al proyecto: Análisis del entorno, generación de ideas y propuesta de valor"
     },
     "1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc": {
       "subject": "servidor",
@@ -2369,9 +2386,14 @@
       "campus": "Caja Mágica",
       "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
       "driveUrl": "https://drive.google.com/file/d/1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-18T17:18:19.630Z",
-      "updatedAt": "2026-12-18T17:18:19.630Z"
+      "updatedAt": "2026-12-29T23:42:06.931Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-12-18_1mwjWv_TzooJ4TeUJTPT6T2Sx4WTRygwc.txt",
+      "transcriptChars": 58799,
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C16ES.md",
+      "topicTitle": "Transacciones en PDO, Consultas SQL Avanzadas con JOINs y Capa de Persistencia"
     },
     "1hFYlnFr0_FjAEpP98LbDj3ZgHUy7ZS0t": {
       "subject": "cliente",
@@ -2379,9 +2401,14 @@
       "campus": "Caja Mágica",
       "title": "1. [18-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1hFYlnFr0_FjAEpP98LbDj3ZgHUy7ZS0t/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-18T17:18:45.091Z",
-      "updatedAt": "2026-12-18T17:18:45.091Z"
+      "updatedAt": "2026-12-29T23:42:53.643Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-18_1hFYlnFr0_FjAEpP98LbDj3ZgHUy7ZS0t.txt",
+      "transcriptChars": 44972,
+      "unit": "U8",
+      "docPath": "EntornoCliente/U8/U8C1EC.md",
+      "topicTitle": "Comunicación asíncrona y promesas en el cliente"
     },
     "1XQqM76ytM6cEQqh6smdaUfMazJ7wD2fh": {
       "subject": "nube",
@@ -2389,9 +2416,14 @@
       "campus": "Caja Mágica",
       "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - Módulo profesional optativo",
       "driveUrl": "https://drive.google.com/file/d/1XQqM76ytM6cEQqh6smdaUfMazJ7wD2fh/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-21T19:17:15.205Z",
-      "updatedAt": "2026-12-21T19:17:15.205Z"
+      "updatedAt": "2026-12-29T23:43:17.962Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/nube_2026-12-21_1XQqM76ytM6cEQqh6smdaUfMazJ7wD2fh.txt",
+      "transcriptChars": 42420,
+      "unit": "U1",
+      "docPath": "ComputacionNube/U1/U1C3CN.md",
+      "topicTitle": "Repaso general de servicios AWS, resolución de laboratorios y simulacro de examen"
     },
     "1N1eWGD5GLOoXf6mQmzTXY8bsbvCrc_wD": {
       "subject": "servidor",
@@ -2399,9 +2431,14 @@
       "campus": "Caja Mágica",
       "title": "1. [21-12-2026]  DAW 2.º Caja Mágica - 0613 Desarrollo web en entorno servidor",
       "driveUrl": "https://drive.google.com/file/d/1N1eWGD5GLOoXf6mQmzTXY8bsbvCrc_wD/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-21T19:17:55.254Z",
-      "updatedAt": "2026-12-21T19:17:55.254Z"
+      "updatedAt": "2026-12-29T23:43:31.258Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/servidor_2026-12-21_1N1eWGD5GLOoXf6mQmzTXY8bsbvCrc_wD.txt",
+      "transcriptChars": 55313,
+      "unit": "U5",
+      "docPath": "EntornoServidor/U5/U5C17ES.md",
+      "topicTitle": "Importación masiva de ficheros CSV y transacciones seguras con PDO"
     },
     "1md9ZdynWznnkuekvnCAN-Xf27CFeEX48": {
       "subject": "cliente",
@@ -2409,9 +2446,14 @@
       "campus": "Caja Mágica",
       "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0612 Desarrollo web en entorno cliente",
       "driveUrl": "https://drive.google.com/file/d/1md9ZdynWznnkuekvnCAN-Xf27CFeEX48/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-23T19:52:12.497Z",
-      "updatedAt": "2026-12-23T19:52:12.497Z"
+      "updatedAt": "2026-12-29T23:44:06.820Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/cliente_2026-12-22_1md9ZdynWznnkuekvnCAN-Xf27CFeEX48.txt",
+      "transcriptChars": 55151,
+      "unit": "U7",
+      "docPath": "EntornoCliente/U7/U7C8EC.md",
+      "topicTitle": "Persistencia en el cliente y local storage"
     },
     "1_EcycwPZcLnccjmal5IMiOGwhS388Jba": {
       "subject": "interfaces",
@@ -2419,9 +2461,14 @@
       "campus": "Caja Mágica",
       "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 0615 Diseño de interfaces web",
       "driveUrl": "https://drive.google.com/file/d/1_EcycwPZcLnccjmal5IMiOGwhS388Jba/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-23T19:52:37.836Z",
-      "updatedAt": "2026-12-23T19:52:37.836Z"
+      "updatedAt": "2026-12-29T23:44:29.842Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/interfaces_2026-12-22_1_EcycwPZcLnccjmal5IMiOGwhS388Jba.txt",
+      "transcriptChars": 27863,
+      "unit": "U2",
+      "docPath": "Interfaces/U2/U2C7DIW.md",
+      "topicTitle": "Sesión de Repaso Práctico y Test de Teoría: UI/UX, Accesibilidad WCAG y Sass/SCSS"
     },
     "10avdreGy3_OeD9Nxw0MwMK2YeYqnlMuy": {
       "subject": "sostenib",
@@ -2429,9 +2476,14 @@
       "campus": "Caja Mágica",
       "title": "1. [22-12-2026]  DAW 2.º Caja Mágica - 1708 Sostenibilidad aplicada al sistema productivo",
       "driveUrl": "https://drive.google.com/file/d/10avdreGy3_OeD9Nxw0MwMK2YeYqnlMuy/view",
-      "status": "detected",
+      "status": "done",
       "detectedAt": "2026-12-23T19:52:49.771Z",
-      "updatedAt": "2026-12-23T19:52:49.771Z"
+      "updatedAt": "2026-12-29T23:44:41.631Z",
+      "rawTranscriptFile": ".auto_cache/transcripts/sostenib_2026-12-22_10avdreGy3_OeD9Nxw0MwMK2YeYqnlMuy.txt",
+      "transcriptChars": 61655,
+      "unit": "U4",
+      "docPath": "Sostenibilidad/U4/U4C1SOS.md",
+      "topicTitle": "Del modelo lineal a la economía circular y ecodiseño"
     },
     "vimeo_1231558608": {
       "subject": "master",

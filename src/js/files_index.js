@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-29T13:29:19",
+  "generatedAt": "2026-12-30T10:20:11",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -10,6 +10,7 @@ window.TRACKER_FILES = {
     "ComputacionNube/U1/SVGs/U1_04_Costes_APIs_Vectoriales_y_CAF.svg",
     "ComputacionNube/U1/U1C1CN.md",
     "ComputacionNube/U1/U1C2CN.md",
+    "ComputacionNube/U1/U1C3CN.md",
     "ComputacionNube/U1/U1CuestCN.md",
     "ComputacionNube/U1/U1TemaCN.md",
     "ComputacionNube/U1/pdfPROM.pdf",
@@ -74,6 +75,8 @@ window.TRACKER_FILES = {
     "Despliegue/U2/U2C4DAW.md",
     "Despliegue/U2/U2C5DAW.md",
     "Despliegue/U2/U2C6DAW.md",
+    "Despliegue/U2/U2CuestDAW.md",
+    "Despliegue/U2/U2TemaDAW.md",
     "Despliegue/U2/pdfPROM.pdf",
     "Despliegue/U3/pdfPROM.pdf",
     "Despliegue/U4/pdfPROM.pdf",
@@ -100,18 +103,22 @@ window.TRACKER_FILES = {
     "Digitalizacion/U2/U2C2DIG.md",
     "Digitalizacion/U2/U2C3DIG.md",
     "Digitalizacion/U2/U2C4DIG.md",
-    "Digitalizacion/U2/U2C5DIG.md",
     "Digitalizacion/U2/U2CuestDIG.md",
     "Digitalizacion/U2/U2TemaDIG.md",
     "Digitalizacion/U2/pdfPROM.pdf",
-    "Digitalizacion/U3/Audio/U3C2DIG.mp3",
     "Digitalizacion/U3/Audio/U3C3DIG.mp3",
+    "Digitalizacion/U3/Audio/U3C4DIG.mp3",
     "Digitalizacion/U3/U3C1DIG.md",
     "Digitalizacion/U3/U3C2DIG.md",
     "Digitalizacion/U3/U3C3DIG.md",
+    "Digitalizacion/U3/U3C4DIG.md",
+    "Digitalizacion/U3/U3CuestDIG.md",
+    "Digitalizacion/U3/U3TemaDIG.md",
     "Digitalizacion/U3/pdfPROM.pdf",
     "Digitalizacion/U4/pdfPROM.pdf",
     "Digitalizacion/U5/pdfPROM.pdf",
+    "Digitalizacion/U6/Audio/U6C1DIG.mp3",
+    "Digitalizacion/U6/U6C1DIG.md",
     "Digitalizacion/U6/pdfPROM.pdf",
     "EntornoCliente/Pizarra/U1_20261103_161457_Arquitectura_Cliente_Web_y_Entorno.jpg",
     "EntornoCliente/Pizarra/U3_20261107_141621_Objetos_Predefinidos_y_DOM.jpg",
@@ -164,12 +171,10 @@ window.TRACKER_FILES = {
     "EntornoCliente/U3/pdfPROM.pdf",
     "EntornoCliente/U4/pdfPROM.pdf",
     "EntornoCliente/U5/pdfPROM.pdf",
-    "EntornoCliente/U6/Audio/U6C10EC.mp3",
     "EntornoCliente/U6/SVGs/U6_01_Modelo_Eventos_Fases_y_Propagacion.svg",
     "EntornoCliente/U6/SVGs/U6_02_Objeto_Event_Opciones_y_AbortController.svg",
     "EntornoCliente/U6/SVGs/U6_03_Teclado_Puntero_Formularios_y_Delegacion.svg",
     "EntornoCliente/U6/SVGs/U6_04_Debounce_Throttle_CustomEvent_y_Accesibilidad.svg",
-    "EntornoCliente/U6/U6C10EC.md",
     "EntornoCliente/U6/U6C1EC.md",
     "EntornoCliente/U6/U6C2EC.md",
     "EntornoCliente/U6/U6C3EC.md",
@@ -178,18 +183,24 @@ window.TRACKER_FILES = {
     "EntornoCliente/U6/U6C6EC.md",
     "EntornoCliente/U6/U6C7EC.md",
     "EntornoCliente/U6/U6C8EC.md",
-    "EntornoCliente/U6/U6C9EC.md",
     "EntornoCliente/U6/U6CuestEC.md",
     "EntornoCliente/U6/U6TemaEC.md",
     "EntornoCliente/U6/pdfPROM.pdf",
     "EntornoCliente/U7/Audio/U7C4EC.mp3",
-    "EntornoCliente/U7/Audio/U7C5EC.mp3",
+    "EntornoCliente/U7/Audio/U7C6EC.mp3",
+    "EntornoCliente/U7/Audio/U7C7EC.mp3",
     "EntornoCliente/U7/U7C1EC.md",
     "EntornoCliente/U7/U7C2EC.md",
     "EntornoCliente/U7/U7C3EC.md",
     "EntornoCliente/U7/U7C4EC.md",
     "EntornoCliente/U7/U7C5EC.md",
+    "EntornoCliente/U7/U7C6EC.md",
+    "EntornoCliente/U7/U7C7EC.md",
+    "EntornoCliente/U7/U7C8EC.md",
+    "EntornoCliente/U7/U7CuestEC.md",
+    "EntornoCliente/U7/U7TemaEC.md",
     "EntornoCliente/U7/pdfPROM.pdf",
+    "EntornoCliente/U8/U8C1EC.md",
     "EntornoCliente/U8/pdfPROM.pdf",
     "EntornoCliente/U9/pdfPROM.pdf",
     "EntornoServidor/Pizarra/U1_20261006_115222_Presentacion_y_Mapa_Modulo.jpg",
@@ -271,6 +282,7 @@ window.TRACKER_FILES = {
     "EntornoServidor/U5/Audio/U5C11ES.mp3",
     "EntornoServidor/U5/Audio/U5C12ES.mp3",
     "EntornoServidor/U5/Audio/U5C14ES.mp3",
+    "EntornoServidor/U5/Audio/U5C15ES.mp3",
     "EntornoServidor/U5/Audio/U5C7ES.mp3",
     "EntornoServidor/U5/Audio/U5C8ES.mp3",
     "EntornoServidor/U5/Audio/U5C9ES.mp3",
@@ -279,6 +291,9 @@ window.TRACKER_FILES = {
     "EntornoServidor/U5/U5C12ES.md",
     "EntornoServidor/U5/U5C13ES.md",
     "EntornoServidor/U5/U5C14ES.md",
+    "EntornoServidor/U5/U5C15ES.md",
+    "EntornoServidor/U5/U5C16ES.md",
+    "EntornoServidor/U5/U5C17ES.md",
     "EntornoServidor/U5/U5C1ES.md",
     "EntornoServidor/U5/U5C2ES.md",
     "EntornoServidor/U5/U5C3ES.md",
@@ -323,7 +338,10 @@ window.TRACKER_FILES = {
     "IPE2/U3/Audio/U3C2IPE2.mp3",
     "IPE2/U3/U3C1IPE2.md",
     "IPE2/U3/U3C2IPE2.md",
+    "IPE2/U3/U3CuestIPE2.md",
+    "IPE2/U3/U3TemaIPE2.md",
     "IPE2/U3/pdfPROM.pdf",
+    "IPE2/U4/U4C1IPE2.md",
     "IPE2/U4/pdfPROM.pdf",
     "IPE2/U5/pdfPROM.pdf",
     "Ingles/U0/pdfPROM.pdf",
@@ -344,6 +362,7 @@ window.TRACKER_FILES = {
     "Ingles/U2/Audio/U2C2ING.mp3",
     "Ingles/U2/Audio/U2C3ING.mp3",
     "Ingles/U2/Audio/U2C4ING.mp3",
+    "Ingles/U2/Audio/U2C5ING.mp3",
     "Ingles/U2/SVGs/U2_01_Present_Perfect_vs_Past_Simple.svg",
     "Ingles/U2/SVGs/U2_02_Narrative_Tenses.svg",
     "Ingles/U2/SVGs/U2_03_Agile_DevOps_Meetings.svg",
@@ -352,14 +371,13 @@ window.TRACKER_FILES = {
     "Ingles/U2/U2C2ING.md",
     "Ingles/U2/U2C3ING.md",
     "Ingles/U2/U2C4ING.md",
+    "Ingles/U2/U2C5ING.md",
     "Ingles/U2/U2CuestING.md",
     "Ingles/U2/U2TemaING.md",
     "Ingles/U2/pdfPROM.pdf",
     "Ingles/U3/Audio/U3C1ING.mp3",
     "Ingles/U3/Audio/U3C2ING.mp3",
     "Ingles/U3/Audio/U3C3ING.mp3",
-    "Ingles/U3/Audio/U3C4ING.mp3",
-    "Ingles/U3/Audio/U3C5ING.mp3",
     "Ingles/U3/SVGs/U3_01_Future_Forms.svg",
     "Ingles/U3/SVGs/U3_02_Business_Emails_Politeness.svg",
     "Ingles/U3/SVGs/U3_03_Connectors_Punctuation.svg",
@@ -367,15 +385,15 @@ window.TRACKER_FILES = {
     "Ingles/U3/U3C1ING.md",
     "Ingles/U3/U3C2ING.md",
     "Ingles/U3/U3C3ING.md",
-    "Ingles/U3/U3C4ING.md",
-    "Ingles/U3/U3C5ING.md",
     "Ingles/U3/U3CuestING.md",
     "Ingles/U3/U3TemaING.md",
     "Ingles/U3/pdfPROM.pdf",
     "Ingles/U4/Audio/U4C1ING.mp3",
     "Ingles/U4/Audio/U4C2ING.mp3",
+    "Ingles/U4/Audio/U4C3ING.mp3",
     "Ingles/U4/U4C1ING.md",
     "Ingles/U4/U4C2ING.md",
+    "Ingles/U4/U4C3ING.md",
     "Ingles/U4/pdfPROM.pdf",
     "Ingles/U5/pdfPROM.pdf",
     "Ingles/U6/pdfPROM.pdf",
@@ -384,38 +402,39 @@ window.TRACKER_FILES = {
     "Ingles/U9/pdfPROM.pdf",
     "Interfaces/U0/pdfPROM.pdf",
     "Interfaces/U1/Audio/U1C2DIW.mp3",
+    "Interfaces/U1/Audio/U1C3DIW.mp3",
+    "Interfaces/U1/Audio/U1C4DIW.mp3",
     "Interfaces/U1/SVGs/U1_01_ComunicacionVisual_Gestalt.svg",
     "Interfaces/U1/SVGs/U1_02_Color_WCAG_Iconos_Tokens.svg",
     "Interfaces/U1/SVGs/U1_03_IPO_Usabilidad_Semantica.svg",
     "Interfaces/U1/SVGs/U1_04_Arquitectura_Figma_Reticula.svg",
     "Interfaces/U1/U1C1DIW.md",
     "Interfaces/U1/U1C2DIW.md",
+    "Interfaces/U1/U1C3DIW.md",
+    "Interfaces/U1/U1C4DIW.md",
     "Interfaces/U1/U1CuestDIW.md",
     "Interfaces/U1/U1TemaDIW.md",
     "Interfaces/U1/pdfPROM.pdf",
     "Interfaces/U2/Audio/U2C1DIW.mp3",
     "Interfaces/U2/Audio/U2C2DIW.mp3",
+    "Interfaces/U2/Audio/U2C3DIW.mp3",
+    "Interfaces/U2/Audio/U2C4DIW.mp3",
+    "Interfaces/U2/Audio/U2C5DIW.mp3",
+    "Interfaces/U2/Audio/U2C6DIW.mp3",
     "Interfaces/U2/SVGs/U2_01_Cascada_Especificidad_BoxModel.svg",
     "Interfaces/U2/SVGs/U2_02_Temas_Color_Frameworks_Sass.svg",
     "Interfaces/U2/SVGs/U2_03_Selectores_BEM_Flexbox_Grid.svg",
     "Interfaces/U2/SVGs/U2_04_Responsive_Moderno_Calidad.svg",
     "Interfaces/U2/U2C1DIW.md",
     "Interfaces/U2/U2C2DIW.md",
+    "Interfaces/U2/U2C3DIW.md",
+    "Interfaces/U2/U2C4DIW.md",
+    "Interfaces/U2/U2C5DIW.md",
+    "Interfaces/U2/U2C6DIW.md",
+    "Interfaces/U2/U2C7DIW.md",
     "Interfaces/U2/U2CuestDIW.md",
     "Interfaces/U2/U2TemaDIW.md",
     "Interfaces/U2/pdfPROM.pdf",
-    "Interfaces/U3/Audio/U3C1DIW.mp3",
-    "Interfaces/U3/Audio/U3C2DIW.mp3",
-    "Interfaces/U3/Audio/U3C3DIW.mp3",
-    "Interfaces/U3/Audio/U3C4DIW.mp3",
-    "Interfaces/U3/Audio/U3C5DIW.mp3",
-    "Interfaces/U3/Audio/U3C6DIW.mp3",
-    "Interfaces/U3/U3C1DIW.md",
-    "Interfaces/U3/U3C2DIW.md",
-    "Interfaces/U3/U3C3DIW.md",
-    "Interfaces/U3/U3C4DIW.md",
-    "Interfaces/U3/U3C5DIW.md",
-    "Interfaces/U3/U3C6DIW.md",
     "Interfaces/U3/pdfPROM.pdf",
     "Interfaces/U4/pdfPROM.pdf",
     "Interfaces/U5/pdfPROM.pdf",
@@ -494,7 +513,6 @@ window.TRACKER_FILES = {
     "Sostenibilidad/U1/Audio/14_1.14_Ideas_clave.mp3",
     "Sostenibilidad/U1/Audio/15_1.15_Resumen_profesionalizante.mp3",
     "Sostenibilidad/U1/Audio/16_1.16_Glosario_de_terminos.mp3",
-    "Sostenibilidad/U1/Audio/U1C4SOS.mp3",
     "Sostenibilidad/U1/SVGs/U1_01_Sostenibilidad_y_RSC.svg",
     "Sostenibilidad/U1/SVGs/U1_02_Agenda2030_y_ODS.svg",
     "Sostenibilidad/U1/SVGs/U1_03_ASG_Stakeholders_y_Riesgos.svg",
@@ -502,7 +520,6 @@ window.TRACKER_FILES = {
     "Sostenibilidad/U1/U1C1SOS.md",
     "Sostenibilidad/U1/U1C2SOS.md",
     "Sostenibilidad/U1/U1C3SOS.md",
-    "Sostenibilidad/U1/U1C4SOS.md",
     "Sostenibilidad/U1/U1CuestSOS.md",
     "Sostenibilidad/U1/U1TemaSOS.md",
     "Sostenibilidad/U1/pdfPROM.pdf",
@@ -511,10 +528,17 @@ window.TRACKER_FILES = {
     "Sostenibilidad/U2/U2C3SOS.md",
     "Sostenibilidad/U2/U2C4SOS.md",
     "Sostenibilidad/U2/U2C5SOS.md",
+    "Sostenibilidad/U2/U2CuestSOS.md",
+    "Sostenibilidad/U2/U2TemaSOS.md",
     "Sostenibilidad/U2/pdfPROM.pdf",
     "Sostenibilidad/U3/Audio/U3C1SOS.mp3",
+    "Sostenibilidad/U3/Audio/U3C2SOS.mp3",
     "Sostenibilidad/U3/U3C1SOS.md",
+    "Sostenibilidad/U3/U3C2SOS.md",
+    "Sostenibilidad/U3/U3CuestSOS.md",
+    "Sostenibilidad/U3/U3TemaSOS.md",
     "Sostenibilidad/U3/pdfPROM.pdf",
+    "Sostenibilidad/U4/U4C1SOS.md",
     "Sostenibilidad/U4/pdfPROM.pdf",
     "Sostenibilidad/U5/pdfPROM.pdf",
     "Sostenibilidad/U6/pdfPROM.pdf"
@@ -547,6 +571,7 @@ window.TRACKER_FILES = {
     "Ingles/U3/Audio/U3TemaING.sync.mp3",
     "Interfaces/U1/Audio/U1TemaDIW.sync.mp3",
     "Interfaces/U2/Audio/U2TemaDIW.sync.mp3",
+    "Master/U9/Audio/U9TemaMDA.sync.mp3",
     "Sostenibilidad/U1/Audio/U1TemaSOS.sync.mp3"
   ],
   "unitDocs": {
@@ -603,6 +628,7 @@ window.TRACKER_FILES = {
       "pdf": "Despliegue/U1/pdfPROM.pdf"
     },
     "Despliegue/U2": {
+      "temario": "Despliegue/U2/U2TemaDAW.md",
       "pdf": "Despliegue/U2/pdfPROM.pdf"
     },
     "Despliegue/U3": {
@@ -631,6 +657,7 @@ window.TRACKER_FILES = {
       "pdf": "Digitalizacion/U2/pdfPROM.pdf"
     },
     "Digitalizacion/U3": {
+      "temario": "Digitalizacion/U3/U3TemaDIG.md",
       "pdf": "Digitalizacion/U3/pdfPROM.pdf"
     },
     "Digitalizacion/U4": {
@@ -672,6 +699,7 @@ window.TRACKER_FILES = {
       "pdf": "EntornoCliente/U6/pdfPROM.pdf"
     },
     "EntornoCliente/U7": {
+      "temario": "EntornoCliente/U7/U7TemaEC.md",
       "pdf": "EntornoCliente/U7/pdfPROM.pdf"
     },
     "EntornoCliente/U8": {
@@ -735,6 +763,7 @@ window.TRACKER_FILES = {
       "pdf": "IPE2/U2/pdfPROM.pdf"
     },
     "IPE2/U3": {
+      "temario": "IPE2/U3/U3TemaIPE2.md",
       "pdf": "IPE2/U3/pdfPROM.pdf"
     },
     "IPE2/U4": {
@@ -832,6 +861,7 @@ window.TRACKER_FILES = {
       "temario": "Master/U8/U8TemaMDA.md"
     },
     "Master/U9": {
+      "unitAudioSync": "Master/U9/Audio/U9TemaMDA.sync.mp3",
       "temario": "Master/U9/U9TemaMDA.md"
     },
     "Sostenibilidad/U0": {
@@ -843,9 +873,11 @@ window.TRACKER_FILES = {
       "pdf": "Sostenibilidad/U1/pdfPROM.pdf"
     },
     "Sostenibilidad/U2": {
+      "temario": "Sostenibilidad/U2/U2TemaSOS.md",
       "pdf": "Sostenibilidad/U2/pdfPROM.pdf"
     },
     "Sostenibilidad/U3": {
+      "temario": "Sostenibilidad/U3/U3TemaSOS.md",
       "pdf": "Sostenibilidad/U3/pdfPROM.pdf"
     },
     "Sostenibilidad/U4": {
@@ -1125,6 +1157,27 @@ window.TRACKER_FILES = {
         "seq": 14,
         "path": "EntornoServidor/U5/U5C14ES.md",
         "date": "2026-12-14"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 15,
+        "path": "EntornoServidor/U5/U5C15ES.md",
+        "date": "2026-12-17"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 16,
+        "path": "EntornoServidor/U5/U5C16ES.md",
+        "date": "2026-12-18"
+      },
+      {
+        "unit": "U5",
+        "unitNum": 5,
+        "seq": 17,
+        "path": "EntornoServidor/U5/U5C17ES.md",
+        "date": "2026-12-21"
       }
     ],
     "cliente": [
@@ -1269,20 +1322,6 @@ window.TRACKER_FILES = {
         "date": null
       },
       {
-        "unit": "U6",
-        "unitNum": 6,
-        "seq": 9,
-        "path": "EntornoCliente/U6/U6C9EC.md",
-        "date": null
-      },
-      {
-        "unit": "U6",
-        "unitNum": 6,
-        "seq": 10,
-        "path": "EntornoCliente/U6/U6C10EC.md",
-        "date": "2026-12-01"
-      },
-      {
         "unit": "U7",
         "unitNum": 7,
         "seq": 1,
@@ -1308,14 +1347,42 @@ window.TRACKER_FILES = {
         "unitNum": 7,
         "seq": 4,
         "path": "EntornoCliente/U7/U7C4EC.md",
-        "date": "2026-12-11"
+        "date": "2026-12-01"
       },
       {
         "unit": "U7",
         "unitNum": 7,
         "seq": 5,
         "path": "EntornoCliente/U7/U7C5EC.md",
+        "date": null
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 6,
+        "path": "EntornoCliente/U7/U7C6EC.md",
+        "date": "2026-12-11"
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 7,
+        "path": "EntornoCliente/U7/U7C7EC.md",
         "date": "2026-12-15"
+      },
+      {
+        "unit": "U7",
+        "unitNum": 7,
+        "seq": 8,
+        "path": "EntornoCliente/U7/U7C8EC.md",
+        "date": "2026-12-22"
+      },
+      {
+        "unit": "U8",
+        "unitNum": 8,
+        "seq": 1,
+        "path": "EntornoCliente/U8/U8C1EC.md",
+        "date": "2026-12-18"
       }
     ],
     "despliegue": [
@@ -1420,6 +1487,20 @@ window.TRACKER_FILES = {
         "date": "2026-09-22"
       },
       {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "Interfaces/U1/U1C3DIW.md",
+        "date": "2026-09-29"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 4,
+        "path": "Interfaces/U1/U1C4DIW.md",
+        "date": "2026-10-06"
+      },
+      {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
@@ -1431,49 +1512,42 @@ window.TRACKER_FILES = {
         "unitNum": 2,
         "seq": 2,
         "path": "Interfaces/U2/U2C2DIW.md",
-        "date": "2026-12-15"
-      },
-      {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 1,
-        "path": "Interfaces/U3/U3C1DIW.md",
-        "date": "2026-09-29"
-      },
-      {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 2,
-        "path": "Interfaces/U3/U3C2DIW.md",
-        "date": "2026-10-06"
-      },
-      {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 3,
-        "path": "Interfaces/U3/U3C3DIW.md",
         "date": "2026-11-10"
       },
       {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 4,
-        "path": "Interfaces/U3/U3C4DIW.md",
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 3,
+        "path": "Interfaces/U2/U2C3DIW.md",
         "date": "2026-11-17"
       },
       {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 5,
-        "path": "Interfaces/U3/U3C5DIW.md",
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 4,
+        "path": "Interfaces/U2/U2C4DIW.md",
         "date": "2026-11-24"
       },
       {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 6,
-        "path": "Interfaces/U3/U3C6DIW.md",
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 5,
+        "path": "Interfaces/U2/U2C5DIW.md",
         "date": "2026-12-01"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 6,
+        "path": "Interfaces/U2/U2C6DIW.md",
+        "date": "2026-12-15"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 7,
+        "path": "Interfaces/U2/U2C7DIW.md",
+        "date": "2026-12-22"
       }
     ],
     "nube": [
@@ -1497,6 +1571,13 @@ window.TRACKER_FILES = {
         "seq": 2,
         "path": "ComputacionNube/U1/U1C2CN.md",
         "date": "2026-09-28"
+      },
+      {
+        "unit": "U1",
+        "unitNum": 1,
+        "seq": 3,
+        "path": "ComputacionNube/U1/U1C3CN.md",
+        "date": "2026-12-21"
       },
       {
         "unit": "U2",
@@ -1564,13 +1645,6 @@ window.TRACKER_FILES = {
         "date": null
       },
       {
-        "unit": "U1",
-        "unitNum": 1,
-        "seq": 4,
-        "path": "Sostenibilidad/U1/U1C4SOS.md",
-        "date": "2026-12-01"
-      },
-      {
         "unit": "U2",
         "unitNum": 2,
         "seq": 1,
@@ -1610,7 +1684,21 @@ window.TRACKER_FILES = {
         "unitNum": 3,
         "seq": 1,
         "path": "Sostenibilidad/U3/U3C1SOS.md",
+        "date": "2026-12-01"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 2,
+        "path": "Sostenibilidad/U3/U3C2SOS.md",
         "date": "2026-12-15"
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 1,
+        "path": "Sostenibilidad/U4/U4C1SOS.md",
+        "date": "2026-12-22"
       }
     ],
     "ingles": [
@@ -1647,20 +1735,27 @@ window.TRACKER_FILES = {
         "unitNum": 2,
         "seq": 2,
         "path": "Ingles/U2/U2C2ING.md",
-        "date": "2026-10-21"
+        "date": "2026-10-14"
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 3,
         "path": "Ingles/U2/U2C3ING.md",
-        "date": "2026-10-28"
+        "date": "2026-10-21"
       },
       {
         "unit": "U2",
         "unitNum": 2,
         "seq": 4,
         "path": "Ingles/U2/U2C4ING.md",
+        "date": "2026-10-28"
+      },
+      {
+        "unit": "U2",
+        "unitNum": 2,
+        "seq": 5,
+        "path": "Ingles/U2/U2C5ING.md",
         "date": "2026-12-16"
       },
       {
@@ -1668,35 +1763,21 @@ window.TRACKER_FILES = {
         "unitNum": 3,
         "seq": 1,
         "path": "Ingles/U3/U3C1ING.md",
-        "date": "2026-10-14"
+        "date": "2026-11-04"
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 2,
         "path": "Ingles/U3/U3C2ING.md",
-        "date": "2026-11-04"
+        "date": "2026-11-11"
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 3,
         "path": "Ingles/U3/U3C3ING.md",
-        "date": "2026-11-11"
-      },
-      {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 4,
-        "path": "Ingles/U3/U3C4ING.md",
         "date": "2026-11-18"
-      },
-      {
-        "unit": "U3",
-        "unitNum": 3,
-        "seq": 5,
-        "path": "Ingles/U3/U3C5ING.md",
-        "date": "2026-12-02"
       },
       {
         "unit": "U4",
@@ -1710,6 +1791,13 @@ window.TRACKER_FILES = {
         "unitNum": 4,
         "seq": 2,
         "path": "Ingles/U4/U4C2ING.md",
+        "date": "2026-12-02"
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 3,
+        "path": "Ingles/U4/U4C3ING.md",
         "date": null
       }
     ],
@@ -1778,32 +1866,39 @@ window.TRACKER_FILES = {
         "date": "2026-11-05"
       },
       {
-        "unit": "U2",
-        "unitNum": 2,
-        "seq": 5,
-        "path": "Digitalizacion/U2/U2C5DIG.md",
-        "date": null
-      },
-      {
         "unit": "U3",
         "unitNum": 3,
         "seq": 1,
         "path": "Digitalizacion/U3/U3C1DIG.md",
-        "date": "2026-11-26"
+        "date": null
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 2,
         "path": "Digitalizacion/U3/U3C2DIG.md",
-        "date": "2026-12-03"
+        "date": "2026-11-26"
       },
       {
         "unit": "U3",
         "unitNum": 3,
         "seq": 3,
         "path": "Digitalizacion/U3/U3C3DIG.md",
+        "date": "2026-12-03"
+      },
+      {
+        "unit": "U3",
+        "unitNum": 3,
+        "seq": 4,
+        "path": "Digitalizacion/U3/U3C4DIG.md",
         "date": "2026-12-10"
+      },
+      {
+        "unit": "U6",
+        "unitNum": 6,
+        "seq": 1,
+        "path": "Digitalizacion/U6/U6C1DIG.md",
+        "date": "2026-12-17"
       }
     ],
     "ipe": [
@@ -1883,6 +1978,13 @@ window.TRACKER_FILES = {
         "seq": 2,
         "path": "IPE2/U3/U3C2IPE2.md",
         "date": "2026-12-10"
+      },
+      {
+        "unit": "U4",
+        "unitNum": 4,
+        "seq": 1,
+        "path": "IPE2/U4/U4C1IPE2.md",
+        "date": "2026-12-17"
       }
     ],
     "master": [

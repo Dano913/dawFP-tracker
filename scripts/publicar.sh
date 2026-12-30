@@ -2,6 +2,7 @@
 set -e
 cd "$(dirname "$0")"
 python3 sync_obsidian_index.py
+python3 build_shareable_html.py --output ../prometeo.html
 git add -A
 if git diff --cached --quiet; then
   echo "Sin cambios nuevos que publicar."

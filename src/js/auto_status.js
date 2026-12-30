@@ -1,7 +1,7 @@
 // Generado automáticamente por auto_transcribe.mjs
 window.TRACKER_AUTOTRANSCRIBE = {
-  "generatedAt": "2026-12-30T09:20:11.065Z",
-  "lastRunAt": "2026-12-30T09:20:11.024Z",
+  "generatedAt": "2026-12-30T09:41:18.772Z",
+  "lastRunAt": "2026-12-30T09:41:18.732Z",
   "lastScanAt": "2026-12-29T23:16:13.914Z",
   "lastError": null,
   "campusFilter": "Caja Mágica",

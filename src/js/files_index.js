@@ -1,6 +1,6 @@
 // Generado automáticamente por sync_obsidian_index.py
 window.TRACKER_FILES = {
-  "generatedAt": "2026-12-30T10:20:11",
+  "generatedAt": "2026-12-30T10:41:18",
   "files": [
     "ComputacionNube/U0/U0C1CN.md",
     "ComputacionNube/U0/pdfPROM.pdf",
@@ -447,6 +447,7 @@ window.TRACKER_FILES = {
     "Master/U1/U1C3MDA.md",
     "Master/U1/U1CuestMDA.md",
     "Master/U1/U1TemaMDA.md",
+    "Master/U10/U10CuestMDA.md",
     "Master/U10/U10TemaMDA.md",
     "Master/U2/Audio/U2C1MDA.mp3",
     "Master/U2/Audio/U2C2MDA.mp3",
@@ -461,7 +462,9 @@ window.TRACKER_FILES = {
     "Master/U2/U2C5MDA.md",
     "Master/U2/U2CuestMDA.md",
     "Master/U2/U2TemaMDA.md",
+    "Master/U3/U3CuestMDA.md",
     "Master/U3/U3TemaMDA.md",
+    "Master/U4/U4CuestMDA.md",
     "Master/U4/U4TemaMDA.md",
     "Master/U5/Audio/U5C10MDA.mp3",
     "Master/U5/Audio/U5C11MDA.mp3",
@@ -490,8 +493,11 @@ window.TRACKER_FILES = {
     "Master/U5/U5C9MDA.md",
     "Master/U5/U5CuestMDA.md",
     "Master/U5/U5TemaMDA.md",
+    "Master/U6/U6CuestMDA.md",
     "Master/U6/U6TemaMDA.md",
+    "Master/U8/U8CuestMDA.md",
     "Master/U8/U8TemaMDA.md",
+    "Master/U9/U9CuestMDA.md",
     "Master/U9/U9TemaMDA.md",
     "PLAN_ESTUDIO_NAVIDAD_ENERO.md",
     "Sostenibilidad/U0/pdfPROM.pdf",
@@ -571,6 +577,9 @@ window.TRACKER_FILES = {
     "Ingles/U3/Audio/U3TemaING.sync.mp3",
     "Interfaces/U1/Audio/U1TemaDIW.sync.mp3",
     "Interfaces/U2/Audio/U2TemaDIW.sync.mp3",
+    "Master/U10/Audio/U10TemaMDA.sync.mp3",
+    "Master/U2/Audio/U2TemaMDA.sync.mp3",
+    "Master/U3/Audio/U3TemaMDA.sync.mp3",
     "Master/U9/Audio/U9TemaMDA.sync.mp3",
     "Sostenibilidad/U1/Audio/U1TemaSOS.sync.mp3"
   ],
@@ -838,13 +847,16 @@ window.TRACKER_FILES = {
       "temario": "Master/U1/U1TemaMDA.md"
     },
     "Master/U10": {
+      "unitAudioSync": "Master/U10/Audio/U10TemaMDA.sync.mp3",
       "temario": "Master/U10/U10TemaMDA.md"
     },
     "Master/U2": {
       "unitAudioResumen": "Master/U2/Audio/U2TemaMDA.mp3",
+      "unitAudioSync": "Master/U2/Audio/U2TemaMDA.sync.mp3",
       "temario": "Master/U2/U2TemaMDA.md"
     },
     "Master/U3": {
+      "unitAudioSync": "Master/U3/Audio/U3TemaMDA.sync.mp3",
       "temario": "Master/U3/U3TemaMDA.md"
     },
     "Master/U4": {
